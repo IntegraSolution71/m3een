@@ -134,6 +134,7 @@ class PaymentIsolationTest extends TestCase
 
     public function test_every_new_address_answers_404_for_another_academys_ids(): void
     {
+        $this->onPlan($this->a, 'professional');
         $owner = $this->ownerOf($this->a);
         $b = $this->bIds;
         $checked = 0;

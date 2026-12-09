@@ -18,3 +18,7 @@ Schedule::command('m3een:live-reminders')->everyFiveMinutes()->withoutOverlappin
 // expire old ones; once a day also re-check recently paid orders.
 Schedule::command('m3een:payments-reconcile')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('m3een:payments-reconcile --verify-paid')->dailyAt('03:30')->withoutOverlapping();
+
+// M3een subscriptions: trial ends, renewal invoices, grace periods,
+// read-only and suspension, and invoices waiting on Bedaya's gateway.
+Schedule::command('m3een:billing-run')->hourly()->withoutOverlapping();

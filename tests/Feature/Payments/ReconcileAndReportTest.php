@@ -164,6 +164,7 @@ class ReconcileAndReportTest extends TestCase
 
     public function test_the_report_shows_totals_and_the_export_is_safe_and_audited(): void
     {
+        $this->onPlan($this->a, 'professional'); // exports are an advanced-reports feature
         $this->buy($this->a, $this->student, 'algebra');
         $this->paymobCallback($this->paymob, $this->paymobTransaction($this->latestOrder($this->a)))->assertOk();
         $owner = $this->ownerOf($this->a);
@@ -190,6 +191,7 @@ class ReconcileAndReportTest extends TestCase
 
     public function test_only_finance_roles_see_reports_and_export(): void
     {
+        $this->onPlan($this->a, 'professional'); // exports are an advanced-reports feature
         $accountant = $this->member($this->a, 'accountant');
         $support = $this->member($this->a, 'support_staff');
         $teacher = $this->member($this->a, 'teacher');

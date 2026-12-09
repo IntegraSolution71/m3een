@@ -2,6 +2,7 @@
 
 namespace App\Modules\Branding\Http\Controllers;
 
+use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Branding\Services\Theme;
@@ -41,6 +42,7 @@ class BrandingController extends Controller
                 'social_links' => (object) ($settings->social_links ?? []),
             ],
             'preview' => $theme->forAcademy($context->require(), $settings),
+            'canHideFooter' => $theme->canHideFooter($context->require()),
             'fonts' => self::fonts(),
             'socialNetworks' => AcademySettings::SOCIAL_NETWORKS,
             'limits' => [
@@ -94,7 +96,7 @@ class BrandingController extends Controller
                 'primary_color' => strtoupper($data['primary_color']),
                 'accent_color' => strtoupper($data['accent_color']),
                 'social_links' => array_filter($data['social_links'] ?? []),
-                'show_m3een_footer' => (bool) ($data['show_m3een_footer'] ?? true),
+                'show_m3een_footer' => (bool) ($data['show_m3een_footer'] ?? true) || ! app(Entitlements::class)->allows('hide_powered_by'),
             ])->save();
         });
 

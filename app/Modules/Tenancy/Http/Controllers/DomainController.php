@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tenancy\Http\Controllers;
 
+use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
 use App\Modules\Tenancy\Domains\CustomDomainService;
 use App\Modules\Tenancy\Models\TenantDomain;
@@ -40,7 +41,7 @@ class DomainController extends Controller
                 'records' => $d->kind === TenantDomain::KIND_CUSTOM ? $this->domains->instructions($d) : [],
             ])->values(),
             'canManage' => Gate::allows('domains.manage'),
-            'maxCustom' => (int) config('m3een.domains.max_custom_per_academy'),
+            'maxCustom' => app(Entitlements::class)->limit('custom_domains') ?? (int) config('m3een.domains.max_custom_per_academy'),
         ]);
     }
 

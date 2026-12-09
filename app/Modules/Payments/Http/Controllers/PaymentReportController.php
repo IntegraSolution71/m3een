@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payments\Http\Controllers;
 
+use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Payments\Models\LedgerEntry;
@@ -95,7 +96,7 @@ class PaymentReportController extends Controller
                     'order' => ['id' => $i->order->id, 'number' => $i->order->number],
                 ])->values(),
             'failedEvents' => WebhookEvent::query()->where('status', 'failed')->count(),
-            'canExport' => $this->access->canExport($me),
+            'canExport' => $this->access->canExport($me) && app(Entitlements::class)->allows('advanced_reports'),
         ]);
     }
 
@@ -104,6 +105,7 @@ class PaymentReportController extends Controller
     {
         $me = $this->access->me($request->user()->id);
         abort_unless($this->access->canExport($me), 403);
+        app(Entitlements::class)->ensureFeature('advanced_reports');
         [$from, $to] = $this->period($request);
 
         $rows = LedgerEntry::query()

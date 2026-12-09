@@ -13,7 +13,10 @@ use App\Modules\Tenancy\Http\Middleware\BindSessionToZone;
 use App\Modules\Tenancy\Http\Middleware\EnsureAcademyIsUsable;
 use App\Modules\Tenancy\Http\Middleware\RequireZone;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenant;
+use App\Modules\Billing\Exceptions\BillingError;
+use App\Modules\Billing\Exceptions\LimitReached;
 use Illuminate\Foundation\Application;
+use Inertia\Inertia;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
@@ -30,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         __DIR__.'/../app/Modules/Audit/Console',
+        __DIR__.'/../app/Modules/Billing/Console',
         __DIR__.'/../app/Modules/Identity/Console',
         __DIR__.'/../app/Modules/Live/Console',
         __DIR__.'/../app/Modules/Payments/Console',
@@ -71,6 +75,20 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A plan limit or a billing rule: a clear message, never a crash.
+        $exceptions->render(function (LimitReached|BillingError $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'limit' => $e instanceof LimitReached ? $e->key : null,
+                ], $e instanceof LimitReached ? 403 : 422);
+            }
+
+            Inertia::flash('toast', ['type' => 'error', 'message' => $e->getMessage()]);
+
+            return back()->withErrors(['billing' => $e->getMessage()]);
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

@@ -3,6 +3,9 @@
 namespace Tests\Concerns;
 
 use App\Models\User;
+use App\Modules\Billing\Models\Plan;
+use App\Modules\Billing\Models\Subscription;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Services\MembershipService;
 use App\Modules\Organization\Models\Branch;
@@ -27,6 +30,30 @@ trait CreatesTenants
             'slug' => $slug,
             'type' => $type,
         ]);
+    }
+
+    /**
+     * Puts the academy on a paid plan for a month, as if the owner had
+     * paid (phase 6). New academies start on the free trial.
+     */
+    protected function onPlan(Tenant $tenant, string $code, string $interval = 'month'): Tenant
+    {
+        $this->inTenant($tenant, function () use ($tenant, $code, $interval) {
+            $plan = Plan::query()->where('code', $code)->firstOrFail();
+            Subscription::query()->firstOrFail()->update([
+                'plan_id' => $plan->id,
+                'status' => Subscription::ACTIVE,
+                'interval' => $interval,
+                'period_amount_minor' => (int) $plan->priceFor($interval, 'EGP'),
+                'current_period_start' => now(),
+                'current_period_end' => $interval === 'year' ? now()->addYear() : now()->addMonth(),
+                'activated_at' => now(),
+            ]);
+            $tenant->refresh()->update(['status' => 'active']);
+            app(Entitlements::class)->forget();
+        });
+
+        return $tenant;
     }
 
     protected function ownerOf(Tenant $tenant): User

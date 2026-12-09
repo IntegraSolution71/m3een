@@ -2,6 +2,8 @@
 
 namespace App\Modules\Learning\Services;
 
+use App\Modules\Billing\Services\Entitlements;
+use App\Modules\Billing\Services\UsageMeter;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CoursePrerequisite;
 use App\Modules\Identity\Models\Membership;
@@ -56,6 +58,12 @@ class EnrollmentService
      */
     public function enroll(Course $course, Membership $student, string $source, ?Membership $by = null, ?CarbonInterface $expiresAt = null, ?string $orderId = null, ?string $bundleId = null): Enrollment
     {
+        // A paid order always enrolls (the money is in); anything else must
+        // fit the plan's active-student limit.
+        if ($source !== 'order' && ! app(UsageMeter::class)->isActiveStudent($student->id)) {
+            app(Entitlements::class)->ensureRoom('max_active_students');
+        }
+
         $enrollment = $this->find($course, $student) ?? new Enrollment([
             'course_id' => $course->id,
             'student_membership_id' => $student->id,

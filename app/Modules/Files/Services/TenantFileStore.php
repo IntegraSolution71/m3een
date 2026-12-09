@@ -2,6 +2,7 @@
 
 namespace App\Modules\Files\Services;
 
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\UploadedFile;
@@ -20,6 +21,7 @@ class TenantFileStore
     public function store(UploadedFile $upload, string $purpose, ?string $uploadedBy = null): StoredFile
     {
         $tenant = $this->context->require();
+        app(Entitlements::class)->ensureRoom('storage_gb', (int) ($upload->getSize() ?: 0));
         $disk = (string) config('m3een.files_disk');
         $extension = strtolower($upload->guessExtension() ?: $upload->getClientOriginalExtension() ?: 'bin');
         $key = sprintf('tenants/%s/%s/%s.%s', $tenant->id, $purpose, Str::uuid7(), $extension);

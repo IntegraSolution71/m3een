@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Http\Controllers;
 
+use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ class ApiTokenController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate(['name' => ['required', 'string', 'max:100']]);
+        app(Entitlements::class)->ensureFeature('api_access');
 
         $token = $request->user()->createToken($data['name'], ['*'], now()->addDays(90));
 

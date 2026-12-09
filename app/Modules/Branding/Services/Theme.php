@@ -2,6 +2,8 @@
 
 namespace App\Modules\Branding\Services;
 
+use App\Modules\Tenancy\TenantContext;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Tenancy\Models\Tenant;
 
@@ -39,8 +41,18 @@ class Theme
                 'address' => $settings->contact_address,
             ],
             'social' => (object) array_filter($settings->social_links ?? []),
-            'showM3eenFooter' => $settings->show_m3een_footer,
+            // Hiding "Powered by M3een" is a plan feature.
+            'showM3eenFooter' => $settings->show_m3een_footer || ! $this->canHideFooter($tenant),
         ];
+    }
+
+    public function canHideFooter(Tenant $tenant): bool
+    {
+        if (app(TenantContext::class)->id() !== $tenant->id) {
+            return false;
+        }
+
+        return app(Entitlements::class)->allows('hide_powered_by');
     }
 
     private function assetUrl(?string $fileId): ?string

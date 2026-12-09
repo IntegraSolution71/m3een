@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tenancy\Domains;
 
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Tenancy\Models\TenantDomain;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -45,8 +46,13 @@ class CustomDomainService
             $fail('Addresses under :root are given by M3een, not connected.', ['root' => $root]);
         }
 
-        if (TenantDomain::query()->where('kind', TenantDomain::KIND_CUSTOM)->count() >= (int) config('m3een.domains.max_custom_per_academy')) {
-            $fail('This academy has reached its number of custom domains.');
+        // The plan (and add-ons) set how many; the config value is a hard
+        // ceiling for plans without a limit.
+        $allowed = app(Entitlements::class)->limit('custom_domains') ?? (int) config('m3een.domains.max_custom_per_academy');
+        if (TenantDomain::query()->where('kind', TenantDomain::KIND_CUSTOM)->count() >= $allowed) {
+            $fail($allowed === 0
+                ? 'Custom domains are not included in your plan. Upgrade or add a custom domain on the plan page.'
+                : 'This academy has reached its number of custom domains.');
         }
 
         if (TenantDomain::query()->where('host', $host)->exists()) {

@@ -2,6 +2,8 @@
 
 namespace App\Modules\Identity\Http\Controllers\Api;
 
+use App\Modules\Billing\Services\Entitlements;
+use App\Modules\Billing\Services\UsageMeter;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Authorization\ResourceScope;
@@ -76,6 +78,16 @@ class MemberController extends Controller
 
         // Only the owner can make someone an owner.
         abort_if($data['role'] === 'owner' && ! $current->hasRole('owner'), 403);
+
+        // Seats on the plan: teachers, and other staff (the owner is free).
+        $seat = match (true) {
+            $data['role'] === 'teacher' => ['max_teachers', ['teacher']],
+            in_array($data['role'], UsageMeter::STAFF_ROLES, true) => ['max_staff', UsageMeter::STAFF_ROLES],
+            default => null,
+        };
+        if ($seat !== null && ! $membership->hasRole('owner') && ! array_intersect($membership->roleKeys(), $seat[1])) {
+            app(Entitlements::class)->ensureRoom($seat[0]);
+        }
 
         $assignment = $service->assign($membership, $data['role'], $branchId, $departmentId);
 

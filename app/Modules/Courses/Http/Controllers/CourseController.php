@@ -2,6 +2,7 @@
 
 namespace App\Modules\Courses\Http\Controllers;
 
+use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
 use App\Modules\Certificates\Models\CertificateTemplate;
 use App\Modules\Courses\Models\Course;
@@ -189,6 +190,10 @@ class CourseController extends Controller
 
         if ($data['status'] === 'published' && ! $course->lessons()->where('status', 'published')->exists()) {
             return back()->withErrors(['status' => __('Publish at least one lesson before publishing the course.')]);
+        }
+
+        if ($data['status'] === 'published' && $course->status !== 'published') {
+            app(Entitlements::class)->ensureRoom('max_published_courses');
         }
 
         $course->status = $data['status'];
