@@ -92,7 +92,7 @@ class BillingAdmin
         $attributes = ['due_at' => CarbonImmutable::parse($data['due_at'])->endOfDay(), 'notes' => $data['notes'] ?? null, 'issued_by' => $staffUserId];
 
         if (in_array($data['purpose'], [SaasInvoice::NEW_PERIOD, SaasInvoice::RENEWAL], true)) {
-            $plan = Plan::query()->findOrFail($data['plan_id'] ?? null);
+            $plan = Plan::query()->whereKey($data['plan_id'] ?? null)->firstOrFail();
             $interval = (string) ($data['interval'] ?? 'month');
             $start = isset($data['period_start']) ? CarbonImmutable::parse($data['period_start']) : now();
             $lines = $this->invoicer->periodLines($subscription, $plan, $interval);

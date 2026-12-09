@@ -122,7 +122,11 @@ class Invoicer
         return $invoice;
     }
 
-    /** Voids open invoices of these purposes (they are replaced or no longer apply). */
+    /**
+     * Voids open invoices of these purposes (they are replaced or no longer apply).
+     *
+     * @param  list<string>  $purposes
+     */
     public function voidOpen(Subscription $subscription, array $purposes, ?string $except = null): int
     {
         return SaasInvoice::query()

@@ -42,12 +42,17 @@ class Entitlements
     /** null: unlimited. */
     public function limit(string $key): ?int
     {
-        return $this->all()[$key] ?? 0;
+        $all = $this->all();
+
+        // A missing key grants nothing; a null value is unlimited.
+        return array_key_exists($key, $all) ? $all[$key] : 0;
     }
 
     public function allows(string $feature): bool
     {
-        return ($this->all()[$feature] ?? 0) >= 1;
+        $value = $this->limit($feature);
+
+        return $value === null || $value >= 1;
     }
 
     /** The limit in the unit usage is measured in (bytes for gb). */
@@ -128,9 +133,12 @@ class Entitlements
     private function compute(): array
     {
         $subscription = Subscription::current();
-        $plan = $subscription?->plan ?? Plan::trial();
+        $plan = $subscription !== null ? $subscription->plan : Plan::trial();
 
-        $values = array_fill_keys(array_keys(config('m3een.entitlements')), 0);
+        $values = [];
+        foreach (array_keys(config('m3een.entitlements')) as $key) {
+            $values[(string) $key] = 0;
+        }
         foreach ($plan->entitlementValues() as $key => $value) {
             if (array_key_exists($key, $values)) {
                 $values[$key] = $value;

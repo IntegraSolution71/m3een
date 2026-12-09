@@ -48,7 +48,7 @@ class EnsureAcademyIsUsable
 
         return Inertia::render('academy/unavailable', [
             'status' => $tenant->status,
-            'canManageBilling' => $request->user() !== null && Gate::allows('subscription.view'),
+            'canManageBilling' => $request->user() !== null && Gate::any(['subscription.view', 'subscription.manage']),
         ])
             ->toResponse($request)
             ->setStatusCode(423);

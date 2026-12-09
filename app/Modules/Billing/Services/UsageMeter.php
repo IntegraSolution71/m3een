@@ -59,7 +59,11 @@ class UsageMeter
             ->exists();
     }
 
-    /** People (other than the owner) who hold one of the roles. */
+    /**
+     * People (other than the owner) who hold one of the roles.
+     *
+     * @param  list<string>  $roles
+     */
     public function withRoles(array $roles, ?string $exceptMembershipId = null): int
     {
         return (int) DB::table('membership_roles as mr')

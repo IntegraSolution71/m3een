@@ -14,7 +14,6 @@ use App\Modules\Billing\Services\BillingGateway;
 use App\Modules\Billing\Services\BillingPayments;
 use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Billing\Services\PlanChanges;
-use App\Modules\Billing\Services\SubscriptionLifecycle;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -113,7 +112,7 @@ class BillingController extends Controller
             'plan_id' => ['required', 'uuid'],
             'interval' => ['required', Rule::in(['month', 'year'])],
         ]);
-        $plan = Plan::query()->findOrFail($data['plan_id']);
+        $plan = Plan::query()->whereKey($data['plan_id'])->firstOrFail();
 
         $invoice = $changes->choosePlan($this->subscription(), $plan, $data['interval']);
 

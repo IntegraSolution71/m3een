@@ -55,9 +55,22 @@ class PlanController extends Controller
                 'prices' => $a->prices->mapWithKeys(fn (AddonPrice $r) => [$r->currency.'.'.$r->interval => $r->amount_minor]),
             ]),
             'settings' => $settings->all(),
-            'entitlementKeys' => collect(config('m3een.entitlements'))->map(fn ($d, $k) => ['key' => $k, 'type' => $d['type'], 'unit' => $d['unit'] ?? null])->values(),
+            'entitlementKeys' => self::entitlementKeys(),
             'canManage' => Gate::allows('platform.plans.manage'),
         ]);
+    }
+
+    /** @return list<array{key: string, type: string, unit: string|null}> */
+    private static function entitlementKeys(): array
+    {
+        $keys = [];
+        /** @var array<string, array{type: string, unit?: string}> $definitions */
+        $definitions = config('m3een.entitlements');
+        foreach ($definitions as $key => $definition) {
+            $keys[] = ['key' => $key, 'type' => $definition['type'], 'unit' => $definition['unit'] ?? null];
+        }
+
+        return $keys;
     }
 
     public function store(Request $request): RedirectResponse
@@ -87,7 +100,7 @@ class PlanController extends Controller
     public function update(Request $request, string $plan, BillingSettings $settings): RedirectResponse
     {
         abort_unless(Gate::allows('platform.plans.manage'), 403);
-        $model = Plan::query()->findOrFail($plan);
+        $model = Plan::query()->whereKey($plan)->firstOrFail();
         $keys = array_keys(config('m3een.entitlements'));
 
         $data = $request->validate([

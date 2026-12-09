@@ -224,7 +224,21 @@ class AcademyBillingController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $this->inAcademy($request, $tenantId, fn () => $admin->issueInvoice(Subscription::query()->firstOrFail(), $data, $request->user()->id));
+        $invoice = [
+            'purpose' => (string) $data['purpose'],
+            'plan_id' => $data['plan_id'] ?? null,
+            'interval' => $data['interval'] ?? null,
+            'period_start' => $data['period_start'] ?? null,
+            'lines' => array_values(array_map(fn (array $line) => [
+                'description' => (string) $line['description'],
+                'amount_minor' => (int) $line['amount_minor'],
+                'quantity' => (int) ($line['quantity'] ?? 1),
+            ], $data['lines'] ?? [])),
+            'due_at' => (string) $data['due_at'],
+            'notes' => $data['notes'] ?? null,
+        ];
+
+        $this->inAcademy($request, $tenantId, fn () => $admin->issueInvoice(Subscription::query()->firstOrFail(), $invoice, $request->user()->id));
 
         return back();
     }

@@ -57,12 +57,7 @@ class PlanChanges
                 return null;
             }
 
-            [$remaining, $total] = $this->periodFraction($subscription);
-            $currentDaily = $subscription->period_amount_minor / max(1, $total);
-            $now = CarbonImmutable::now();
-            $newDaily = $newPrice / max(1, Invoicer::addInterval($now, $interval)->getTimestamp() - $now->getTimestamp());
-
-            if ($newDaily <= $currentDaily) {
+            if (! $this->costsMore($subscription, $plan, $interval, $newPrice)) {
                 $subscription->update(['scheduled_plan_id' => $plan->id, 'scheduled_interval' => $interval]);
                 $this->invoicer->voidOpen($subscription, [SaasInvoice::RENEWAL]);
                 $this->lifecycle->event($subscription, 'downgrade_scheduled', null, null, ['plan' => $plan->code, 'interval' => $interval]);
@@ -70,6 +65,7 @@ class PlanChanges
                 return null;
             }
 
+            [$remaining, $total] = $this->periodFraction($subscription);
             $credit = (int) floor($subscription->period_amount_minor * $remaining / max(1, $total));
 
             return $this->newPeriodInvoice($subscription, $plan, $interval, $credit);
@@ -215,6 +211,29 @@ class PlanChanges
             fn (array $l) => $l['unit_minor'] * $l['quantity'],
             $this->invoicer->periodLines($subscription, $plan, $interval, $this->currentQuantities($subscription)),
         ));
+    }
+
+    /**
+     * Whether the change starts now (paid, with a credit) rather than at
+     * the end of the period. Moving to a shorter billing period always
+     * waits (a paid year is never cut short). Moving to a longer one on the
+     * same plan starts now. Otherwise the monthly cost decides, so a yearly
+     * discount never turns an upgrade into a "downgrade".
+     */
+    private function costsMore(Subscription $subscription, Plan $plan, string $interval, int $newPrice): bool
+    {
+        $months = fn (?string $i) => $i === 'year' ? 12 : 1;
+        $current = (string) ($subscription->interval ?? 'month');
+
+        if ($months($interval) < $months($current)) {
+            return false;
+        }
+
+        if ($plan->id === $subscription->plan_id) {
+            return $months($interval) > $months($current);
+        }
+
+        return $newPrice / $months($interval) > ($subscription->period_amount_minor ?? 0) / $months($current);
     }
 
     /** @return array{int, int} seconds left in the paid period, and its length */

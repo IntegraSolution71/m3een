@@ -196,7 +196,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['tenant_id', 'id']);
-            $table->unique(['subscription_id', 'addon_id']);
+            $table->unique(['tenant_id', 'subscription_id', 'addon_id']);
         });
         DB::statement('ALTER TABLE subscription_addons ADD CONSTRAINT subscription_addons_quantity_check CHECK (quantity >= 0)');
         DB::statement('ALTER TABLE subscription_addons ADD CONSTRAINT subscription_addons_addon_fk FOREIGN KEY (addon_id) REFERENCES addons (id) ON DELETE RESTRICT');
@@ -370,7 +370,11 @@ return new class extends Migration
         DB::statement("ALTER TABLE saas_payments ADD CONSTRAINT saas_payments_confirmed_check CHECK (confirmed_by IN ('webhook', 'query', 'manual'))");
         DB::statement('ALTER TABLE saas_payments ADD CONSTRAINT saas_payments_amount_check CHECK (amount_minor > 0)');
         // A gateway transaction or bank reference is recorded once.
-        DB::statement('CREATE UNIQUE INDEX saas_payments_reference_unique ON saas_payments (method, coalesce(provider, \'\'), reference)');
+        // A bank or cash reference is unique within one academy (two
+        // academies may both have a receipt "R-1"); a gateway transaction
+        // is unique across the platform, since it is Bedaya's own account.
+        DB::statement('CREATE UNIQUE INDEX saas_payments_reference_unique ON saas_payments (tenant_id, method, coalesce(provider, \'\'), reference)');
+        DB::statement('CREATE UNIQUE INDEX saas_payments_gateway_ref_unique ON saas_payments (provider, reference) WHERE method = \'gateway\'');
         Rls::protectTenantTable('saas_payments');
         Rls::tenantForeignKey('saas_payments', 'invoice_id', 'saas_invoices', 'RESTRICT');
 
