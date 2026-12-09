@@ -13,3 +13,8 @@ Schedule::command('m3een:domains-check')->everyFiveMinutes()->withoutOverlapping
 
 // Live sessions starting within the hour.
 Schedule::command('m3een:live-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+// Payments: retry failed webhooks, check pending orders with the gateway,
+// expire old ones; once a day also re-check recently paid orders.
+Schedule::command('m3een:payments-reconcile')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('m3een:payments-reconcile --verify-paid')->dailyAt('03:30')->withoutOverlapping();

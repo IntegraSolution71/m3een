@@ -44,7 +44,7 @@ class BundleEnrollment
     }
 
     /** @return list<Enrollment> */
-    public function enroll(Bundle $bundle, Membership $student, string $source, ?Membership $by = null): array
+    public function enroll(Bundle $bundle, Membership $student, string $source, ?Membership $by = null, ?string $orderId = null): array
     {
         $courses = $bundle->courses()->get();
 
@@ -55,7 +55,7 @@ class BundleEnrollment
         $expiresAt = $bundle->access_days !== null ? now()->addDays($bundle->access_days) : null;
 
         return DB::transaction(fn () => array_values($courses->map(
-            fn (Course $course) => $this->enrollments->enroll($course, $student, $source, $by, $expiresAt, null, $bundle->id),
+            fn (Course $course) => $this->enrollments->enroll($course, $student, $source, $by, $expiresAt, $orderId, $bundle->id),
         )->all()));
     }
 

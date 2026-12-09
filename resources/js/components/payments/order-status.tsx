@@ -1,0 +1,158 @@
+import { router } from '@inertiajs/react';
+import { CreditCard } from 'lucide-react';
+import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useTrans } from '@/lib/i18n';
+
+export type OrderStatus =
+    | 'pending'
+    | 'paid'
+    | 'failed'
+    | 'cancelled'
+    | 'expired'
+    | 'refunded'
+    | 'partially_refunded';
+
+export type OrderSummary = {
+    id: string;
+    number: string;
+    status: OrderStatus;
+    total_minor: number;
+    paid_minor: number;
+    refunded_minor: number;
+    currency: string;
+    provider: string | null;
+    mode: 'test' | 'live' | null;
+    created_at: string;
+    paid_at: string | null;
+    expires_at: string | null;
+    failure_reason: string | null;
+    title: string;
+    items: { type: 'course' | 'bundle'; title: string; total_minor: number }[];
+};
+
+export type RefundData = {
+    id: string;
+    amount_minor: number;
+    currency: string;
+    reason: string;
+    status: 'requested' | 'rejected' | 'processing' | 'succeeded' | 'failed';
+    revoke_access: boolean;
+    decision_note: string | null;
+    failure_reason: string | null;
+    created_at: string;
+    completed_at: string | null;
+};
+
+export const statusLabels: Record<OrderStatus, string> = {
+    pending: 'Waiting for payment',
+    paid: 'Paid',
+    failed: 'Payment failed',
+    cancelled: 'Cancelled',
+    expired: 'Expired',
+    refunded: 'Refunded',
+    partially_refunded: 'Partly refunded',
+};
+
+export const refundStatusLabels: Record<RefundData['status'], string> = {
+    requested: 'Waiting for approval',
+    rejected: 'Rejected',
+    processing: 'Being refunded',
+    succeeded: 'Refunded',
+    failed: 'Refund failed',
+};
+
+/** Reconciliation issues, as finance staff read them. */
+export const issueLabels: Record<string, string> = {
+    amount_mismatch: 'The gateway charged a different amount',
+    currency_mismatch: 'The gateway charged a different currency',
+    status_mismatch: 'The gateway no longer reports this order as paid',
+    duplicate_payment: 'Paid twice: refund the extra payment',
+    paid_after_close: 'Paid after the order was closed',
+    refund_mismatch: 'Refunded outside M3een, in the gateway’s dashboard',
+};
+
+export const providerNames: Record<string, string> = {
+    paymob: 'Paymob',
+    fawry: 'Fawry',
+    stripe: 'Stripe',
+    paypal: 'PayPal',
+};
+
+export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+    const { t } = useTrans();
+    const variant =
+        status === 'paid'
+            ? 'default'
+            : status === 'pending'
+              ? 'secondary'
+              : 'outline';
+
+    return (
+        <Badge variant={variant} data-test="order-status">
+            {t(statusLabels[status])}
+        </Badge>
+    );
+}
+
+/**
+ * "Pay" buttons on a course or bundle page: one per gateway the academy
+ * accepts in this currency. The order is created on the server, which
+ * then sends the student to the gateway's own payment page.
+ */
+export function BuyButtons({
+    url,
+    options,
+    error,
+}: {
+    url: string;
+    options: string[];
+    error?: string;
+}) {
+    const { t } = useTrans();
+
+    if (options.length === 0) {
+        return (
+            <p className="text-sm text-muted-foreground">
+                {t(
+                    'Online payment is not available yet. Please contact the academy to enroll.',
+                )}
+            </p>
+        );
+    }
+
+    return (
+        <div className="grid gap-2">
+            <div className="flex flex-wrap gap-2">
+                {options.map((provider) => (
+                    <Button
+                        key={provider}
+                        size="lg"
+                        data-test={`buy-${provider}`}
+                        onClick={() =>
+                            router.post(
+                                url,
+                                { provider },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        <CreditCard className="size-5" />
+                        {options.length === 1
+                            ? t('Buy now')
+                            : t('Pay with :provider', {
+                                  provider: providerNames[provider] ?? provider,
+                              })}
+                    </Button>
+                ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+                {t(
+                    'You pay the academy directly on the payment provider’s secure page. Your card details never reach this site.',
+                )}
+            </p>
+            <InputError message={error} />
+        </div>
+    );
+}

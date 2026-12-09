@@ -13,7 +13,8 @@ import { useTrans } from '@/lib/i18n';
 import { login, register } from '@/routes';
 import { lesson as lessonRoute } from '@/routes/learn';
 import { show as showBundle } from '@/routes/site/bundles';
-import { enroll, show } from '@/routes/site/courses';
+import { BuyButtons } from '@/components/payments/order-status';
+import { buy, enroll, show } from '@/routes/site/courses';
 
 type Props = {
     course: CourseCardData & {
@@ -36,6 +37,7 @@ type Props = {
     prerequisites: { title: string; slug: string }[];
     isStaff: boolean;
     teachers: TeacherCardData[];
+    paymentOptions: string[];
     bundles: {
         title: string;
         slug: string;
@@ -55,6 +57,7 @@ export default function SiteCourse({
     isStaff,
     teachers,
     bundles,
+    paymentOptions,
 }: Props) {
     const { t, locale } = useTrans();
     const { auth, errors } = usePage<{ errors: Record<string, string> }>()
@@ -94,26 +97,30 @@ export default function SiteCourse({
             );
         }
 
-        if (!course.is_free) {
-            return (
-                <p className="text-sm text-muted-foreground">
-                    {t(
-                        'Online payment is coming soon. Please contact the academy to enroll.',
-                    )}
-                </p>
-            );
-        }
-
         if (!auth.user) {
             return (
                 <div className="flex flex-wrap gap-2">
                     <Button asChild size="lg">
-                        <Link href={register()}>{t('Sign up to enroll')}</Link>
+                        <Link href={register()}>
+                            {course.is_free
+                                ? t('Sign up to enroll')
+                                : t('Sign up to buy')}
+                        </Link>
                     </Button>
                     <Button asChild size="lg" variant="outline">
                         <Link href={login()}>{t('Log in')}</Link>
                     </Button>
                 </div>
+            );
+        }
+
+        if (!course.is_free) {
+            return missingPrerequisites.length > 0 ? null : (
+                <BuyButtons
+                    url={buy.url(course.slug)}
+                    options={paymentOptions}
+                    error={errors.payment}
+                />
             );
         }
 

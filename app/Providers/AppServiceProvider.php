@@ -11,6 +11,9 @@ use App\Modules\Courses\Video\VideoProvider;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Authorization\ResourceScope;
 use App\Modules\Identity\Models\PersonalAccessToken;
+use App\Modules\Payments\Gateways\GatewayRegistry;
+use App\Modules\Payments\Services\CommissionPolicy;
+use App\Modules\Payments\Services\NoCommission;
 use App\Modules\Tenancy\DatabaseScope;
 use App\Modules\Tenancy\Domains\CloudflareSslProvider;
 use App\Modules\Tenancy\Domains\DnsResolver;
@@ -49,6 +52,10 @@ class AppServiceProvider extends ServiceProvider
             'bunny' => new BunnyStreamProvider,
             default => new FakeVideoProvider,
         });
+
+        // No commission on student payments unless an agreement binds a policy.
+        $this->app->bind(CommissionPolicy::class, fn () => app((string) config('m3een.payments.commission_policy', NoCommission::class)));
+        $this->app->singleton(GatewayRegistry::class);
 
         $this->app->bind(SslProvider::class, fn () => match (config('m3een.domains.ssl_provider')) {
             'cloudflare' => new CloudflareSslProvider,

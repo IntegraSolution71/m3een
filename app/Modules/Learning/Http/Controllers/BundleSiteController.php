@@ -8,6 +8,7 @@ use App\Modules\Courses\Models\Course;
 use App\Modules\Identity\Services\MembershipService;
 use App\Modules\Learning\Models\Enrollment;
 use App\Modules\Learning\Services\BundleEnrollment;
+use App\Modules\Payments\Services\CheckoutService;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,7 @@ class BundleSiteController extends Controller
                 'category' => null,
             ])->values(),
             'enrolled' => $enrolled,
+            'paymentOptions' => $bundle->isFree() ? [] : app(CheckoutService::class)->accountsFor($bundle->currency)->pluck('provider')->values(),
         ]);
     }
 

@@ -28,7 +28,7 @@ class Notification extends Model
 
     public const array TYPES = [
         'announcement', 'live_scheduled', 'live_changed', 'live_cancelled', 'live_reminder',
-        'live_recording', 'attempt_graded', 'results_released',
+        'live_recording', 'attempt_graded', 'results_released', 'payment_received', 'refund_completed',
     ];
 
     protected $fillable = ['membership_id', 'type', 'data', 'url', 'read_at', 'emailed_at'];

@@ -13,6 +13,7 @@ use App\Modules\Courses\Services\CourseAccess;
 use App\Modules\Identity\Services\MembershipService;
 use App\Modules\Learning\Services\EnrollmentService;
 use App\Modules\Learning\Services\Progression;
+use App\Modules\Payments\Services\CheckoutService;
 use App\Modules\People\Http\Controllers\TeacherSiteController;
 use App\Modules\People\Models\TeacherProfile;
 use Illuminate\Database\Eloquent\Builder;
@@ -118,6 +119,7 @@ class CatalogController extends Controller
             'missingPrerequisites' => $me === null ? [] : $enrollments->missingPrerequisites($course, $me),
             'prerequisites' => $course->prerequisites()->orderBy('title')->get(['courses.title', 'courses.slug'])->map->only(['title', 'slug']),
             'isStaff' => $staff,
+            'paymentOptions' => $course->isFree() ? [] : app(CheckoutService::class)->accountsFor($course->currency)->pluck('provider')->values(),
         ]);
     }
 

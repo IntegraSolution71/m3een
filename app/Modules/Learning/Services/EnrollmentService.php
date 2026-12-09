@@ -10,10 +10,10 @@ use Carbon\CarbonInterface;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Enrolling students. Until payments arrive (phase 5) there are two ways
- * in: a student enrolls in a free course, or staff with students.manage
- * enroll them by hand (any course, free or priced). A paid order will be
- * the third source and calls enroll() inside the payment transaction.
+ * Enrolling students. Three ways in: a student enrolls in a free course,
+ * staff with students.manage enroll them by hand (any course, free or
+ * priced), or a paid order (phase 5) enrolls them inside the transaction
+ * that records the payment (Payments\Services\Fulfilment).
  */
 class EnrollmentService
 {
