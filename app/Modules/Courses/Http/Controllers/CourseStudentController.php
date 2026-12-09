@@ -4,6 +4,7 @@ namespace App\Modules\Courses\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Certificates\Models\Certificate;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Services\CourseAccess;
 use App\Modules\Identity\Models\Membership;
@@ -40,8 +41,10 @@ class CourseStudentController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
+        $certificates = Certificate::query()->where('course_id', $course->id)->get()->keyBy('enrollment_id');
+
         return Inertia::render('manage/courses/students', [
-            'course' => $course->only(['id', 'title', 'price_minor', 'currency']),
+            'course' => $course->only(['id', 'title', 'price_minor', 'currency', 'certificate_enabled']),
             'canManage' => $canManage,
             'enrollments' => $enrollments->map(fn (Enrollment $e) => [
                 'id' => $e->id,
@@ -54,6 +57,12 @@ class CourseStudentController extends Controller
                 'expires_at' => $e->expires_at?->toIso8601String(),
                 'completed_at' => $e->completed_at?->toIso8601String(),
                 'last_activity_at' => $e->last_activity_at?->toIso8601String(),
+                'from_bundle' => $e->bundle_id !== null,
+                'certificate' => ($c = $certificates->get($e->id)) === null ? null : [
+                    'serial' => $c->serial,
+                    'valid' => $c->isValid(),
+                    'url' => $c->url(),
+                ],
             ]),
         ]);
     }

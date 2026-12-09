@@ -74,6 +74,11 @@ class HandleInertiaRequests extends Middleware
                     'status' => $membership->status,
                     'roles' => $membership->roleKeys(),
                     'permissions' => $this->authorizer->permissionKeys($membership),
+                    // Permissions held across the whole academy (scope "all").
+                    'everywhere' => array_values(array_unique(array_map(
+                        fn ($grant) => $grant->permission,
+                        array_filter($this->authorizer->grants($membership), fn ($grant) => $grant->scope === 'all'),
+                    ))),
                 ],
             ],
             'locale' => $locale,

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Learning\Services;
 
+use App\Modules\Certificates\Services\CertificateService;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CourseSection;
 use App\Modules\Courses\Models\Lesson;
@@ -125,6 +126,10 @@ class Progression
         }
 
         $enrollment->save();
+
+        if ($enrollment->completed_at !== null) {
+            app(CertificateService::class)->issueOnCompletion($enrollment);
+        }
 
         return $enrollment;
     }

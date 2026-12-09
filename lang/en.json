@@ -69,5 +69,13 @@
     "video_status.failed": "Failed",
     "visibility.public": "Public in the catalogue",
     "visibility.unlisted": "Link only",
-    "visibility.private": "Enrolled students only"
+    "visibility.private": "Enrolled students only",
+    "attendance_status.present": "Present",
+    "attendance_status.late": "Late",
+    "attendance_status.absent": "Absent",
+    "attendance_status.excused": "Excused",
+    "relationship.mother": "Mother",
+    "relationship.father": "Father",
+    "relationship.guardian": "Guardian",
+    "relationship.other": "Other"
 }

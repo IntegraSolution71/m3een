@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $tenant_id
  * @property string $student_membership_id
  * @property string $course_id
+ * @property string|null $bundle_id
  * @property string $source
  * @property string|null $order_id
  * @property string|null $enrolled_by
@@ -48,7 +49,7 @@ class Enrollment extends Model
     public const string STATUS_REVOKED = 'revoked';
 
     protected $fillable = [
-        'student_membership_id', 'course_id', 'source', 'order_id', 'enrolled_by', 'status',
+        'student_membership_id', 'course_id', 'bundle_id', 'source', 'order_id', 'enrolled_by', 'status',
         'starts_at', 'expires_at', 'completed_at', 'progress_percent', 'last_lesson_id', 'last_activity_at',
     ];
 

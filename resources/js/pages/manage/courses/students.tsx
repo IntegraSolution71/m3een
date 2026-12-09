@@ -15,6 +15,10 @@ import { formatDate } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { edit, index as courses } from '@/routes/manage/courses';
 import { reinstate, revoke, store } from '@/routes/manage/courses/students';
+import {
+    issue as issueCertificate,
+    revoke as revokeCertificate,
+} from '@/routes/manage/courses/students/certificate';
 
 type Props = {
     course: {
@@ -22,6 +26,7 @@ type Props = {
         title: string;
         price_minor: number;
         currency: string;
+        certificate_enabled: boolean;
     };
     canManage: boolean;
     enrollments: {
@@ -35,6 +40,8 @@ type Props = {
         expires_at: string | null;
         completed_at: string | null;
         last_activity_at: string | null;
+        from_bundle: boolean;
+        certificate: { serial: string; valid: boolean; url: string } | null;
     }[];
 };
 
@@ -146,6 +153,9 @@ export default function CourseStudents({
                                 <th className="p-3 text-start font-medium">
                                     {t('Last activity')}
                                 </th>
+                                <th className="p-3 text-start font-medium">
+                                    {t('Certificate')}
+                                </th>
                                 {canManage && <th className="p-3" />}
                             </tr>
                         </thead>
@@ -153,7 +163,7 @@ export default function CourseStudents({
                             {enrollments.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={6}
+                                        colSpan={7}
                                         className="p-6 text-center text-muted-foreground"
                                     >
                                         {t('No students yet.')}
@@ -185,6 +195,8 @@ export default function CourseStudents({
                                         </Badge>
                                         <div className="mt-1 text-xs text-muted-foreground">
                                             {t(`enrollment_source.${e.source}`)}
+                                            {e.from_bundle &&
+                                                ` · ${t('via a bundle')}`}
                                         </div>
                                     </td>
                                     <td className="p-3 tabular-nums">
@@ -205,6 +217,104 @@ export default function CourseStudents({
                                     </td>
                                     <td className="p-3">
                                         {formatDate(e.last_activity_at, locale)}
+                                    </td>
+                                    <td className="p-3">
+                                        {e.certificate ? (
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <a
+                                                    href={e.certificate.url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    dir="ltr"
+                                                    className="font-mono text-xs hover:underline"
+                                                >
+                                                    {e.certificate.serial}
+                                                </a>
+                                                {!e.certificate.valid && (
+                                                    <Badge variant="outline">
+                                                        {t('Revoked')}
+                                                    </Badge>
+                                                )}
+                                                {canManage &&
+                                                    (e.certificate.valid ? (
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            onClick={() => {
+                                                                if (
+                                                                    window.confirm(
+                                                                        t(
+                                                                            'Revoke this certificate? Its page will show it as revoked.',
+                                                                        ),
+                                                                    )
+                                                                ) {
+                                                                    router.delete(
+                                                                        revokeCertificate.url(
+                                                                            {
+                                                                                course: course.id,
+                                                                                enrollment:
+                                                                                    e.id,
+                                                                            },
+                                                                        ),
+                                                                        {
+                                                                            preserveScroll: true,
+                                                                        },
+                                                                    );
+                                                                }
+                                                            }}
+                                                        >
+                                                            {t('Revoke')}
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            onClick={() =>
+                                                                router.post(
+                                                                    issueCertificate.url(
+                                                                        {
+                                                                            course: course.id,
+                                                                            enrollment:
+                                                                                e.id,
+                                                                        },
+                                                                    ),
+                                                                    {},
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            {t('Restore')}
+                                                        </Button>
+                                                    ))}
+                                            </div>
+                                        ) : (
+                                            canManage &&
+                                            e.status !== 'revoked' && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() =>
+                                                        router.post(
+                                                            issueCertificate.url(
+                                                                {
+                                                                    course: course.id,
+                                                                    enrollment:
+                                                                        e.id,
+                                                                },
+                                                            ),
+                                                            {},
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        )
+                                                    }
+                                                >
+                                                    {t('Issue')}
+                                                </Button>
+                                            )
+                                        )}
                                     </td>
                                     {canManage && (
                                         <td className="p-3 text-end">

@@ -54,7 +54,7 @@ class EnrollmentService
      * Creates or reactivates the enrollment. Staff may enroll a student
      * whatever the course's price or prerequisites.
      */
-    public function enroll(Course $course, Membership $student, string $source, ?Membership $by = null, ?CarbonInterface $expiresAt = null, ?string $orderId = null): Enrollment
+    public function enroll(Course $course, Membership $student, string $source, ?Membership $by = null, ?CarbonInterface $expiresAt = null, ?string $orderId = null, ?string $bundleId = null): Enrollment
     {
         $enrollment = $this->find($course, $student) ?? new Enrollment([
             'course_id' => $course->id,
@@ -65,13 +65,22 @@ class EnrollmentService
         $expiresAt ??= $course->access_days !== null ? $startsAt->copy()->addDays($course->access_days) : null;
 
         $wasCompleted = $enrollment->exists && $enrollment->completed_at !== null;
+        $hadAccess = $enrollment->exists && $enrollment->grantsAccess();
+
+        // A bundle claims only enrollments it opens: a course the student
+        // already studies keeps its own terms and stays when the bundle
+        // ends. Enrolling in the course directly detaches it from a bundle.
+        if ($bundleId !== null && $hadAccess) {
+            return $enrollment;
+        }
+        $enrollment->bundle_id = $bundleId;
 
         $enrollment->fill([
             'source' => $source,
             'order_id' => $orderId ?? $enrollment->order_id,
             'enrolled_by' => $by?->id,
             'status' => $wasCompleted ? Enrollment::STATUS_COMPLETED : Enrollment::STATUS_ACTIVE,
-            'starts_at' => $enrollment->exists && $enrollment->grantsAccess() ? $enrollment->starts_at : $startsAt,
+            'starts_at' => $hadAccess ? $enrollment->starts_at : $startsAt,
             'expires_at' => $expiresAt,
         ])->save();
 

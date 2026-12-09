@@ -3,6 +3,8 @@
 namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Courses\Models\Bundle;
+use App\Modules\Courses\Models\BundleItem;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CourseCategory;
 use App\Modules\Courses\Models\CourseInstructor;
@@ -11,6 +13,8 @@ use App\Modules\Courses\Services\CourseAccess;
 use App\Modules\Identity\Services\MembershipService;
 use App\Modules\Learning\Services\EnrollmentService;
 use App\Modules\Learning\Services\Progression;
+use App\Modules\People\Http\Controllers\TeacherSiteController;
+use App\Modules\People\Models\TeacherProfile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +54,12 @@ class CatalogController extends Controller
 
         return Inertia::render('site/courses', [
             'courses' => $courses->map(fn (Course $c) => $this->card($c))->values(),
+            'bundles' => Bundle::query()->published()->withCount('courses')->orderByDesc('published_at')->limit(50)->get()
+                ->map(fn (Bundle $b) => [
+                    ...$b->only(['slug', 'title', 'price_minor', 'currency']),
+                    'is_free' => $b->isFree(),
+                    'courses_count' => (int) $b->getAttribute('courses_count'),
+                ])->values(),
             'categories' => CourseCategory::query()->whereHas('courses', fn ($q) => $q->listed())->orderBy('sort_order')->get(['name', 'slug']),
             'subjects' => Subject::query()->whereHas('courses', fn ($q) => $q->listed())->orderBy('sort_order')->get(['name', 'slug']),
             'filters' => (object) array_filter($filters),
@@ -83,6 +93,20 @@ class CatalogController extends Controller
                 ->with('membership.user:id,name')
                 ->get()
                 ->map(fn (CourseInstructor $i) => $i->membership->user->name),
+            // Teacher profiles the academy made public.
+            'teachers' => TeacherProfile::query()
+                ->where('is_public', true)
+                ->whereIn('membership_id', CourseInstructor::query()->where('course_id', $course->id)->select('membership_id'))
+                ->with('membership.user:id,name')
+                ->orderBy('sort_order')
+                ->get()
+                ->map(fn (TeacherProfile $p) => TeacherSiteController::card($p))
+                ->values(),
+            'bundles' => Bundle::query()->published()
+                ->whereIn('id', BundleItem::query()->where('course_id', $course->id)->select('bundle_id'))
+                ->get(['title', 'slug', 'price_minor', 'currency'])
+                ->map->only(['title', 'slug', 'price_minor', 'currency'])
+                ->values(),
             'outline' => $progression->outline($course, $enrollment, $staff),
             'enrollment' => $enrollment === null ? null : [
                 'status' => $enrollment->status,

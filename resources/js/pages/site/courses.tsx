@@ -1,18 +1,28 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { BookOpen, Search } from 'lucide-react';
+import { BookOpen, Package, Search } from 'lucide-react';
 import { useState } from 'react';
 import { CourseCard } from '@/components/courses/course-card';
 import type { CourseCardData } from '@/components/courses/course-card';
 import { Input } from '@/components/ui/input';
+import { formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { courses as coursesRoute } from '@/routes/site';
+import { show as showBundle } from '@/routes/site/bundles';
 
 type Props = {
     courses: CourseCardData[];
     categories: { name: string; slug: string }[];
     subjects: { name: string; slug: string }[];
     filters: { q?: string; category?: string; subject?: string };
+    bundles: {
+        slug: string;
+        title: string;
+        price_minor: number;
+        currency: string;
+        is_free: boolean;
+        courses_count: number;
+    }[];
 };
 
 /** The academy's course catalogue, with search and category filters. */
@@ -21,8 +31,9 @@ export default function SiteCourses({
     categories,
     subjects,
     filters,
+    bundles,
 }: Props) {
-    const { t } = useTrans();
+    const { t, locale } = useTrans();
     const [q, setQ] = useState(filters.q ?? '');
 
     const filterLink = (key: 'category' | 'subject', slug?: string) =>
@@ -104,6 +115,46 @@ export default function SiteCourses({
                         ))}
                     </nav>
                 )}
+
+                {bundles.length > 0 &&
+                    !filters.q &&
+                    !filters.category &&
+                    !filters.subject && (
+                        <div className="grid gap-3">
+                            <h2 className="text-xl font-semibold">
+                                {t('Bundles')}
+                            </h2>
+                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                {bundles.map((b) => (
+                                    <Link
+                                        key={b.slug}
+                                        href={showBundle(b.slug)}
+                                        className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:shadow-md"
+                                    >
+                                        <Package className="size-8 shrink-0 text-[var(--brand-primary)]" />
+                                        <span className="grid gap-1">
+                                            <span className="font-semibold">
+                                                {b.title}
+                                            </span>
+                                            <span className="text-sm text-muted-foreground">
+                                                {t(':count courses', {
+                                                    count: b.courses_count,
+                                                })}
+                                                {' · '}
+                                                {b.is_free
+                                                    ? t('Free')
+                                                    : formatPrice(
+                                                          b.price_minor,
+                                                          b.currency,
+                                                          locale,
+                                                      )}
+                                            </span>
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                 {courses.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-12 text-center text-muted-foreground">
