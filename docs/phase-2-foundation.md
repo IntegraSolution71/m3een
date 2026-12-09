@@ -5,17 +5,17 @@ the roles and permissions matrix, the audit log, and an automated cross-tenant i
 
 ## Tenant isolation, layer by layer
 
-| Layer | Mechanism | Test |
-| --- | --- | --- |
-| Database | Every tenant table has `tenant_id`, `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `tenant_isolation` on `app.tenant_id` (USING and WITH CHECK) | `RowLevelSecurityCatalogTest`, `NoTenantScopeTest` |
-| Database roles | App runs as `m3een_app` (NOBYPASSRLS, owns nothing). Migrations run as `m3een_migrator`. Host lookup runs through a SECURITY DEFINER function owned by NOLOGIN `m3een_resolver` | `RowLevelSecurityCatalogTest` |
-| References | Composite foreign keys `(tenant_id, x_id) → (tenant_id, id)` | `CompositeForeignKeyTest` |
-| Request | `ResolveTenant` resolves the host, then runs the whole request in one transaction with `SET LOCAL app.tenant_id / app.user_id` | `HostResolutionTest`, `CrossTenantApiTest` |
-| Application | `BelongsToTenant` global scope throws without a tenant in scope; writes for another tenant throw | `NoTenantScopeTest` |
-| API | Every `/api/v1` route is swept with academy A's token against academy B's ids | `CrossTenantApiTest` |
-| Sessions and tokens | Host-only cookies, session bound to its zone, Sanctum tokens carry `tenant_id` | `TokensAndSessionsTest` |
-| Background jobs | `TenantJob` trait captures the tenant at dispatch; `ScopeToTenant` middleware restores it | `TenantJobTest` |
-| Audit log | Append-only (trigger), monthly partitions, own RLS policy; platform events (`tenant_id` NULL) invisible to academies | `AuditLogTest` |
+| Layer               | Mechanism                                                                                                                                                                       | Test                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Database            | Every tenant table has `tenant_id`, `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `tenant_isolation` on `app.tenant_id` (USING and WITH CHECK)                                  | `RowLevelSecurityCatalogTest`, `NoTenantScopeTest` |
+| Database roles      | App runs as `m3een_app` (NOBYPASSRLS, owns nothing). Migrations run as `m3een_migrator`. Host lookup runs through a SECURITY DEFINER function owned by NOLOGIN `m3een_resolver` | `RowLevelSecurityCatalogTest`                      |
+| References          | Composite foreign keys `(tenant_id, x_id) → (tenant_id, id)`                                                                                                                    | `CompositeForeignKeyTest`                          |
+| Request             | `ResolveTenant` resolves the host, then runs the whole request in one transaction with `SET LOCAL app.tenant_id / app.user_id`                                                  | `HostResolutionTest`, `CrossTenantApiTest`         |
+| Application         | `BelongsToTenant` global scope throws without a tenant in scope; writes for another tenant throw                                                                                | `NoTenantScopeTest`                                |
+| API                 | Every `/api/v1` route is swept with academy A's token against academy B's ids                                                                                                   | `CrossTenantApiTest`                               |
+| Sessions and tokens | Host-only cookies, session bound to its zone, Sanctum tokens carry `tenant_id`                                                                                                  | `TokensAndSessionsTest`                            |
+| Background jobs     | `TenantJob` trait captures the tenant at dispatch; `ScopeToTenant` middleware restores it                                                                                       | `TenantJobTest`                                    |
+| Audit log           | Append-only (trigger), monthly partitions, own RLS policy; platform events (`tenant_id` NULL) invisible to academies                                                            | `AuditLogTest`                                     |
 
 Not in P2, so not yet covered: file and video storage (signed URLs), payment webhooks, exports and reports,
 search, support access grants (P7). These get isolation tests when they are built.

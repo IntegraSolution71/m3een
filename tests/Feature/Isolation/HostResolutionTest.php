@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * Isolation test 10 (architecture doc): a domain verified for A cannot be
- * claimed by B, and an unverified or unknown host serves nothing.
+ * verified by B, and an unverified or unknown host serves nothing.
  */
 class HostResolutionTest extends TestCase
 {
@@ -49,7 +49,7 @@ class HostResolutionTest extends TestCase
         $this->get('http://learn.example.com/')->assertOk()->assertSee('Alpha Academy');
     }
 
-    public function test_a_domain_already_used_by_one_academy_cannot_be_claimed_by_another(): void
+    public function test_a_domain_already_used_by_one_academy_cannot_be_verified_by_another(): void
     {
         $a = $this->academy('alpha');
         $b = $this->academy('bravo');
@@ -60,12 +60,16 @@ class HostResolutionTest extends TestCase
             'verified_at' => now(),
         ]));
 
-        $this->expectException(UniqueConstraintViolationException::class);
-
-        $this->inTenant($b, fn () => TenantDomain::query()->create([
+        // Since phase 3 a pending claim is allowed (so nobody can squat a
+        // domain), but it can never become live while A holds the host.
+        $claim = $this->inTenant($b, fn () => TenantDomain::query()->create([
             'host' => 'LEARN.example.com',
             'kind' => TenantDomain::KIND_CUSTOM,
         ]));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        $this->inTenant($b, fn () => $claim->forceFill(['verified_at' => now()])->save());
     }
 
     public function test_an_academy_cannot_see_another_academys_domains(): void

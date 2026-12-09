@@ -127,13 +127,19 @@ class AuditLogTest extends TestCase
         $this->inTenant($b, fn () => app(AuditLogger::class)->record('bravo.MARKER'));
         $student = $this->member($a, 'student');
 
+        // A new academy writes over 100 entries (roles, permissions, pages) in
+        // one transaction, so look at its own creation through the filter.
         $this->actingAs($this->ownerOf($a))
-            ->get($this->host($a, '/audit-log'))
+            ->get($this->host($a, '/audit-log?action=tenants'))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('audit-log/index')
-                ->where('entries.data', fn ($rows) => collect($rows)->pluck('action')->doesntContain('bravo.MARKER')
-                    && collect($rows)->pluck('action')->contains('tenants.created')));
+                ->where('entries.data', fn ($rows) => collect($rows)->pluck('action')->contains('tenants.created')));
+
+        $this->actingAs($this->ownerOf($a))
+            ->get($this->host($a, '/audit-log?action=bravo'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('entries.data', []));
 
         $this->actingAs($student)->get($this->host($a, '/audit-log'))->assertForbidden();
     }

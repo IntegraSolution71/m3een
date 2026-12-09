@@ -9,6 +9,11 @@ use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Authorization\ResourceScope;
 use App\Modules\Identity\Models\PersonalAccessToken;
 use App\Modules\Tenancy\DatabaseScope;
+use App\Modules\Tenancy\Domains\CloudflareSslProvider;
+use App\Modules\Tenancy\Domains\DnsResolver;
+use App\Modules\Tenancy\Domains\NativeDnsResolver;
+use App\Modules\Tenancy\Domains\NullSslProvider;
+use App\Modules\Tenancy\Domains\SslProvider;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\SessionScope;
 use App\Modules\Tenancy\TenantContext;
@@ -35,6 +40,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SessionScope::class);
         $this->app->scoped(Authorizer::class);
         $this->app->scoped(AuditLogger::class);
+
+        $this->app->bind(DnsResolver::class, NativeDnsResolver::class);
+        $this->app->bind(SslProvider::class, fn () => match (config('m3een.domains.ssl_provider')) {
+            'cloudflare' => new CloudflareSslProvider,
+            default => new NullSslProvider,
+        });
     }
 
     /**
@@ -46,7 +57,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
 
         // Record ids are UUIDs; anything else is a 404 before it reaches the database.
-        Route::patterns(array_fill_keys(['membership', 'assignment', 'branch', 'tenantId'], '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'));
+        Route::patterns(array_fill_keys(['membership', 'assignment', 'branch', 'tenantId', 'domain', 'page', 'file'], '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'));
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         Event::subscribe(AuthEventSubscriber::class);

@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Modules\Branding\Models\AcademySettings;
+use App\Modules\Branding\Services\Theme;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\TenantContext;
@@ -23,6 +25,7 @@ class HandleInertiaRequests extends Middleware
     public function __construct(
         private readonly TenantContext $context,
         private readonly Authorizer $authorizer,
+        private readonly Theme $theme,
     ) {}
 
     /**
@@ -62,6 +65,8 @@ class HandleInertiaRequests extends Middleware
                 'type' => $tenant->type,
                 'status' => $tenant->status,
             ],
+            // The academy's white-label brand on its own host; null elsewhere.
+            'brand' => $tenant === null ? null : $this->theme->forAcademy($tenant, AcademySettings::current()),
             'auth' => [
                 'user' => $user,
                 'membership' => $membership === null ? null : [

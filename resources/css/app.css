@@ -10,6 +10,20 @@
 @import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
 @import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
 @import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+/* Academy brand fonts (allow-list in config/m3een.php). @font-face is lazy:
+   a browser downloads a font file only when a page uses it. */
+@import '@fontsource/cairo/arabic-400.css';
+@import '@fontsource/cairo/arabic-700.css';
+@import '@fontsource/cairo/latin-400.css';
+@import '@fontsource/cairo/latin-700.css';
+@import '@fontsource/tajawal/arabic-400.css';
+@import '@fontsource/tajawal/arabic-700.css';
+@import '@fontsource/tajawal/latin-400.css';
+@import '@fontsource/tajawal/latin-700.css';
+@import '@fontsource/noto-kufi-arabic/arabic-400.css';
+@import '@fontsource/noto-kufi-arabic/arabic-700.css';
+@import '@fontsource/noto-kufi-arabic/latin-400.css';
+@import '@fontsource/noto-kufi-arabic/latin-700.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

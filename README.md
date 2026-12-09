@@ -7,11 +7,11 @@ Stack: Laravel 13, PostgreSQL 16 (row-level security), Inertia + React 19, Tailw
 
 ## Hosts
 
-| Host | Zone | What it serves |
-| --- | --- | --- |
-| `app.m3een.io` (and the root domain) | central | sign up, "My academies", create an academy |
-| `admin.m3een.io` | admin | Bedaya staff (MFA required) |
-| `<slug>.m3een.io` or a verified custom domain | tenant | one academy |
+| Host                                          | Zone    | What it serves                             |
+| --------------------------------------------- | ------- | ------------------------------------------ |
+| `app.m3een.io` (and the root domain)          | central | sign up, "My academies", create an academy |
+| `admin.m3een.io`                              | admin   | Bedaya staff (MFA required)                |
+| `<slug>.m3een.io` or a verified custom domain | tenant  | one academy                                |
 
 Sessions are host-only. Opening an academy from the central host uses a one-time signed hand-off link (60 s).
 
