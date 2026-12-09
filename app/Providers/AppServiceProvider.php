@@ -2,11 +2,25 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Modules\Audit\AuditLogger;
+use App\Modules\Audit\Listeners\AuthEventSubscriber;
+use App\Modules\Identity\Authorization\Authorizer;
+use App\Modules\Identity\Authorization\ResourceScope;
+use App\Modules\Identity\Models\PersonalAccessToken;
+use App\Modules\Tenancy\DatabaseScope;
+use App\Modules\Tenancy\HostZone;
+use App\Modules\Tenancy\SessionScope;
+use App\Modules\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,7 +29,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One per request or job; Octane-style workers must reset these.
+        $this->app->scoped(TenantContext::class);
+        $this->app->scoped(DatabaseScope::class);
+        $this->app->scoped(SessionScope::class);
+        $this->app->scoped(Authorizer::class);
+        $this->app->scoped(AuditLogger::class);
     }
 
     /**
@@ -24,6 +43,35 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureAuthorization();
+
+        // Record ids are UUIDs; anything else is a 404 before it reaches the database.
+        Route::patterns(array_fill_keys(['membership', 'assignment', 'branch', 'tenantId'], '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'));
+
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+        Event::subscribe(AuthEventSubscriber::class);
+    }
+
+    /**
+     * Every permission in config/m3een/permissions.php becomes a gate, so
+     * controllers can use $this->authorize('branches.manage', $scope) and
+     * routes can use ->can('audit.view').
+     */
+    protected function configureAuthorization(): void
+    {
+        foreach (config('m3een.permissions') as $key => [$realm]) {
+            Gate::define($key, function (User $user, ?ResourceScope $resource = null) use ($key, $realm) {
+                $authorizer = app(Authorizer::class);
+
+                if ($realm === 'platform') {
+                    return HostZone::current() === HostZone::Admin && $authorizer->platformAllows($user, $key);
+                }
+
+                $context = app(TenantContext::class);
+
+                return $authorizer->allows($context->membershipFor($user->id), $key, $resource);
+            });
+        }
     }
 
     /**
