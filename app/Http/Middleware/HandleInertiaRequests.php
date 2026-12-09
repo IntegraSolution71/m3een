@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Branding\Services\Theme;
 use App\Modules\Identity\Authorization\Authorizer;
+use App\Modules\Notifications\Models\Notification;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
@@ -81,6 +82,11 @@ class HandleInertiaRequests extends Middleware
                     ))),
                 ],
             ],
+            // Unread notifications in this academy, for the bell.
+            'unreadNotifications' => fn () => $membership === null ? 0 : Notification::query()
+                ->where('membership_id', $membership->id)
+                ->whereNull('read_at')
+                ->count(),
             'locale' => $locale,
             'dir' => in_array($locale, config('m3een.rtl_locales'), true) ? 'rtl' : 'ltr',
             'locales' => config('m3een.locales'),

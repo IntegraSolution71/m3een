@@ -28,6 +28,11 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}
                                 <span>{t(item.title)}</span>
+                                {item.badge ? (
+                                    <span className="ms-auto rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground tabular-nums">
+                                        {item.badge > 99 ? '99+' : item.badge}
+                                    </span>
+                                ) : null}
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

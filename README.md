@@ -49,3 +49,4 @@ Phase 4 (courses, lessons, enrollment, progress, video): [docs/phase-4-courses.m
 Phase 4, part 2 (student, parent and teacher profiles, bundles, certificates, classes, attendance):
 [docs/phase-4-people-classes.md](docs/phase-4-people-classes.md).
 Phase 4, part 3 (question banks, exams, assignments, grading, results): [docs/phase-4-exams.md](docs/phase-4-exams.md).
+Phase 4, part 4 (Zoom live sessions, announcements, notifications): [docs/phase-4-live-notifications.md](docs/phase-4-live-notifications.md).

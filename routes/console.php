@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Custom domains waiting for DNS or a certificate.
 Schedule::command('m3een:domains-check')->everyFiveMinutes()->withoutOverlapping();
+
+// Live sessions starting within the hour.
+Schedule::command('m3een:live-reminders')->everyFiveMinutes()->withoutOverlapping();
