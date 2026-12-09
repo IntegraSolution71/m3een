@@ -43,7 +43,7 @@ class ChildrenController extends Controller
 
         return Inertia::render('children/show', [
             'child' => ['id' => $child->id, 'name' => $child->user->name],
-            ...StudentController::record($child),
+            ...StudentController::record($child, staff: false),
         ]);
     }
 }

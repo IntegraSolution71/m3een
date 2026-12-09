@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
+import { index as examsIndex } from '@/routes/exams';
 import { index as learnIndex, lesson as lessonRoute } from '@/routes/learn';
 import { courses } from '@/routes/site';
 import { show } from '@/routes/site/courses';
@@ -131,6 +132,14 @@ export default function MyCourses({ enrollments, certificates }: Props) {
                                                 : t('View course')}
                                         </Link>
                                     </Button>
+                                    {e.has_access && (
+                                        <Link
+                                            href={examsIndex(e.course.slug)}
+                                            className="text-center text-sm text-muted-foreground hover:underline"
+                                        >
+                                            {t('Exams')}
+                                        </Link>
+                                    )}
                                 </div>
                             </div>
                         ))}

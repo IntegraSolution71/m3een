@@ -3,6 +3,7 @@
 namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Assessments\Models\Assessment;
 use App\Modules\Certificates\Models\Certificate;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\Lesson;
@@ -116,6 +117,11 @@ class LearnController extends Controller
                 'has_access' => $enrollment->grantsAccess(),
             ],
             'isStaff' => $staff,
+            // A quiz lesson opens its exam; passing it completes the lesson.
+            'assessment' => $lessonModel->type !== 'quiz' ? null : Assessment::query()
+                ->where('lesson_id', $lessonModel->id)
+                ->when(! $staff, fn ($q) => $q->where('status', '!=', 'draft'))
+                ->first(['id', 'title', 'type', 'status']),
         ]);
     }
 
@@ -123,6 +129,8 @@ class LearnController extends Controller
     {
         [$courseModel, $lessonModel, $enrollment] = $this->resolve($request, $course, $lesson);
         abort_unless($enrollment?->grantsAccess() ?? false, 403);
+        // A quiz lesson with an exam completes when the exam is passed.
+        abort_if($lessonModel->type === 'quiz' && Assessment::query()->where('lesson_id', $lessonModel->id)->exists(), 422, __('Pass the exam to complete this lesson.'));
 
         $enrollment = $this->progression->complete($enrollment, $lessonModel);
 
