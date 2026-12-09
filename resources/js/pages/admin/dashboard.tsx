@@ -28,7 +28,7 @@ export default function AdminDashboard({ staffRole, permissions }: Props) {
                 </div>
                 <p className="text-sm text-muted-foreground">
                     {t(
-                        'Tenant management, plans, billing and monitoring are planned for phase 7.',
+                        'Plans, academy subscriptions and M3een revenue are in the menu. Tenant management and monitoring are planned for phase 7.',
                     )}
                 </p>
             </div>

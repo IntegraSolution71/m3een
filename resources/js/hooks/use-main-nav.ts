@@ -5,10 +5,13 @@ import {
     BarChart3,
     Bell,
     BookOpen,
+    Building2,
+    Coins,
     CreditCard,
     CalendarDays,
     FileText,
     GraduationCap,
+    Gem,
     Globe,
     LayoutGrid,
     Mail,
@@ -24,6 +27,9 @@ import {
     Users,
 } from 'lucide-react';
 import { dashboard, schedule } from '@/routes';
+import { revenue } from '@/routes/admin/billing';
+import { index as billingAcademies } from '@/routes/admin/billing/academies';
+import { index as plans } from '@/routes/admin/billing/plans';
 import { index as auditLog } from '@/routes/audit-log';
 import { index as children } from '@/routes/children';
 import { index as myCourses } from '@/routes/learn';
@@ -37,6 +43,7 @@ import { index as announcements } from '@/routes/manage/announcements';
 import { edit as integrations } from '@/routes/manage/integrations';
 import { index as manageLive } from '@/routes/manage/live';
 import { index as manageCourses } from '@/routes/manage/courses';
+import { show as billing } from '@/routes/manage/billing';
 import { edit as branding } from '@/routes/manage/branding';
 import { index as bundles } from '@/routes/manage/bundles';
 import { index as certificates } from '@/routes/manage/certificates';
@@ -212,6 +219,44 @@ export function useMainNav(): NavItem[] {
     ) {
         items.push({ title: 'Domains', href: domains(), icon: Globe });
         items.push({ title: 'Email', href: email(), icon: Mail });
+    }
+
+    if (
+        tenant &&
+        (permissions.includes('subscription.view') ||
+            permissions.includes('subscription.manage'))
+    ) {
+        items.push({ title: 'Plan and billing', href: billing(), icon: Gem });
+    }
+
+    const platform = auth.platform ?? [];
+
+    if (
+        zone === 'admin' &&
+        platform.some((p) => p.startsWith('platform.plans.'))
+    ) {
+        items.push({ title: 'Plans', href: plans(), icon: Gem });
+    }
+
+    if (
+        zone === 'admin' &&
+        (platform.includes('platform.billing.view') ||
+            platform.includes('platform.billing.manage') ||
+            platform.includes('platform.overrides.manage'))
+    ) {
+        items.push({
+            title: 'Academy subscriptions',
+            href: billingAcademies(),
+            icon: Building2,
+        });
+    }
+
+    if (
+        zone === 'admin' &&
+        (platform.includes('platform.billing.view') ||
+            platform.includes('platform.billing.manage'))
+    ) {
+        items.push({ title: 'M3een revenue', href: revenue(), icon: Coins });
     }
 
     if (zone === 'tenant' && permissions.includes('audit.view')) {

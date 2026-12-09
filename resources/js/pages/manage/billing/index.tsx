@@ -98,7 +98,12 @@ type Props = {
         scheduledQuantity: number | null;
     }[];
     invoices: InvoiceRow[];
-    history: { type: string; from: string | null; to: string | null; at: string }[];
+    history: {
+        type: string;
+        from: string | null;
+        to: string | null;
+        at: string;
+    }[];
     canManage: boolean;
     canPayOnline: boolean;
 };
@@ -159,9 +164,15 @@ export default function Billing(props: Props) {
                             {s.periodEnd &&
                                 ['active', 'past_due'].includes(s.status) &&
                                 (s.cancelAtPeriodEnd
-                                    ? t('Ends on :date. Nothing will be deleted.', {
-                                          date: formatDate(s.periodEnd, locale),
-                                      })
+                                    ? t(
+                                          'Ends on :date. Nothing will be deleted.',
+                                          {
+                                              date: formatDate(
+                                                  s.periodEnd,
+                                                  locale,
+                                              ),
+                                          },
+                                      )
                                     : t('Paid until :date.', {
                                           date: formatDate(s.periodEnd, locale),
                                       }))}
@@ -170,45 +181,48 @@ export default function Billing(props: Props) {
                     <CardContent className="grid gap-3 text-sm">
                         {s.scheduled && (
                             <p>
-                                {t(
-                                    'From :date: :plan (:interval).',
-                                    {
-                                        date: formatDate(s.periodEnd, locale),
-                                        plan: s.scheduled.plan,
-                                        interval: t(
-                                            intervalLabels[s.scheduled.interval] ??
-                                                '',
-                                        ),
-                                    },
-                                )}
+                                {t('From :date: :plan (:interval).', {
+                                    date: formatDate(s.periodEnd, locale),
+                                    plan: s.scheduled.plan,
+                                    interval: t(
+                                        intervalLabels[s.scheduled.interval] ??
+                                            '',
+                                    ),
+                                })}
                             </p>
                         )}
                         {props.canManage && !s.locked && (
                             <div className="flex flex-wrap gap-2">
-                                {s.status === 'active' && !s.cancelAtPeriodEnd && (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        data-test="cancel"
-                                        onClick={() => {
-                                            if (
-                                                window.confirm(
-                                                    t(
-                                                        'Cancel at the end of the paid period? Your academy and its data are kept.',
-                                                    ),
-                                                )
-                                            ) {
-                                                router.post(cancel.url(), {});
-                                            }
-                                        }}
-                                    >
-                                        {t('Cancel subscription')}
-                                    </Button>
-                                )}
+                                {s.status === 'active' &&
+                                    !s.cancelAtPeriodEnd && (
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            data-test="cancel"
+                                            onClick={() => {
+                                                if (
+                                                    window.confirm(
+                                                        t(
+                                                            'Cancel at the end of the paid period? Your academy and its data are kept.',
+                                                        ),
+                                                    )
+                                                ) {
+                                                    router.post(
+                                                        cancel.url(),
+                                                        {},
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            {t('Cancel subscription')}
+                                        </Button>
+                                    )}
                                 {s.cancelAtPeriodEnd && (
                                     <Button
                                         size="sm"
-                                        onClick={() => router.post(resume.url())}
+                                        onClick={() =>
+                                            router.post(resume.url())
+                                        }
                                     >
                                         {t('Keep my subscription')}
                                     </Button>
@@ -235,7 +249,9 @@ export default function Billing(props: Props) {
                                 data-test={`usage-${u.key}`}
                             >
                                 <div className="flex justify-between gap-2">
-                                    <span>{t(entitlementLabels[u.key] ?? u.key)}</span>
+                                    <span>
+                                        {t(entitlementLabels[u.key] ?? u.key)}
+                                    </span>
                                     <span
                                         className={
                                             u.full
@@ -246,7 +262,12 @@ export default function Billing(props: Props) {
                                         }
                                     >
                                         {u.type === 'feature'
-                                            ? formatLimit(u.key, u.limit, t, locale)
+                                            ? formatLimit(
+                                                  u.key,
+                                                  u.limit,
+                                                  t,
+                                                  locale,
+                                              )
                                             : `${formatUsage(u.unit, u.used ?? 0, t, locale)} / ${formatLimit(u.key, u.limit, t, locale)}`}
                                     </span>
                                 </div>
@@ -282,7 +303,9 @@ export default function Billing(props: Props) {
                                     <Button
                                         key={i}
                                         size="sm"
-                                        variant={interval === i ? 'default' : 'ghost'}
+                                        variant={
+                                            interval === i ? 'default' : 'ghost'
+                                        }
                                         onClick={() => setInterval(i)}
                                     >
                                         {t(intervalLabels[i])}
@@ -302,7 +325,9 @@ export default function Billing(props: Props) {
                                     <Card
                                         key={p.id}
                                         data-test={`plan-${p.code}`}
-                                        className={current ? 'border-primary' : ''}
+                                        className={
+                                            current ? 'border-primary' : ''
+                                        }
                                     >
                                         <CardHeader>
                                             <CardTitle>{p.name}</CardTitle>
@@ -322,29 +347,30 @@ export default function Billing(props: Props) {
                                         </CardHeader>
                                         <CardContent className="grid gap-2 text-sm">
                                             <ul className="grid gap-1">
-                                                {Object.entries(p.entitlements).map(
-                                                    ([key, value]) => (
-                                                        <li
-                                                            key={key}
-                                                            className="flex justify-between gap-2"
-                                                        >
-                                                            <span className="text-muted-foreground">
-                                                                {t(
-                                                                    entitlementLabels[key] ??
-                                                                        key,
-                                                                )}
-                                                            </span>
-                                                            <span>
-                                                                {formatLimit(
-                                                                    key,
-                                                                    value,
-                                                                    t,
-                                                                    locale,
-                                                                )}
-                                                            </span>
-                                                        </li>
-                                                    ),
-                                                )}
+                                                {Object.entries(
+                                                    p.entitlements,
+                                                ).map(([key, value]) => (
+                                                    <li
+                                                        key={key}
+                                                        className="flex justify-between gap-2"
+                                                    >
+                                                        <span className="text-muted-foreground">
+                                                            {t(
+                                                                entitlementLabels[
+                                                                    key
+                                                                ] ?? key,
+                                                            )}
+                                                        </span>
+                                                        <span>
+                                                            {formatLimit(
+                                                                key,
+                                                                value,
+                                                                t,
+                                                                locale,
+                                                            )}
+                                                        </span>
+                                                    </li>
+                                                ))}
                                             </ul>
                                             {current ? (
                                                 <p className="flex items-center gap-1 font-medium">
@@ -358,10 +384,14 @@ export default function Billing(props: Props) {
                                                 price !== null && (
                                                     <Button
                                                         onClick={() =>
-                                                            router.post(planRoute.url(), {
-                                                                plan_id: p.id,
-                                                                interval,
-                                                            })
+                                                            router.post(
+                                                                planRoute.url(),
+                                                                {
+                                                                    plan_id:
+                                                                        p.id,
+                                                                    interval,
+                                                                },
+                                                            )
                                                         }
                                                     >
                                                         {t('Choose this plan')}
@@ -370,7 +400,9 @@ export default function Billing(props: Props) {
                                             )}
                                             {p.custom && (
                                                 <p className="text-muted-foreground">
-                                                    {t('Contact M3een for a quote.')}
+                                                    {t(
+                                                        'Contact M3een for a quote.',
+                                                    )}
                                                 </p>
                                             )}
                                         </CardContent>
@@ -395,7 +427,9 @@ export default function Billing(props: Props) {
                                     ? t(
                                           'Extra units are billed for the rest of this period now, then with each renewal.',
                                       )
-                                    : t('Add-ons can be bought once a paid plan is active.')}
+                                    : t(
+                                          'Add-ons can be bought once a paid plan is active.',
+                                      )}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-3">
@@ -431,11 +465,21 @@ export default function Billing(props: Props) {
                             <table className="w-full text-sm">
                                 <thead className="text-start text-muted-foreground">
                                     <tr>
-                                        <th className="p-1 text-start">{t('Number')}</th>
-                                        <th className="p-1 text-start">{t('For')}</th>
-                                        <th className="p-1 text-start">{t('Due')}</th>
-                                        <th className="p-1 text-start">{t('Status')}</th>
-                                        <th className="p-1 text-end">{t('Total')}</th>
+                                        <th className="p-1 text-start">
+                                            {t('Number')}
+                                        </th>
+                                        <th className="p-1 text-start">
+                                            {t('For')}
+                                        </th>
+                                        <th className="p-1 text-start">
+                                            {t('Due')}
+                                        </th>
+                                        <th className="p-1 text-start">
+                                            {t('Status')}
+                                        </th>
+                                        <th className="p-1 text-end">
+                                            {t('Total')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -450,7 +494,10 @@ export default function Billing(props: Props) {
                                                 </Link>
                                             </td>
                                             <td className="p-1">
-                                                {t(purposeLabels[i.purpose] ?? i.purpose)}
+                                                {t(
+                                                    purposeLabels[i.purpose] ??
+                                                        i.purpose,
+                                                )}
                                             </td>
                                             <td className="p-1">
                                                 {formatDate(i.dueAt, locale)}
@@ -463,11 +510,22 @@ export default function Billing(props: Props) {
                                                             : 'secondary'
                                                     }
                                                 >
-                                                    {t(invoiceStatusLabels[i.status] ?? i.status)}
+                                                    {t(
+                                                        invoiceStatusLabels[
+                                                            i.status
+                                                        ] ?? i.status,
+                                                    )}
                                                 </Badge>
                                             </td>
-                                            <td className="p-1 text-end" dir="ltr">
-                                                {formatPrice(i.total, i.currency, locale)}
+                                            <td
+                                                className="p-1 text-end"
+                                                dir="ltr"
+                                            >
+                                                {formatPrice(
+                                                    i.total,
+                                                    i.currency,
+                                                    locale,
+                                                )}
                                             </td>
                                         </tr>
                                     ))}
@@ -485,8 +543,13 @@ export default function Billing(props: Props) {
                         <CardContent>
                             <ul className="grid gap-1 text-sm">
                                 {props.history.map((h, n) => (
-                                    <li key={n} className="flex justify-between gap-2">
-                                        <span>{t(eventLabels[h.type] ?? h.type)}</span>
+                                    <li
+                                        key={n}
+                                        className="flex justify-between gap-2"
+                                    >
+                                        <span>
+                                            {t(eventLabels[h.type] ?? h.type)}
+                                        </span>
                                         <span className="text-muted-foreground">
                                             {formatDate(h.at, locale)}
                                         </span>
@@ -506,7 +569,9 @@ function StatusNotice(s: Props['subscription']) {
     let text: string | null = null;
 
     if (s.locked) {
-        text = t('M3een has suspended this academy. Please contact M3een support.');
+        text = t(
+            'M3een has suspended this academy. Please contact M3een support.',
+        );
     } else if (s.status === 'past_due') {
         text = t(
             'Your renewal is unpaid. Everything keeps working until :date; please pay the open invoice.',
@@ -590,7 +655,10 @@ function AddonRow({
                     <Button
                         size="sm"
                         variant="outline"
-                        disabled={Number(quantity) === addon.quantity && addon.scheduledQuantity === null}
+                        disabled={
+                            Number(quantity) === addon.quantity &&
+                            addon.scheduledQuantity === null
+                        }
                         onClick={() =>
                             router.post(addonRoute.url(addon.id), {
                                 quantity: Number(quantity),
