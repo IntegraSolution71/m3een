@@ -76,4 +76,36 @@ return [
     'mail' => [
         'from_address' => env('M3EEN_MAIL_FROM_ADDRESS', 'no-reply@m3een.io'),
     ],
+
+    /*
+    | Video. Lessons stream from Bunny Stream: the browser uploads straight to
+    | Bunny over TUS with a short-lived signature from M3een, and playback
+    | uses embed links signed per view (token authentication must be on in
+    | the library's security settings). "fake" is for local work and tests.
+    | Docs: https://bunny.net/docs/stream/token-authentication
+    |       https://bunny.net/docs/stream/tus-resumable-uploads
+    |       https://bunny.net/docs/stream/webhooks
+    */
+    'video' => [
+        'provider' => env('M3EEN_VIDEO_PROVIDER', 'fake'),
+        'upload_ttl_seconds' => 6 * 3600,
+        'playback_ttl_seconds' => 4 * 3600,
+        'bunny' => [
+            'library_id' => env('BUNNY_STREAM_LIBRARY_ID'),
+            'api_key' => env('BUNNY_STREAM_API_KEY'),
+            // "Token authentication key" from the library's security page.
+            'token_key' => env('BUNNY_STREAM_TOKEN_KEY'),
+            // The library's read-only API key signs webhooks.
+            'webhook_key' => env('BUNNY_STREAM_READ_ONLY_KEY'),
+            'api_url' => env('BUNNY_STREAM_API_URL', 'https://video.bunnycdn.com'),
+            'embed_url' => env('BUNNY_STREAM_EMBED_URL', 'https://player.mediadelivery.net/embed'),
+        ],
+    ],
+
+    // Course material uploads.
+    'courses' => [
+        'cover_max_kb' => 2048,
+        'file_max_kb' => 50 * 1024,
+        'file_mimes' => ['pdf', 'docx', 'pptx', 'xlsx', 'zip', 'png', 'jpg', 'jpeg', 'webp', 'mp3', 'txt'],
+    ],
 ];

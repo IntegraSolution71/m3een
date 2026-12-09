@@ -8,8 +8,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The academy's public site on its own host: home, about, contact and the
- * course catalogue. Branding comes from the shared "brand" prop.
+ * The academy's public site on its own host: home, about and contact. The
+ * course catalogue is in the Learning module. Branding comes from the shared "brand" prop.
  */
 class SiteController extends Controller
 {
@@ -42,11 +42,5 @@ class SiteController extends Controller
                 'blocks' => $page->blocks,
             ],
         ]);
-    }
-
-    /** The catalogue arrives with courses in phase 4; the shell is here now. */
-    public function courses(): Response
-    {
-        return Inertia::render('site/courses', ['courses' => []]);
     }
 }

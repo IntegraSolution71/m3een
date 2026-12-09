@@ -6,6 +6,7 @@ use App\Modules\Identity\Models\MembershipRole;
 use App\Modules\Tenancy\Models\Tenant;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
+use Tests\Concerns\CreatesCourses;
 use Tests\Concerns\CreatesTenants;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
@@ -17,7 +18,7 @@ use Tests\TestCase;
  */
 class CrossTenantApiTest extends TestCase
 {
-    use CreatesTenants, RefreshDatabase;
+    use CreatesCourses, CreatesTenants, RefreshDatabase;
 
     private Tenant $a;
 
@@ -41,7 +42,11 @@ class CrossTenantApiTest extends TestCase
         $bMembership = $this->membershipOf($this->b, $bOwner);
         $bAssignment = $this->inTenant($this->b, fn () => MembershipRole::query()->where('membership_id', $bMembership->id)->firstOrFail());
 
+        $bCourse = $this->course($this->b, ['title' => 'B-MARKER course']);
+        $this->enroll($this->b, $bCourse, $this->member($this->b, 'student'));
+
         $this->bIds = [
+            'course' => $bCourse->id,
             'branch' => $bBranch->id,
             'membership' => $bMembership->id,
             'assignment' => $bAssignment->id,
@@ -87,12 +92,14 @@ class CrossTenantApiTest extends TestCase
             }
         }
 
-        $this->assertGreaterThanOrEqual(7, $checked);
+        $this->assertGreaterThanOrEqual(10, $checked);
     }
 
     public function test_lists_never_include_another_tenants_rows(): void
     {
-        foreach (['/api/v1/branches', '/api/v1/members', '/api/v1/roles', '/api/v1/audit-logs'] as $path) {
+        $this->course($this->a, ['title' => 'A course']);
+
+        foreach (['/api/v1/branches', '/api/v1/members', '/api/v1/roles', '/api/v1/audit-logs', '/api/v1/courses'] as $path) {
             $response = $this->withToken($this->token)->getJson($this->host($this->a, $path));
 
             $response->assertOk();
