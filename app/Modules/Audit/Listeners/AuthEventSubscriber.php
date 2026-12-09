@@ -12,6 +12,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Events\Dispatcher;
 use Laravel\Fortify\Events\RecoveryCodesGenerated;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
@@ -76,6 +77,10 @@ class AuthEventSubscriber
 
     public function onVerified(Verified $event): void
     {
+        if (! $event->user instanceof Authenticatable) {
+            return;
+        }
+
         $id = (string) $event->user->getAuthIdentifier();
         $this->audit->record('auth.email_verified', 'users', $id, actorUserId: $id);
     }

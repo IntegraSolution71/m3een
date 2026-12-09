@@ -5,9 +5,9 @@ use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Identity\Http\Controllers\ApiTokenController;
 use App\Modules\Identity\Http\Controllers\DashboardController;
 use App\Modules\Identity\Http\Controllers\JoinAcademyController;
+use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\Http\Controllers\AcademyController;
 use App\Modules\Tenancy\Http\Controllers\HandoffController;
-use App\Modules\Tenancy\HostZone;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 

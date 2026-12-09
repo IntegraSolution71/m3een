@@ -51,7 +51,9 @@ export default function Academies({ academies, rootDomain }: Props) {
                 <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {academies.length === 0 && (
                         <p className="text-muted-foreground">
-                            {t('You are not in any academy yet. Create one below, or sign up on an academy\'s site to join it as a student.')}
+                            {t(
+                                "You are not in any academy yet. Create one below, or sign up on an academy's site to join it as a student.",
+                            )}
                         </p>
                     )}
                     {academies.map((academy) => (
@@ -65,7 +67,10 @@ export default function Academies({ academies, rootDomain }: Props) {
                                     )}
                                     {academy.name}
                                 </CardTitle>
-                                <CardDescription dir="ltr" className="text-start">
+                                <CardDescription
+                                    dir="ltr"
+                                    className="text-start"
+                                >
                                     {academy.host}
                                 </CardDescription>
                             </CardHeader>
@@ -75,8 +80,12 @@ export default function Academies({ academies, rootDomain }: Props) {
                                 </Badge>
                                 <Button
                                     size="sm"
-                                    onClick={() => router.post(open.url(academy.id))}
-                                    disabled={academy.membership_status !== 'active'}
+                                    onClick={() =>
+                                        router.post(open.url(academy.id))
+                                    }
+                                    disabled={
+                                        academy.membership_status !== 'active'
+                                    }
                                 >
                                     <ExternalLink className="size-4" />
                                     {t('Open')}
@@ -90,7 +99,9 @@ export default function Academies({ academies, rootDomain }: Props) {
                     <CardHeader>
                         <CardTitle>{t('Create an academy')}</CardTitle>
                         <CardDescription>
-                            {t('Your academy gets its own address. You can connect your own domain later.')}
+                            {t(
+                                'Your academy gets its own address. You can connect your own domain later.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -98,13 +109,25 @@ export default function Academies({ academies, rootDomain }: Props) {
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="name">{t('Academy name')}</Label>
-                                        <Input id="name" name="name" required maxLength={120} />
+                                        <Label htmlFor="name">
+                                            {t('Academy name')}
+                                        </Label>
+                                        <Input
+                                            id="name"
+                                            name="name"
+                                            required
+                                            maxLength={120}
+                                        />
                                         <InputError message={errors.name} />
                                     </div>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="slug">{t('Address')}</Label>
-                                        <div dir="ltr" className="flex items-center gap-2">
+                                        <Label htmlFor="slug">
+                                            {t('Address')}
+                                        </Label>
+                                        <div
+                                            dir="ltr"
+                                            className="flex items-center gap-2"
+                                        >
                                             <Input
                                                 id="slug"
                                                 name="slug"
@@ -125,17 +148,30 @@ export default function Academies({ academies, rootDomain }: Props) {
                                             {t('Academy type')}
                                         </legend>
                                         <label className="flex items-center gap-2 text-sm">
-                                            <input type="radio" name="type" value="individual" defaultChecked />
+                                            <input
+                                                type="radio"
+                                                name="type"
+                                                value="individual"
+                                                defaultChecked
+                                            />
                                             {t('Individual teacher')}
                                         </label>
                                         <label className="flex items-center gap-2 text-sm">
-                                            <input type="radio" name="type" value="institution" />
-                                            {t('Institution (branches, departments, staff)')}
+                                            <input
+                                                type="radio"
+                                                name="type"
+                                                value="institution"
+                                            />
+                                            {t(
+                                                'Institution (branches, departments, staff)',
+                                            )}
                                         </label>
                                         <InputError message={errors.type} />
                                     </fieldset>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="default_locale">{t('Default language')}</Label>
+                                        <Label htmlFor="default_locale">
+                                            {t('Default language')}
+                                        </Label>
                                         <select
                                             id="default_locale"
                                             name="default_locale"
@@ -146,7 +182,11 @@ export default function Academies({ academies, rootDomain }: Props) {
                                             <option value="en">English</option>
                                         </select>
                                     </div>
-                                    <Button type="submit" disabled={processing} data-test="create-academy">
+                                    <Button
+                                        type="submit"
+                                        disabled={processing}
+                                        data-test="create-academy"
+                                    >
                                         {processing && <Spinner />}
                                         {t('Create academy')}
                                     </Button>

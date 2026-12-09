@@ -57,7 +57,12 @@ class AcademyController extends Controller
         ]);
 
         try {
-            $provisioner->provision($request->user(), $data);
+            $provisioner->provision($request->user(), [
+                'name' => (string) $data['name'],
+                'slug' => (string) $data['slug'],
+                'type' => (string) $data['type'],
+                'default_locale' => (string) ($data['default_locale'] ?? config('app.locale')),
+            ]);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['slug' => __('This address is already taken.')]);
         }

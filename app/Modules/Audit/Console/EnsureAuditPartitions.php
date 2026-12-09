@@ -2,7 +2,6 @@
 
 namespace App\Modules\Audit\Console;
 
-use Illuminate\Console\Attributes\AsCommand;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +10,6 @@ use Illuminate\Support\Facades\DB;
  * deployment with the migrator connection (the app role cannot create
  * tables). Rows outside the window still land in the default partition.
  */
-#[AsCommand(name: 'm3een:audit-partitions')]
 class EnsureAuditPartitions extends Command
 {
     protected $signature = 'm3een:audit-partitions {--months=12 : How many months ahead} {--database=migrator}';

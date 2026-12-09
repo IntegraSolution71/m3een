@@ -59,12 +59,12 @@ class Membership extends Model
     /** @return list<string> */
     public function roleKeys(): array
     {
-        return $this->roleAssignments()
+        return array_values($this->roleAssignments()
             ->join('roles', 'roles.id', '=', 'membership_roles.role_id')
             ->distinct()
             ->pluck('roles.key')
-            ->values()
-            ->all();
+            ->map(fn ($key): string => (string) $key)
+            ->all());
     }
 
     public function hasRole(string $key): bool

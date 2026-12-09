@@ -39,12 +39,21 @@ final class DatabaseScope
             $this->apply();
 
             try {
-                return $callback();
-            } finally {
+                $result = $callback();
+            } catch (\Throwable $e) {
+                // The transaction (or savepoint) is rolled back by the caller,
+                // which also undoes the settings made inside it.
                 $this->context->set($previousTenant);
                 $this->userId = $previousUser;
-                $this->apply();
+
+                throw $e;
             }
+
+            $this->context->set($previousTenant);
+            $this->userId = $previousUser;
+            $this->apply();
+
+            return $result;
         });
     }
 

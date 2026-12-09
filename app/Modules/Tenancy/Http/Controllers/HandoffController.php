@@ -25,7 +25,7 @@ class HandoffController extends Controller
         $nonce = (string) $request->query('nonce');
         abort_unless(strlen($nonce) === 40 && Cache::add('m3een:handoff:'.$nonce, true, 300), 403);
 
-        $user = User::query()->findOrFail($request->query('user'));
+        $user = User::query()->whereKey($request->query('user'))->firstOrFail();
         abort_unless($context->membershipFor($user->id)?->isActive(), 403);
 
         Auth::guard('web')->login($user);

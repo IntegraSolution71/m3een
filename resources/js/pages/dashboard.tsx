@@ -8,7 +8,11 @@ import { dashboard } from '@/routes';
  * Academy dashboard (an academy's own host). Shows the person's roles in
  * this academy; course, student and payment widgets arrive with P4 and P5.
  */
-export default function Dashboard({ memberSince }: { memberSince: string | null }) {
+export default function Dashboard({
+    memberSince,
+}: {
+    memberSince: string | null;
+}) {
     const { t } = useTrans();
     const { academy, auth } = usePage().props;
 
@@ -20,11 +24,15 @@ export default function Dashboard({ memberSince }: { memberSince: string | null 
                 <div className="grid gap-4 md:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle>{t('Your roles in this academy')}</CardTitle>
+                            <CardTitle>
+                                {t('Your roles in this academy')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent className="flex flex-wrap gap-2">
                             {(auth.membership?.roles ?? []).map((role) => (
-                                <Badge key={role} data-test="role">{t(`role.${role}`)}</Badge>
+                                <Badge key={role} data-test="role">
+                                    {t(`role.${role}`)}
+                                </Badge>
                             ))}
                         </CardContent>
                     </Card>
@@ -34,9 +42,15 @@ export default function Dashboard({ memberSince }: { memberSince: string | null 
                         </CardHeader>
                         <CardContent className="grid gap-1 text-sm text-muted-foreground">
                             <span>{academy && t(`type.${academy.type}`)}</span>
-                            <span>{academy && t(`status.${academy.status}`)}</span>
+                            <span>
+                                {academy && t(`status.${academy.status}`)}
+                            </span>
                             {memberSince && (
-                                <span>{t('Member since :date', { date: memberSince })}</span>
+                                <span>
+                                    {t('Member since :date', {
+                                        date: memberSince,
+                                    })}
+                                </span>
                             )}
                         </CardContent>
                     </Card>

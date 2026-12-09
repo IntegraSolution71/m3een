@@ -43,7 +43,7 @@ class AuditLogger
 
         return AuditLog::query()->create([
             'tenant_id' => $this->context->id(),
-            'actor_user_id' => $actorUserId ?? Auth::id(),
+            'actor_user_id' => $actorUserId ?? (Auth::hasUser() ? Auth::id() : null),
             'action' => $action,
             'entity_type' => $entityType,
             'entity_id' => $entityId,

@@ -14,13 +14,25 @@ export default function NotAMember({ suspended }: { suspended: boolean }) {
             <Head title={academy?.name ?? ''} />
             <div className="flex flex-col items-center gap-4 text-center">
                 {suspended ? (
-                    <p>{t('Your access to this academy has been suspended. Please contact the academy.')}</p>
+                    <p>
+                        {t(
+                            'Your access to this academy has been suspended. Please contact the academy.',
+                        )}
+                    </p>
                 ) : (
                     <>
-                        <p>{t('You are signed in, but you are not a member of this academy yet.')}</p>
+                        <p>
+                            {t(
+                                'You are signed in, but you are not a member of this academy yet.',
+                            )}
+                        </p>
                         <Form {...join.form()}>
                             {({ processing }) => (
-                                <Button type="submit" disabled={processing} data-test="join-academy">
+                                <Button
+                                    type="submit"
+                                    disabled={processing}
+                                    data-test="join-academy"
+                                >
                                     {t('Join as a student')}
                                 </Button>
                             )}

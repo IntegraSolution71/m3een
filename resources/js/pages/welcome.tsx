@@ -36,7 +36,9 @@ export default function Welcome() {
                         {auth.user ? (
                             <Button asChild>
                                 <Link href={dashboard()}>
-                                    {academy ? t('Dashboard') : t('My academies')}
+                                    {academy
+                                        ? t('Dashboard')
+                                        : t('My academies')}
                                 </Link>
                             </Button>
                         ) : (
@@ -45,7 +47,9 @@ export default function Welcome() {
                                     <Link href={login()}>{t('Log in')}</Link>
                                 </Button>
                                 <Button asChild>
-                                    <Link href={register()}>{t('Sign up')}</Link>
+                                    <Link href={register()}>
+                                        {t('Sign up')}
+                                    </Link>
                                 </Button>
                             </>
                         )}
@@ -59,16 +63,22 @@ export default function Welcome() {
                                 {academy.name}
                             </h1>
                             <p className="text-lg text-muted-foreground">
-                                {t('Welcome to our academy. Sign up or log in to start learning.')}
+                                {t(
+                                    'Welcome to our academy. Sign up or log in to start learning.',
+                                )}
                             </p>
                         </>
                     ) : (
                         <>
                             <h1 className="text-4xl font-semibold">
-                                {t('Your own online academy, under your own name')}
+                                {t(
+                                    'Your own online academy, under your own name',
+                                )}
                             </h1>
                             <p className="text-lg text-muted-foreground">
-                                {t('M3een gives teachers and institutions a branded academy: courses, students, exams, live classes, and payments straight to your own account.')}
+                                {t(
+                                    'M3een gives teachers and institutions a branded academy: courses, students, exams, live classes, and payments straight to your own account.',
+                                )}
                             </p>
                             {!auth.user && (
                                 <Button asChild size="lg">

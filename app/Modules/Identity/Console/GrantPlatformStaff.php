@@ -2,16 +2,16 @@
 
 namespace App\Modules\Identity\Console;
 
-use Illuminate\Console\Attributes\AsCommand;
 use Illuminate\Console\Command;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Makes an existing M3een account a Bedaya staff member, or removes it.
  * Runs on the migrator connection: the running app cannot grant staff
  * roles to anyone, including itself.
  */
-#[AsCommand(name: 'm3een:staff')]
 class GrantPlatformStaff extends Command
 {
     protected $signature = 'm3een:staff {email} {role? : super_admin, finance or support} {--revoke} {--database=migrator}';
@@ -55,10 +55,10 @@ class GrantPlatformStaff extends Command
     }
 
     /** @param array<string, string>|null $after */
-    private function audit(\Illuminate\Database\Connection $db, string $userId, string $action, ?array $after): void
+    private function audit(Connection $db, string $userId, string $action, ?array $after): void
     {
         $db->table('audit_logs')->insert([
-            'id' => (string) \Illuminate\Support\Str::uuid7(),
+            'id' => (string) Str::uuid7(),
             'action' => $action,
             'entity_type' => 'users',
             'entity_id' => $userId,

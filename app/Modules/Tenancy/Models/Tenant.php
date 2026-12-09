@@ -4,6 +4,7 @@ namespace App\Modules\Tenancy\Models;
 
 use App\Modules\Audit\Concerns\Auditable;
 use App\Modules\Identity\Models\Membership;
+use App\Modules\Tenancy\TenantContext;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -71,10 +72,17 @@ class Tenant extends Model
         return $domain?->host;
     }
 
+    /**
+     * The academy's address. Inside its own scope this is its primary
+     * verified domain; elsewhere (app.m3een.io cannot read another academy's
+     * domains) it is always <slug>.<root domain>, which never stops working.
+     */
     public function url(string $path = '/'): string
     {
         $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
+        $inOwnScope = app(TenantContext::class)->id() === $this->id;
+        $host = ($inOwnScope ? $this->primaryHost() : null) ?? $this->slug.'.'.config('m3een.root_domain');
 
-        return $scheme.'://'.($this->primaryHost() ?? $this->slug.'.'.config('m3een.root_domain')).$path;
+        return $scheme.'://'.$host.$path;
     }
 }

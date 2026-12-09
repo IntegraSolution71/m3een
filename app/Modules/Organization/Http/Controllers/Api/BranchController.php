@@ -72,15 +72,22 @@ class BranchController extends Controller
     /** @return array<string, mixed> */
     private function validated(Request $request, bool $partial = false): array
     {
-        $required = $partial ? 'sometimes' : 'required';
-
-        return $request->validate([
-            'name' => [$required, 'array'],
-            'name.ar' => ['nullable', 'string', 'max:120', 'required_without:name.en'],
-            'name.en' => ['nullable', 'string', 'max:120', 'required_without:name.ar'],
+        $rules = [
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:32'],
-        ]);
+        ];
+
+        // A partial update that leaves the name alone must not trip the
+        // "Arabic or English name" rule.
+        if (! $partial || $request->has('name')) {
+            $rules += [
+                'name' => ['required', 'array'],
+                'name.ar' => ['nullable', 'string', 'max:120', 'required_without:name.en'],
+                'name.en' => ['nullable', 'string', 'max:120', 'required_without:name.ar'],
+            ];
+        }
+
+        return $request->validate($rules);
     }
 
     /** @return array<string, mixed> */

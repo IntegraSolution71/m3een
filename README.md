@@ -1,27 +1,47 @@
-# Laravel + React Starter Kit
+# مَعين — M3een
 
-## Introduction
+Multi-tenant platform where teachers and institutions run their own branded online academies (m3een.io).
+Separate from the Bedaya marketplace: own code, database, auth and deployment.
 
-Our React starter kit provides a robust, modern starting point for building Laravel applications with a React frontend using [Inertia](https://inertiajs.com).
+Stack: Laravel 13, PostgreSQL 16 (row-level security), Inertia + React 19, Tailwind v4. Arabic (RTL) is the default locale, with English.
 
-Inertia allows you to build modern, single-page React applications using classic server-side routing and controllers. This lets you enjoy the frontend power of React combined with the incredible backend productivity of Laravel and lightning-fast Vite compilation.
+## Hosts
 
-This React starter kit utilizes React 19, TypeScript, Tailwind, and the [shadcn/ui](https://ui.shadcn.com) and [radix-ui](https://www.radix-ui.com) component libraries.
+| Host | Zone | What it serves |
+| --- | --- | --- |
+| `app.m3een.io` (and the root domain) | central | sign up, "My academies", create an academy |
+| `admin.m3een.io` | admin | Bedaya staff (MFA required) |
+| `<slug>.m3een.io` or a verified custom domain | tenant | one academy |
 
-## Official Documentation
+Sessions are host-only. Opening an academy from the central host uses a one-time signed hand-off link (60 s).
 
-Documentation for all Laravel starter kits can be found on the [Laravel website](https://laravel.com/docs/starter-kits).
+## Local setup
 
-## Contributing
+```bash
+docker compose up -d postgres         # or run docker/postgres/init-roles.sh against your own Postgres 16
+cp .env.example .env && php artisan key:generate
+composer install && npm ci && npm run build
+php artisan migrate --database=migrator --seed
+```
 
-Thank you for considering contributing to our starter kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Add `app.m3een.test`, `admin.m3een.test`, `ahmed.m3een.test` and `nile.m3een.test` to `/etc/hosts` for the demo academies. Demo logins (local only): `teacher@example.com` owns `ahmed`, `director@example.com` owns `nile`, both with password `password`. Owners must set up MFA on first visit to their academy.
 
-All contributions to the Starter Kits from now on should be made through [Maestro](https://github.com/laravel/maestro).
+## Deployment commands (every release)
 
-## Code of Conduct
+```bash
+php artisan migrate --force --database=migrator
+php artisan db:seed --force --class=PermissionCatalogSeeder --database=migrator
+php artisan m3een:audit-partitions          # monthly audit log partitions, 12 months ahead
+php artisan m3een:staff someone@bedaya.example super_admin   # grant a platform staff role
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The app connects as `m3een_app`, which cannot bypass RLS and owns nothing. Only deployments use `m3een_migrator`.
 
-## License
+## Tests
 
-The Laravel + React starter kit is open-sourced software licensed under the MIT license.
+```bash
+php artisan test                                              # everything
+php artisan test tests/Feature/Isolation tests/Feature/Audit  # cross-tenant isolation suite
+```
+
+See [docs/phase-2-foundation.md](docs/phase-2-foundation.md) for the design and its deviations from the phase 1 architecture doc.

@@ -29,7 +29,7 @@ class Authorizer
             return [];
         }
 
-        return $this->cache[$membership->id] ??= DB::table('membership_roles as mr')
+        return $this->cache[$membership->id] ??= array_values(DB::table('membership_roles as mr')
             ->join('role_permissions as rp', function ($join) {
                 $join->on('rp.role_id', '=', 'mr.role_id')->on('rp.tenant_id', '=', 'mr.tenant_id');
             })
@@ -37,7 +37,7 @@ class Authorizer
             ->where('mr.membership_id', $membership->id)
             ->get(['rp.permission_key', 'rp.scope', 'mr.branch_id', 'mr.department_id'])
             ->map(fn ($row) => new Grant($row->permission_key, $row->scope, $row->branch_id, $row->department_id))
-            ->all();
+            ->all());
     }
 
     /** @return list<string> */

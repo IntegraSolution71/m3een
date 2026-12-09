@@ -16,7 +16,10 @@ class PermissionCatalogSeeder extends Seeder
     {
         $now = now();
 
-        $rows = collect(config('m3een.permissions'))->map(fn (array $p, string $key) => [
+        /** @var array<string, array{0: string, 1: string, 2: string, 3: string}> $catalog */
+        $catalog = config('m3een.permissions');
+
+        $rows = collect($catalog)->map(fn (array $p, string $key) => [
             'key' => $key,
             'realm' => $p[0],
             'module' => $p[1],

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
-use Tests\Concerns\RefreshDatabase;
 use Laravel\Fortify\Features;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase

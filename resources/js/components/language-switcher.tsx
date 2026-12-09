@@ -22,7 +22,11 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             className={cn('gap-2', className)}
             lang={next}
             onClick={() =>
-                router.post(update.url(), { locale: next }, { preserveScroll: true })
+                router.post(
+                    update.url(),
+                    { locale: next },
+                    { preserveScroll: true },
+                )
             }
             data-test="language-switcher"
         >

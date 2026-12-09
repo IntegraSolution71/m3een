@@ -129,7 +129,9 @@ export default function TwoFactorRecoveryCodes({
                                     ) : (
                                         <div
                                             className="space-y-2"
-                                            aria-label={t('Loading recovery codes')}
+                                            aria-label={t(
+                                                'Loading recovery codes',
+                                            )}
                                         >
                                             {Array.from(
                                                 { length: 8 },
@@ -147,7 +149,9 @@ export default function TwoFactorRecoveryCodes({
 
                                 <div className="text-xs text-muted-foreground select-none">
                                     <p id="regenerate-warning">
-                                        {t('Each recovery code can be used once to access your account and will be removed after use. If you need more, click')}{' '}
+                                        {t(
+                                            'Each recovery code can be used once to access your account and will be removed after use. If you need more, click',
+                                        )}{' '}
                                         <span className="font-bold">
                                             {t('Regenerate codes')}
                                         </span>{' '}

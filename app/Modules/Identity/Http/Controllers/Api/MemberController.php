@@ -60,8 +60,8 @@ class MemberController extends Controller
 
         // Ids from the body are looked up inside this academy only, so
         // another academy's branch is simply "not found".
-        $branchId = isset($data['branch_id']) ? Branch::query()->findOrFail($data['branch_id'])->id : null;
-        $departmentId = isset($data['department_id']) ? Department::query()->findOrFail($data['department_id'])->id : null;
+        $branchId = isset($data['branch_id']) ? Branch::query()->whereKey($data['branch_id'])->firstOrFail()->id : null;
+        $departmentId = isset($data['department_id']) ? Department::query()->whereKey($data['department_id'])->firstOrFail()->id : null;
 
         if ($departmentId !== null && $branchId === null) {
             $branchId = Department::query()->findOrFail($departmentId)->branch_id;

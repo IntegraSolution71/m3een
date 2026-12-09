@@ -9,8 +9,13 @@ export default function Unavailable({ status }: { status: string }) {
     return (
         <>
             <Head title={academy?.name ?? ''} />
-            <p className="text-center text-muted-foreground" data-status={status}>
-                {t('This academy is not available right now. Please try again later or contact the academy.')}
+            <p
+                className="text-center text-muted-foreground"
+                data-status={status}
+            >
+                {t(
+                    'This academy is not available right now. Please try again later or contact the academy.',
+                )}
             </p>
         </>
     );
