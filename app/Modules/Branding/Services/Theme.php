@@ -2,10 +2,10 @@
 
 namespace App\Modules\Branding\Services;
 
-use App\Modules\Tenancy\TenantContext;
 use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Tenancy\Models\Tenant;
+use App\Modules\Tenancy\TenantContext;
 
 /**
  * The academy's brand as the browser needs it: names, asset URLs, colours

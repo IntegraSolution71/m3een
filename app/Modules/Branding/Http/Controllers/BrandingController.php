@@ -2,8 +2,8 @@
 
 namespace App\Modules\Branding\Http\Controllers;
 
-use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Branding\Services\Theme;
 use App\Modules\Files\Models\StoredFile;

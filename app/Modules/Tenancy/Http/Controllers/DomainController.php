@@ -2,8 +2,8 @@
 
 namespace App\Modules\Tenancy\Http\Controllers;
 
-use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Tenancy\Domains\CustomDomainService;
 use App\Modules\Tenancy\Models\TenantDomain;
 use Illuminate\Http\RedirectResponse;

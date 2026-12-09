@@ -2,9 +2,9 @@
 
 namespace App\Modules\Payments\Http\Controllers;
 
-use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
 use App\Modules\Audit\AuditLogger;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Payments\Models\LedgerEntry;
 use App\Modules\Payments\Models\Order;
 use App\Modules\Payments\Models\ReconciliationIssue;

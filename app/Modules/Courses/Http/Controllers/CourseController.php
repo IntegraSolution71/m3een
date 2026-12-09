@@ -2,8 +2,8 @@
 
 namespace App\Modules\Courses\Http\Controllers;
 
-use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Certificates\Models\CertificateTemplate;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CourseCategory;

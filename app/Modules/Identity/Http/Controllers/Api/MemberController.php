@@ -2,9 +2,9 @@
 
 namespace App\Modules\Identity\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Billing\Services\UsageMeter;
-use App\Http\Controllers\Controller;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Authorization\ResourceScope;
 use App\Modules\Identity\Models\Membership;

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Identity\Http\Controllers;
 
-use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Services\Entitlements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

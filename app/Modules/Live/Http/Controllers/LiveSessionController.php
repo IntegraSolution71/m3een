@@ -2,8 +2,8 @@
 
 namespace App\Modules\Live\Http\Controllers;
 
-use App\Modules\Billing\Services\Entitlements;
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Classes\Models\ClassGroup;
 use App\Modules\Classes\Models\ClassSession;
 use App\Modules\Classes\Services\ClassAccess;
