@@ -3,6 +3,7 @@
 namespace App\Modules\Tenancy\Services;
 
 use App\Models\User;
+use App\Modules\Branding\Services\AcademyDefaults;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Models\MembershipRole;
 use App\Modules\Identity\Models\Role;
@@ -14,13 +15,16 @@ use Illuminate\Support\Str;
 
 /**
  * Creates an academy: the tenant row, its name.m3een.io subdomain, its
- * default roles copied from config/m3een/roles.php, and the owner's
- * membership. All of it runs inside the new academy's own scope, so
- * row-level security checks every insert.
+ * default roles copied from config/m3een/roles.php, its branding and
+ * starter pages, and the owner's membership. All of it runs inside the
+ * new academy's own scope, so row-level security checks every insert.
  */
 class TenantProvisioner
 {
-    public function __construct(private readonly DatabaseScope $scope) {}
+    public function __construct(
+        private readonly DatabaseScope $scope,
+        private readonly AcademyDefaults $defaults,
+    ) {}
 
     /**
      * @param  array{name: string, slug: string, type: string, default_locale?: string, timezone?: string}  $data
@@ -50,6 +54,8 @@ class TenantProvisioner
             ]);
 
             $roles = $this->createDefaultRoles($tenant);
+
+            $this->defaults->create($tenant);
 
             $membership = Membership::query()->create([
                 'user_id' => $owner->id,

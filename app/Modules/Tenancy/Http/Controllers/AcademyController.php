@@ -7,8 +7,9 @@ use App\Models\User;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\Services\TenantProvisioner;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -43,7 +44,23 @@ class AcademyController extends Controller
         ]);
     }
 
-    public function store(Request $request, TenantProvisioner $provisioner): RedirectResponse
+    /**
+     * Whether an address is free, for the sign-up form. Answers only yes or
+     * no (through a SECURITY DEFINER function), and is rate limited.
+     */
+    public function slugAvailable(Request $request): JsonResponse
+    {
+        $slug = Str::lower((string) $request->query('slug', ''));
+
+        $valid = (bool) preg_match('/^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/', $slug)
+            && ! in_array($slug, config('m3een.reserved_slugs'), true);
+
+        $taken = $valid && (bool) DB::selectOne('SELECT m3een_slug_taken(?) AS taken', [$slug])->taken;
+
+        return response()->json(['slug' => $slug, 'valid' => $valid, 'available' => $valid && ! $taken]);
+    }
+
+    public function store(Request $request, TenantProvisioner $provisioner): HttpResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -57,7 +74,7 @@ class AcademyController extends Controller
         ]);
 
         try {
-            $provisioner->provision($request->user(), [
+            $tenant = $provisioner->provision($request->user(), [
                 'name' => (string) $data['name'],
                 'slug' => (string) $data['slug'],
                 'type' => (string) $data['type'],
@@ -67,7 +84,8 @@ class AcademyController extends Controller
             throw ValidationException::withMessages(['slug' => __('This address is already taken.')]);
         }
 
-        return redirect()->route('dashboard')->with('status', 'academy-created');
+        // Straight into the new academy's branding setup, already signed in.
+        return Inertia::location($this->handoffUrl($tenant, $request->user(), '/manage/branding?welcome=1'));
     }
 
     /**
@@ -81,12 +99,18 @@ class AcademyController extends Controller
         $membership = $user->allMemberships()->firstWhere('tenant_id', $tenantId);
         abort_if($membership === null, 404);
 
-        $path = URL::temporarySignedRoute('academy.handoff', now()->addSeconds((int) config('m3een.handoff_ttl_seconds')), [
-            'tenant' => $tenantId,
+        return Inertia::location($this->handoffUrl($membership->tenant, $user));
+    }
+
+    private function handoffUrl(Tenant $tenant, User $user, ?string $next = null): string
+    {
+        $path = URL::temporarySignedRoute('academy.handoff', now()->addSeconds((int) config('m3een.handoff_ttl_seconds')), array_filter([
+            'tenant' => $tenant->id,
             'user' => $user->id,
             'nonce' => Str::random(40),
-        ], absolute: false);
+            'next' => $next,
+        ]), absolute: false);
 
-        return Inertia::location($membership->tenant->url($path));
+        return $tenant->url($path);
     }
 }

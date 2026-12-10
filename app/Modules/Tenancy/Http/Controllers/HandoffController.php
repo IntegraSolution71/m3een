@@ -31,6 +31,11 @@ class HandoffController extends Controller
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        // "next" is part of the signed URL; still, only a local path is followed.
+        $next = (string) $request->query('next', '');
+
+        return preg_match('#^/(?!/)[^\s\\\\]*$#', $next) === 1
+            ? redirect()->to($next)
+            : redirect()->route('dashboard');
     }
 }

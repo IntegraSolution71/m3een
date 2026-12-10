@@ -1,4 +1,5 @@
 import { Form, Head, router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import { Building2, ExternalLink, GraduationCap } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { useTrans } from '@/lib/i18n';
 import { dashboard } from '@/routes';
-import { open, store } from '@/routes/academies';
+import { open, slugAvailable, store } from '@/routes/academies';
 
 type AcademyRow = {
     membership_id: string;
@@ -37,6 +38,44 @@ type Props = {
 export default function Academies({ academies, rootDomain }: Props) {
     const { t } = useTrans();
     const { flash } = usePage().props;
+    const [slug, setSlug] = useState('');
+    const [availability, setAvailability] = useState<
+        'idle' | 'checking' | 'available' | 'taken' | 'invalid'
+    >('idle');
+
+    // Live "is this address free?" check while the person types.
+    useEffect(() => {
+        if (slug.length < 3) {
+            setAvailability('idle');
+
+            return;
+        }
+
+        setAvailability('checking');
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            fetch(slugAvailable.url({ query: { slug } }), {
+                headers: { Accept: 'application/json' },
+                signal: controller.signal,
+            })
+                .then((r) => r.json())
+                .then((r: { valid: boolean; available: boolean }) =>
+                    setAvailability(
+                        !r.valid
+                            ? 'invalid'
+                            : r.available
+                              ? 'available'
+                              : 'taken',
+                    ),
+                )
+                .catch(() => undefined);
+        }, 350);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [slug]);
 
     return (
         <>
@@ -136,11 +175,33 @@ export default function Academies({ academies, rootDomain }: Props) {
                                                 minLength={3}
                                                 maxLength={63}
                                                 placeholder="my-academy"
+                                                value={slug}
+                                                onChange={(e) =>
+                                                    setSlug(
+                                                        e.target.value
+                                                            .toLowerCase()
+                                                            .trim(),
+                                                    )
+                                                }
                                             />
                                             <span className="text-sm text-muted-foreground">
                                                 .{rootDomain}
                                             </span>
                                         </div>
+                                        {availability !== 'idle' &&
+                                            availability !== 'checking' && (
+                                                <p
+                                                    data-test="slug-availability"
+                                                    className={
+                                                        availability ===
+                                                        'available'
+                                                            ? 'text-sm text-green-700'
+                                                            : 'text-sm text-red-600'
+                                                    }
+                                                >
+                                                    {t(`slug.${availability}`)}
+                                                </p>
+                                            )}
                                         <InputError message={errors.slug} />
                                     </div>
                                     <fieldset className="grid gap-2">

@@ -6,9 +6,8 @@ import { useTrans } from '@/lib/i18n';
 import { dashboard, login, register } from '@/routes';
 
 /**
- * Home page. On app.m3een.io it introduces M3een; on an academy's own site
- * it is the academy's (white-label) front door. Full academy home pages
- * with custom branding arrive in P3.
+ * Home page of app.m3een.io, introducing M3een. An academy's own host
+ * serves its branded site instead (pages/site/page.tsx).
  */
 export default function Welcome() {
     const { t } = useTrans();

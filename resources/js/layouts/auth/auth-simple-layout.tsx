@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { BrandMark, BrandStyle } from '@/components/academy/brand-style';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { home } from '@/routes';
@@ -14,6 +15,7 @@ export default function AuthSimpleLayout({
 
     return (
         <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
+            <BrandStyle />
             <LanguageSwitcher className="absolute end-4 top-4" />
             <div className="w-full max-w-sm">
                 <div className="flex flex-col gap-8">
@@ -23,9 +25,7 @@ export default function AuthSimpleLayout({
                             className="flex flex-col items-center gap-2 font-medium"
                         >
                             {academy ? (
-                                <span className="text-2xl font-semibold">
-                                    {academy.name}
-                                </span>
+                                <BrandMark className="h-14 text-2xl" />
                             ) : (
                                 <div className="mb-1 flex h-16 items-center justify-center rounded-md bg-white px-2">
                                     <AppLogoIcon className="h-16 w-auto" />

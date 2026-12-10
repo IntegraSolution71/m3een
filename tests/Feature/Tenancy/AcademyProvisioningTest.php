@@ -19,9 +19,13 @@ class AcademyProvisioningTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)
+        $response = $this->actingAs($user)
             ->post($this->central('/academies'), ['name' => 'أكاديمية النور', 'slug' => 'alnoor', 'type' => 'individual'])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect();
+
+        // Straight into the new academy's branding setup, through a one-time sign-in link.
+        $this->assertStringStartsWith('http://alnoor.m3een.test/auth/handoff?', $response->headers->get('Location'));
+        $this->assertStringContainsString('next=%2Fmanage%2Fbranding', $response->headers->get('Location'));
 
         $tenant = $this->tenantBySlug('alnoor', $user);
         $this->assertSame('individual', $tenant->type);

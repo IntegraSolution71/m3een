@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Modules\Branding\Models;
+
+use App\Modules\Audit\Concerns\Auditable;
+use App\Modules\Files\Models\StoredFile;
+use App\Modules\Tenancy\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * One row per academy: branding, contact details and email identity. The
+ * academy's name itself stays on the tenant.
+ *
+ * @property string $id
+ * @property string $tenant_id
+ * @property string|null $tagline
+ * @property string|null $description
+ * @property string|null $logo_file_id
+ * @property string|null $favicon_file_id
+ * @property string $primary_color
+ * @property string $accent_color
+ * @property string $heading_font
+ * @property string $body_font
+ * @property string|null $contact_email
+ * @property string|null $contact_phone
+ * @property string|null $contact_whatsapp
+ * @property string|null $contact_address
+ * @property array<string, string> $social_links
+ * @property string|null $email_from_name
+ * @property string|null $email_reply_to
+ * @property bool $show_m3een_footer
+ */
+class AcademySettings extends Model
+{
+    use Auditable, BelongsToTenant, HasUuids;
+
+    public const array SOCIAL_NETWORKS = ['facebook', 'instagram', 'youtube', 'x', 'tiktok', 'linkedin', 'telegram'];
+
+    protected $table = 'academy_settings';
+
+    protected $fillable = [
+        'tagline', 'description', 'primary_color', 'accent_color', 'heading_font', 'body_font',
+        'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
+        'email_from_name', 'email_reply_to', 'show_m3een_footer',
+    ];
+
+    protected $attributes = [
+        'social_links' => '{}',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'social_links' => 'array',
+            'show_m3een_footer' => 'boolean',
+        ];
+    }
+
+    /** @return BelongsTo<StoredFile, $this> */
+    public function logo(): BelongsTo
+    {
+        return $this->belongsTo(StoredFile::class, 'logo_file_id');
+    }
+
+    /** @return BelongsTo<StoredFile, $this> */
+    public function favicon(): BelongsTo
+    {
+        return $this->belongsTo(StoredFile::class, 'favicon_file_id');
+    }
+
+    /** The settings row of the academy in scope, created with defaults if missing. */
+    public static function current(): self
+    {
+        return static::query()->firstOrCreate([]);
+    }
+}

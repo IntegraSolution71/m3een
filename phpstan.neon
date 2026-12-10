@@ -11,10 +11,3 @@ parameters:
         - routes/
 
     level: 7
-
-    ignoreErrors:
-        # TenantJob is used by tenant-aware jobs; P2 ships none yet, only
-        # the test job in tests/, which phpstan does not analyse.
-        -
-            identifier: trait.unused
-            path: app/Modules/Tenancy/Jobs/TenantJob.php
