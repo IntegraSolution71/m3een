@@ -1,5 +1,11 @@
 <?php
 
+use App\Modules\Payments\Gateways\FawryGateway;
+use App\Modules\Payments\Gateways\PaymobGateway;
+use App\Modules\Payments\Gateways\PayPalGateway;
+use App\Modules\Payments\Gateways\StripeGateway;
+use App\Modules\Payments\Services\NoCommission;
+
 return [
     /*
     | The root domain. app.<root> serves sign-up and "my academies",
@@ -113,5 +119,44 @@ return [
     'assessments' => [
         'answer_max_kb' => 20 * 1024,
         'answer_mimes' => ['pdf', 'docx', 'pptx', 'xlsx', 'zip', 'png', 'jpg', 'jpeg', 'webp', 'mp3', 'm4a', 'txt'],
+    ],
+
+    /*
+    | Payments (phase 5). Students pay the academy through the academy's own
+    | merchant account; M3een never holds the money and takes no commission
+    | unless an agreement says so (commission_policy). Card data never
+    | touches M3een: checkout is always on the gateway's hosted page.
+    */
+    'payments' => [
+        'gateways' => [
+            'paymob' => PaymobGateway::class,
+            'fawry' => FawryGateway::class,
+            'stripe' => StripeGateway::class,
+            'paypal' => PayPalGateway::class,
+        ],
+        // How long a student has to pay before an order expires (Fawry
+        // outlet payments can take a while).
+        'order_ttl_hours' => (int) env('M3EEN_ORDER_TTL_HOURS', 48),
+        // Pending orders older than this are checked with the gateway.
+        'recheck_after_minutes' => 10,
+        // Webhook events that failed processing are retried this many times.
+        'webhook_max_attempts' => 8,
+        // Resolves the optional platform commission per order (0 by default).
+        'commission_policy' => NoCommission::class,
+        'paymob' => [
+            'api_url' => env('M3EEN_PAYMOB_API_URL', 'https://accept.paymob.com'),
+            'checkout_url' => env('M3EEN_PAYMOB_CHECKOUT_URL', 'https://eg.checkout.paymob.com'),
+        ],
+        'fawry' => [
+            'test_url' => env('M3EEN_FAWRY_TEST_URL', 'https://atfawry.fawrystaging.com'),
+            'live_url' => env('M3EEN_FAWRY_LIVE_URL', 'https://www.atfawry.com'),
+        ],
+        'stripe' => [
+            'api_url' => env('M3EEN_STRIPE_API_URL', 'https://api.stripe.com'),
+        ],
+        'paypal' => [
+            'test_url' => env('M3EEN_PAYPAL_TEST_URL', 'https://api-m.sandbox.paypal.com'),
+            'live_url' => env('M3EEN_PAYPAL_LIVE_URL', 'https://api-m.paypal.com'),
+        ],
     ],
 ];

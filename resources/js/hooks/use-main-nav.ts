@@ -2,8 +2,10 @@ import { usePage } from '@inertiajs/react';
 import {
     Award,
     Baby,
+    BarChart3,
     Bell,
     BookOpen,
+    CreditCard,
     CalendarDays,
     FileText,
     GraduationCap,
@@ -14,6 +16,7 @@ import {
     Package,
     Palette,
     PlugZap,
+    Receipt,
     School,
     ScrollText,
     UserRound,
@@ -26,6 +29,10 @@ import { index as children } from '@/routes/children';
 import { index as myCourses } from '@/routes/learn';
 import { index as myLive } from '@/routes/live';
 import { index as notifications } from '@/routes/notifications';
+import { index as myOrders } from '@/routes/orders';
+import { index as manageOrders } from '@/routes/manage/orders';
+import { reports as paymentReports } from '@/routes/manage/payments';
+import { index as gateways } from '@/routes/manage/payments/gateways';
 import { index as announcements } from '@/routes/manage/announcements';
 import { edit as integrations } from '@/routes/manage/integrations';
 import { index as manageLive } from '@/routes/manage/live';
@@ -88,6 +95,10 @@ export function useMainNav(): NavItem[] {
         });
     }
 
+    if (tenant && roles.includes('student')) {
+        items.push({ title: 'My orders', href: myOrders(), icon: Receipt });
+    }
+
     if (tenant && roles.includes('parent')) {
         items.push({ title: 'My children', href: children(), icon: Baby });
     }
@@ -123,6 +134,39 @@ export function useMainNav(): NavItem[] {
             everywhere.includes('live.view'))
     ) {
         items.push({ title: 'Live sessions', href: manageLive(), icon: Video });
+    }
+
+    if (
+        tenant &&
+        (permissions.includes('orders.view') ||
+            permissions.includes('orders.manage')) &&
+        !roles.every((r) => r === 'student' || r === 'parent')
+    ) {
+        items.push({ title: 'Orders', href: manageOrders(), icon: Receipt });
+    }
+
+    if (
+        tenant &&
+        (everywhere.includes('reports.financial') ||
+            everywhere.includes('orders.manage'))
+    ) {
+        items.push({
+            title: 'Payment reports',
+            href: paymentReports(),
+            icon: BarChart3,
+        });
+    }
+
+    if (
+        tenant &&
+        (permissions.includes('gateways.manage') ||
+            permissions.includes('gateways.view'))
+    ) {
+        items.push({
+            title: 'Payment gateways',
+            href: gateways(),
+            icon: CreditCard,
+        });
     }
 
     if (tenant && permissions.includes('announcements.manage')) {

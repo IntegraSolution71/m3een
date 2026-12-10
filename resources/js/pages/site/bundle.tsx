@@ -8,7 +8,8 @@ import { formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { login, register } from '@/routes';
 import { index as learn } from '@/routes/learn';
-import { enroll } from '@/routes/site/bundles';
+import { BuyButtons } from '@/components/payments/order-status';
+import { buy, enroll } from '@/routes/site/bundles';
 
 type Props = {
     bundle: {
@@ -24,10 +25,16 @@ type Props = {
     };
     courses: CourseCardData[];
     enrolled: boolean;
+    paymentOptions: string[];
 };
 
 /** A bundle's page on the academy site. */
-export default function SiteBundle({ bundle, courses, enrolled }: Props) {
+export default function SiteBundle({
+    bundle,
+    courses,
+    enrolled,
+    paymentOptions,
+}: Props) {
     const { t, locale } = useTrans();
     const { auth, errors } = usePage<{ errors: Record<string, string> }>()
         .props;
@@ -107,12 +114,23 @@ export default function SiteBundle({ bundle, courses, enrolled }: Props) {
                                     </Button>
                                 </>
                             )
+                        ) : auth.user ? (
+                            <BuyButtons
+                                url={buy.url(bundle.slug)}
+                                options={paymentOptions}
+                                error={errors.payment}
+                            />
                         ) : (
-                            <p className="text-sm text-muted-foreground">
-                                {t(
-                                    'Online payment arrives soon. Please contact the academy to enroll.',
-                                )}
-                            </p>
+                            <>
+                                <Button asChild>
+                                    <Link href={register()}>
+                                        {t('Sign up to buy')}
+                                    </Link>
+                                </Button>
+                                <Button asChild variant="outline">
+                                    <Link href={login()}>{t('Log in')}</Link>
+                                </Button>
+                            </>
                         )}
                     </div>
                     <InputError message={errors.bundle} />

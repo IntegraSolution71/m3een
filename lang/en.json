@@ -125,5 +125,11 @@
     "notification.attempt_graded.kind": "Marked exams",
     "notification.results_released.title": "Results released: :title",
     "notification.results_released.body": "Your teacher has released the exam results.",
-    "notification.results_released.kind": "Released results"
+    "notification.results_released.kind": "Released results",
+    "notification.payment_received.title": "Payment received for order :number",
+    "notification.payment_received.body": "The academy received :amount. You are enrolled.",
+    "notification.payment_received.kind": "Payment confirmations",
+    "notification.refund_completed.title": ":amount refunded for order :number",
+    "notification.refund_completed.body": "The money goes back the way you paid.",
+    "notification.refund_completed.kind": "Refunds"
 }

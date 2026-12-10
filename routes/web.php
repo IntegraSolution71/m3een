@@ -35,6 +35,12 @@ use App\Modules\Live\Http\Controllers\LiveSessionController;
 use App\Modules\Live\Http\Controllers\ZoomWebhookController;
 use App\Modules\Notifications\Http\Controllers\AnnouncementController;
 use App\Modules\Notifications\Http\Controllers\NotificationController;
+use App\Modules\Payments\Http\Controllers\CheckoutController;
+use App\Modules\Payments\Http\Controllers\GatewayAccountController;
+use App\Modules\Payments\Http\Controllers\ManageOrderController;
+use App\Modules\Payments\Http\Controllers\MyOrdersController;
+use App\Modules\Payments\Http\Controllers\PaymentReportController;
+use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
 use App\Modules\People\Http\Controllers\ChildrenController;
 use App\Modules\People\Http\Controllers\StudentController;
 use App\Modules\People\Http\Controllers\TeacherController;
@@ -93,6 +99,15 @@ Route::post('webhooks/zoom/{integration}', ZoomWebhookController::class)
     ->withoutMiddleware([ValidateCsrfToken::class])
     ->name('webhooks.zoom');
 
+// Payment gateways send events for one academy's gateway account here;
+// each is signed with that account's own secret or keys.
+Route::post('webhooks/payments/{provider}/{account}', PaymentWebhookController::class)
+    ->whereIn('provider', ['paymob', 'fawry', 'stripe', 'paypal'])
+    ->whereUuid('account')
+    ->middleware(['zone:central', 'throttle:600,1'])
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->name('webhooks.payments');
+
 // An academy's own host
 Route::middleware('zone:tenant')->group(function () {
     // The public academy site.
@@ -141,6 +156,13 @@ Route::middleware('zone:tenant')->group(function () {
         Route::post('bundles/{slug}/enroll', [BundleSiteController::class, 'enroll'])
             ->middleware('throttle:20,1')
             ->name('site.bundles.enroll');
+        // Buying a priced course or bundle: to the gateway's hosted page.
+        Route::post('courses/{slug}/buy', [CheckoutController::class, 'course'])
+            ->middleware('throttle:10,1')
+            ->name('site.courses.buy');
+        Route::post('bundles/{slug}/buy', [CheckoutController::class, 'bundle'])
+            ->middleware('throttle:10,1')
+            ->name('site.bundles.buy');
 
         Route::middleware(['member', 'mfa'])->group(function () {
             Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
@@ -159,6 +181,60 @@ Route::middleware('zone:tenant')->group(function () {
                 ->whereUuid('lesson')
                 ->middleware('throttle:120,1')
                 ->name('learn.watched');
+
+            // A student's own orders and payments.
+            Route::whereUuid('order')->group(function () {
+                Route::get('orders', [MyOrdersController::class, 'index'])->name('orders.index');
+                Route::get('orders/{order}', [MyOrdersController::class, 'show'])->name('orders.show');
+                Route::get('orders/{order}/return', [MyOrdersController::class, 'returned'])
+                    ->middleware('throttle:30,1')
+                    ->name('orders.return');
+                Route::post('orders/{order}/refresh', [MyOrdersController::class, 'refresh'])
+                    ->middleware('throttle:30,1')
+                    ->name('orders.refresh');
+                Route::post('orders/{order}/pay', [MyOrdersController::class, 'pay'])->name('orders.pay');
+                Route::post('orders/{order}/cancel', [MyOrdersController::class, 'cancel'])->name('orders.cancel');
+                Route::post('orders/{order}/refund', [MyOrdersController::class, 'requestRefund'])
+                    ->middleware('throttle:5,10')
+                    ->name('orders.refund');
+            });
+
+            // Payments for academy staff: gateways, orders, refunds, reports.
+            Route::prefix('manage')->name('manage.')->group(function () {
+                Route::get('payments/gateways', [GatewayAccountController::class, 'index'])->name('payments.gateways.index');
+                Route::whereIn('provider', ['paymob', 'fawry', 'stripe', 'paypal'])->group(function () {
+                    Route::put('payments/gateways/{provider}', [GatewayAccountController::class, 'update'])
+                        ->middleware(['throttle:10,1', 'password.confirm'])
+                        ->name('payments.gateways.update');
+                    Route::post('payments/gateways/{provider}/check', [GatewayAccountController::class, 'check'])
+                        ->middleware('throttle:10,1')
+                        ->name('payments.gateways.check');
+                    Route::delete('payments/gateways/{provider}', [GatewayAccountController::class, 'destroy'])
+                        ->middleware('password.confirm')
+                        ->name('payments.gateways.destroy');
+                });
+
+                Route::get('payments/reports', [PaymentReportController::class, 'index'])->name('payments.reports');
+                Route::get('payments/export', [PaymentReportController::class, 'export'])
+                    ->middleware('throttle:10,1')
+                    ->name('payments.export');
+
+                Route::get('orders', [ManageOrderController::class, 'index'])->name('orders.index');
+                Route::whereUuid(['order', 'refund', 'issue'])->group(function () {
+                    Route::get('orders/{order}', [ManageOrderController::class, 'show'])->name('orders.show');
+                    Route::post('orders/{order}/check', [ManageOrderController::class, 'check'])
+                        ->middleware('throttle:20,1')
+                        ->name('orders.check');
+                    Route::post('orders/{order}/refunds', [ManageOrderController::class, 'refund'])
+                        ->middleware('throttle:10,1')
+                        ->name('orders.refunds.store');
+                    Route::post('refunds/{refund}/approve', [ManageOrderController::class, 'approveRefund'])
+                        ->middleware('throttle:10,1')
+                        ->name('refunds.approve');
+                    Route::post('refunds/{refund}/reject', [ManageOrderController::class, 'rejectRefund'])->name('refunds.reject');
+                    Route::post('payment-issues/{issue}/resolve', [ManageOrderController::class, 'resolveIssue'])->name('payment-issues.resolve');
+                });
+            });
 
             // Live sessions, announcements and notifications.
             Route::whereUuid(['session', 'announcement', 'notification'])->group(function () {
