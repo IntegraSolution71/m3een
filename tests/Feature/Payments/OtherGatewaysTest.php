@@ -74,6 +74,23 @@ class OtherGatewaysTest extends TestCase
         });
     }
 
+    public function test_a_fawry_account_without_a_secure_key_accepts_no_notification(): void
+    {
+        $a = $this->academy('alpha');
+        $account = $this->gatewayAccount($a, 'fawry', ['credentials_enc' => ['merchant_code' => 'MERCHANT1', 'secure_key' => '']]);
+
+        $notification = [
+            'fawryRefNumber' => '9990001', 'merchantRefNumber' => 'MXXXXXXXXX',
+            'orderAmount' => 10, 'paymentAmount' => 10, 'orderStatus' => 'PAID',
+            'paymentMethod' => 'PAYATFAWRY', 'paymentRefrenceNumber' => '1',
+        ];
+
+        // With an empty key the signature is computable by anyone.
+        $forged = $notification + ['messageSignature' => FawryGateway::notificationSignature('', $notification)];
+        $this->postJson($this->central("/webhooks/payments/fawry/{$account->id}"), $forged)->assertUnauthorized();
+        $this->inTenant($a, fn () => $this->assertSame(0, WebhookEvent::query()->count()));
+    }
+
     public function test_stripe_checkout_session_and_signed_events(): void
     {
         Http::fake(['api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1'])]);

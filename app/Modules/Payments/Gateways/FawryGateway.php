@@ -118,7 +118,11 @@ class FawryGateway implements PaymentGateway
             throw new InvalidSignature('Missing Fawry signature.');
         }
 
-        if (! hash_equals(self::notificationSignature($account->credential('secure_key'), $body), strtolower($body['messageSignature']))) {
+        // Without a secure key the signature would be computable from the
+        // public fields alone, so an account with no key accepts nothing.
+        $secureKey = $account->credential('secure_key');
+
+        if ($secureKey === '' || ! hash_equals(self::notificationSignature($secureKey, $body), strtolower($body['messageSignature']))) {
             throw new InvalidSignature('Invalid Fawry signature.');
         }
 
