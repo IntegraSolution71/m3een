@@ -51,6 +51,7 @@ declare module '@inertiajs/core' {
             translations: Record<string, string>;
             flash: { status?: string | null };
             sidebarOpen: boolean;
+            unreadNotifications: number;
             [key: string]: unknown;
         };
     }

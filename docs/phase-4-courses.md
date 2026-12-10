@@ -118,4 +118,5 @@ the asset's own academy.
    class groups and attendance.
 3. **Part 3** (`docs/phase-4-exams.md`): examinations (question banks, MCQ, written, assignments, automatic and manual
    grading, results).
-4. **Then**: live sessions with Zoom, announcements, notifications and email reminders.
+4. **Part 4** (`docs/phase-4-live-notifications.md`): live sessions with Zoom, announcements, notifications and email
+   reminders.

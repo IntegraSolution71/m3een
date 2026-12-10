@@ -7,6 +7,7 @@ use App\Modules\Assessments\Models\Attempt;
 use App\Modules\Assessments\Models\AttemptAnswer;
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Identity\Models\Membership;
+use App\Modules\Notifications\Services\Notifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -23,6 +24,7 @@ class Grader
     public function __construct(
         private readonly AttemptService $attempts,
         private readonly AuditLogger $audit,
+        private readonly Notifier $notifier,
     ) {}
 
     /**
@@ -35,6 +37,7 @@ class Grader
         }
 
         return DB::transaction(function () use ($attempt, $marks, $grader) {
+            $wasGraded = $attempt->status === Attempt::GRADED;
             $answers = $attempt->answers()->get()->keyBy('id');
             $changes = [];
 
@@ -75,6 +78,13 @@ class Grader
                 $this->audit->record('attempts.graded', $attempt, after: ['answers' => $changes, 'score' => $attempt->score]);
             }
 
+            // Tell the student once, when the marking is finished and they may see it.
+            if (! $wasGraded && $attempt->status === Attempt::GRADED && $attempt->assessment->resultsReleased()) {
+                $this->notifier->send([$attempt->student_membership_id], 'attempt_graded', [
+                    'title' => $attempt->assessment->title,
+                ], '/attempts/'.$attempt->id);
+            }
+
             return $attempt;
         });
     }
@@ -82,8 +92,24 @@ class Grader
     /** Lets students (and their parents) see the scores of a "manual" exam. */
     public function release(Assessment $assessment): void
     {
-        if ($assessment->results_published_at === null) {
-            $assessment->forceFill(['results_published_at' => now()])->save();
+        if ($assessment->results_published_at !== null) {
+            return;
+        }
+
+        $assessment->forceFill(['results_published_at' => now()])->save();
+
+        // Results held back until now: tell the students whose attempts are marked.
+        if ($assessment->results_release !== 'immediate') {
+            $students = $assessment->attempts()
+                ->where('status', Attempt::GRADED)
+                ->distinct()
+                ->pluck('student_membership_id')
+                ->map(fn ($id): string => (string) $id)
+                ->all();
+
+            $this->notifier->send(array_values($students), 'results_released', [
+                'title' => $assessment->title,
+            ], '/learn/'.$assessment->course->slug.'/exams/'.$assessment->id);
         }
     }
 

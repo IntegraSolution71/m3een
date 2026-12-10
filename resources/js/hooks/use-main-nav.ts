@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import {
     Award,
     Baby,
+    Bell,
     BookOpen,
     CalendarDays,
     FileText,
@@ -9,17 +10,25 @@ import {
     Globe,
     LayoutGrid,
     Mail,
+    Megaphone,
     Package,
     Palette,
+    PlugZap,
     School,
     ScrollText,
     UserRound,
+    Video,
     Users,
 } from 'lucide-react';
 import { dashboard, schedule } from '@/routes';
 import { index as auditLog } from '@/routes/audit-log';
 import { index as children } from '@/routes/children';
 import { index as myCourses } from '@/routes/learn';
+import { index as myLive } from '@/routes/live';
+import { index as notifications } from '@/routes/notifications';
+import { index as announcements } from '@/routes/manage/announcements';
+import { edit as integrations } from '@/routes/manage/integrations';
+import { index as manageLive } from '@/routes/manage/live';
 import { index as manageCourses } from '@/routes/manage/courses';
 import { edit as branding } from '@/routes/manage/branding';
 import { index as bundles } from '@/routes/manage/bundles';
@@ -39,7 +48,7 @@ import type { NavItem } from '@/types';
  * on the permissions of the person's membership in the academy.
  */
 export function useMainNav(): NavItem[] {
-    const { zone, auth } = usePage().props;
+    const { zone, auth, unreadNotifications } = usePage().props;
     const permissions = auth.membership?.permissions ?? [];
     const everywhere = auth.membership?.everywhere ?? [];
     const roles = auth.membership?.roles ?? [];
@@ -63,6 +72,19 @@ export function useMainNav(): NavItem[] {
             title: 'My schedule',
             href: schedule(),
             icon: CalendarDays,
+        });
+        if (permissions.includes('live.join')) {
+            items.push({
+                title: 'My live sessions',
+                href: myLive(),
+                icon: Video,
+            });
+        }
+        items.push({
+            title: 'Notifications',
+            href: notifications(),
+            icon: Bell,
+            badge: unreadNotifications,
         });
     }
 
@@ -95,6 +117,22 @@ export function useMainNav(): NavItem[] {
         items.push({ title: 'Classes', href: classes(), icon: School });
     }
 
+    if (
+        tenant &&
+        (permissions.includes('live.manage') ||
+            everywhere.includes('live.view'))
+    ) {
+        items.push({ title: 'Live sessions', href: manageLive(), icon: Video });
+    }
+
+    if (tenant && permissions.includes('announcements.manage')) {
+        items.push({
+            title: 'Announcements',
+            href: announcements(),
+            icon: Megaphone,
+        });
+    }
+
     if (tenant && everywhere.includes('staff.manage')) {
         items.push({ title: 'Teachers', href: teachers(), icon: UserRound });
     } else if (tenant && permissions.includes('courses.edit')) {
@@ -116,6 +154,11 @@ export function useMainNav(): NavItem[] {
     if (zone === 'tenant' && permissions.includes('settings.manage')) {
         items.push({ title: 'Branding', href: branding(), icon: Palette });
         items.push({ title: 'Pages', href: pages(), icon: FileText });
+        items.push({
+            title: 'Integrations',
+            href: integrations(),
+            icon: PlugZap,
+        });
     }
 
     if (

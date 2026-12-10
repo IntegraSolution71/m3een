@@ -29,6 +29,12 @@ use App\Modules\Identity\Http\Controllers\JoinAcademyController;
 use App\Modules\Learning\Http\Controllers\BundleSiteController;
 use App\Modules\Learning\Http\Controllers\CatalogController;
 use App\Modules\Learning\Http\Controllers\LearnController;
+use App\Modules\Live\Http\Controllers\IntegrationController;
+use App\Modules\Live\Http\Controllers\LiveController;
+use App\Modules\Live\Http\Controllers\LiveSessionController;
+use App\Modules\Live\Http\Controllers\ZoomWebhookController;
+use App\Modules\Notifications\Http\Controllers\AnnouncementController;
+use App\Modules\Notifications\Http\Controllers\NotificationController;
 use App\Modules\People\Http\Controllers\ChildrenController;
 use App\Modules\People\Http\Controllers\StudentController;
 use App\Modules\People\Http\Controllers\TeacherController;
@@ -78,6 +84,14 @@ Route::post('webhooks/video', VideoWebhookController::class)
     ->middleware(['zone:central', 'throttle:600,1'])
     ->withoutMiddleware([ValidateCsrfToken::class])
     ->name('webhooks.video');
+
+// An academy's own Zoom app sends its events here; signed with that app's
+// secret token. The id names the academy's Zoom connection.
+Route::post('webhooks/zoom/{integration}', ZoomWebhookController::class)
+    ->whereUuid('integration')
+    ->middleware(['zone:central', 'throttle:600,1'])
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->name('webhooks.zoom');
 
 // An academy's own host
 Route::middleware('zone:tenant')->group(function () {
@@ -145,6 +159,50 @@ Route::middleware('zone:tenant')->group(function () {
                 ->whereUuid('lesson')
                 ->middleware('throttle:120,1')
                 ->name('learn.watched');
+
+            // Live sessions, announcements and notifications.
+            Route::whereUuid(['session', 'announcement', 'notification'])->group(function () {
+                Route::get('live', [LiveController::class, 'index'])->name('live.index');
+                Route::get('live/{session}', [LiveController::class, 'show'])->name('live.show');
+                Route::get('live/{session}/join', [LiveController::class, 'join'])
+                    ->middleware('throttle:30,1')
+                    ->name('live.join');
+                Route::get('announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+                Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+                Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+                Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+                Route::put('notifications/preferences', [NotificationController::class, 'preferences'])->name('notifications.preferences');
+            });
+
+            Route::prefix('manage')->name('manage.')->group(function () {
+                Route::get('live', [LiveSessionController::class, 'index'])->name('live.index');
+                Route::post('live', [LiveSessionController::class, 'store'])
+                    ->middleware('throttle:30,1')
+                    ->name('live.store');
+                Route::whereUuid('session')->group(function () {
+                    Route::get('live/{session}', [LiveSessionController::class, 'show'])->name('live.show');
+                    Route::put('live/{session}', [LiveSessionController::class, 'update'])->name('live.update');
+                    Route::delete('live/{session}', [LiveSessionController::class, 'destroy'])->name('live.destroy');
+                    Route::get('live/{session}/start', [LiveSessionController::class, 'start'])
+                        ->middleware('throttle:30,1')
+                        ->name('live.start');
+                    Route::post('live/{session}/end', [LiveSessionController::class, 'end'])->name('live.end');
+                });
+
+                Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+                Route::post('announcements', [AnnouncementController::class, 'store'])
+                    ->middleware('throttle:20,10')
+                    ->name('announcements.store');
+
+                Route::get('integrations', [IntegrationController::class, 'edit'])->name('integrations.edit');
+                Route::put('integrations/zoom', [IntegrationController::class, 'update'])
+                    ->middleware(['throttle:10,1', 'password.confirm'])
+                    ->name('integrations.zoom.update');
+                Route::post('integrations/zoom/check', [IntegrationController::class, 'check'])
+                    ->middleware('throttle:10,1')
+                    ->name('integrations.zoom.check');
+                Route::delete('integrations/zoom', [IntegrationController::class, 'destroy'])->name('integrations.zoom.destroy');
+            });
 
             // Exams: a course's exams, attempts, answers and results.
             Route::whereUuid(['assessment', 'attempt', 'question', 'answer'])->group(function () {
