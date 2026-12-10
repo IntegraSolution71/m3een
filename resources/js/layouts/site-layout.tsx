@@ -5,7 +5,7 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
 import { useTrans } from '@/lib/i18n';
 import { dashboard, home, login, register } from '@/routes';
-import { about, contact, courses } from '@/routes/site';
+import { about, contact, courses, teachers } from '@/routes/site';
 
 /**
  * The public site of an academy (its home, about, contact and catalogue
@@ -22,6 +22,7 @@ export default function SiteLayout({
     const nav = [
         { label: 'Home', href: home() },
         { label: 'Courses', href: courses() },
+        { label: 'Teachers', href: teachers() },
         { label: 'About us', href: about() },
         { label: 'Contact us', href: contact() },
     ];

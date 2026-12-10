@@ -16,6 +16,7 @@ export type Membership = {
     status: string;
     roles: string[];
     permissions: string[];
+    everywhere: string[];
 };
 
 export type Auth = {

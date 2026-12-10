@@ -4,6 +4,7 @@ namespace App\Modules\Identity\Models;
 
 use App\Models\User;
 use App\Modules\Audit\Concerns\Auditable;
+use App\Modules\Learning\Models\Enrollment;
 use App\Modules\Tenancy\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -49,6 +50,12 @@ class Membership extends Model
     public function roleAssignments(): HasMany
     {
         return $this->hasMany(MembershipRole::class);
+    }
+
+    /** @return HasMany<Enrollment, $this> */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'student_membership_id');
     }
 
     public function isActive(): bool

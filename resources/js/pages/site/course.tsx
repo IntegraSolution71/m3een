@@ -3,6 +3,8 @@ import { BookOpen, GraduationCap, PlayCircle } from 'lucide-react';
 import { CourseOutline } from '@/components/courses/course-outline';
 import type { CourseCardData } from '@/components/courses/course-card';
 import InputError from '@/components/input-error';
+import { TeacherCard } from '@/components/people/teacher-card';
+import type { TeacherCardData } from '@/components/people/teacher-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { OutlineSection } from '@/lib/course';
@@ -10,6 +12,7 @@ import { formatDate, formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { login, register } from '@/routes';
 import { lesson as lessonRoute } from '@/routes/learn';
+import { show as showBundle } from '@/routes/site/bundles';
 import { enroll, show } from '@/routes/site/courses';
 
 type Props = {
@@ -32,6 +35,13 @@ type Props = {
     missingPrerequisites: string[];
     prerequisites: { title: string; slug: string }[];
     isStaff: boolean;
+    teachers: TeacherCardData[];
+    bundles: {
+        title: string;
+        slug: string;
+        price_minor: number;
+        currency: string;
+    }[];
 };
 
 /** A course's public page: description, outline and how to join. */
@@ -43,6 +53,8 @@ export default function SiteCourse({
     missingPrerequisites,
     prerequisites,
     isStaff,
+    teachers,
+    bundles,
 }: Props) {
     const { t, locale } = useTrans();
     const { auth, errors } = usePage<{ errors: Record<string, string> }>()
@@ -260,24 +272,72 @@ export default function SiteCourse({
                             outline={outline}
                         />
                     </div>
-                </div>
-                {prerequisites.length > 0 && (
-                    <aside className="grid content-start gap-2">
-                        <h2 className="font-semibold">
-                            {t('Before you start')}
-                        </h2>
-                        <ul className="list-disc ps-5 text-sm">
-                            {prerequisites.map((p) => (
-                                <li key={p.slug}>
-                                    <Link
-                                        href={show(p.slug)}
-                                        className="underline"
-                                    >
-                                        {p.title}
-                                    </Link>
-                                </li>
+                    {teachers.length > 0 && (
+                        <div className="grid gap-3">
+                            <h2 className="text-xl font-semibold">
+                                {t('Your teachers')}
+                            </h2>
+                            {teachers.map((teacher) => (
+                                <TeacherCard
+                                    key={teacher.id}
+                                    teacher={teacher}
+                                />
                             ))}
-                        </ul>
+                        </div>
+                    )}
+                </div>
+                {(prerequisites.length > 0 || bundles.length > 0) && (
+                    <aside className="grid content-start gap-2">
+                        {bundles.length > 0 && (
+                            <div className="mb-4 grid gap-2 rounded-xl border p-4">
+                                <h2 className="font-semibold">
+                                    {t('Also in these bundles')}
+                                </h2>
+                                <ul className="grid gap-1 text-sm">
+                                    {bundles.map((b) => (
+                                        <li
+                                            key={b.slug}
+                                            className="flex justify-between gap-2"
+                                        >
+                                            <Link
+                                                href={showBundle(b.slug)}
+                                                className="underline"
+                                            >
+                                                {b.title}
+                                            </Link>
+                                            <span className="text-muted-foreground">
+                                                {b.price_minor === 0
+                                                    ? t('Free')
+                                                    : formatPrice(
+                                                          b.price_minor,
+                                                          b.currency,
+                                                          locale,
+                                                      )}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        {prerequisites.length > 0 && (
+                            <>
+                                <h2 className="font-semibold">
+                                    {t('Before you start')}
+                                </h2>
+                                <ul className="list-disc ps-5 text-sm">
+                                    {prerequisites.map((p) => (
+                                        <li key={p.slug}>
+                                            <Link
+                                                href={show(p.slug)}
+                                                className="underline"
+                                            >
+                                                {p.title}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
                     </aside>
                 )}
             </section>

@@ -41,6 +41,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $currency
  * @property bool $sequential
  * @property int|null $access_days
+ * @property bool $certificate_enabled
+ * @property string|null $certificate_template_id
  * @property CarbonImmutable|null $published_at
  * @property int|null $lessons_count
  * @property int|null $students_count
@@ -59,6 +61,7 @@ class Course extends Model
         'slug', 'title', 'subtitle', 'description', 'cover_file_id', 'category_id', 'subject_id',
         'branch_id', 'department_id', 'owner_membership_id', 'level', 'language', 'status',
         'visibility', 'price_minor', 'currency', 'sequential', 'access_days', 'published_at',
+        'certificate_enabled', 'certificate_template_id',
     ];
 
     protected $attributes = [
@@ -68,6 +71,7 @@ class Course extends Model
         'price_minor' => 0,
         'currency' => 'EGP',
         'sequential' => false,
+        'certificate_enabled' => false,
     ];
 
     protected function casts(): array
@@ -75,6 +79,7 @@ class Course extends Model
         return [
             'price_minor' => 'integer',
             'sequential' => 'boolean',
+            'certificate_enabled' => 'boolean',
             'access_days' => 'integer',
             'published_at' => 'datetime',
         ];

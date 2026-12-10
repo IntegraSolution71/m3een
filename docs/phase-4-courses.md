@@ -103,7 +103,8 @@ the asset's own academy.
 
 ## Deviations from the phase 1 doc
 
-1. `bundles`/`bundle_items` (course packages) and `certificates_issued` move to the next phase 4 pull request.
+1. `bundles`/`bundle_items` (course packages) and `certificates_issued` moved to part 2
+   (`docs/phase-4-people-classes.md`).
 2. `courses` gained `subtitle`, `language`, `sequential`, `access_days` and `owner_membership_id`; `lessons` gained
    `body`, `file_id`, `duration_seconds` and `status`.
 3. `lesson_progress` and enrollments use `progress_percent` on the enrollment for fast lists.
@@ -113,7 +114,7 @@ the asset's own academy.
 ## Phase 4 split
 
 1. **This PR**: courses, categories, subjects, curriculum, video/text/file lessons, Bunny Stream, enrollment, progress.
-2. **Next**: student profiles, parents, packages (bundles), certificates with templates, teacher profiles and schedules,
+2. **Part 2** (`docs/phase-4-people-classes.md`): student profiles, parents, packages (bundles), certificates with templates, teacher profiles and schedules,
    class groups and attendance.
 3. **Then**: examinations (question banks, MCQ, written, assignments, automatic and manual grading, results).
 4. **Then**: live sessions with Zoom, announcements, notifications and email reminders.

@@ -3,6 +3,7 @@
 namespace App\Modules\Courses\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Certificates\Models\CertificateTemplate;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CourseCategory;
 use App\Modules\Courses\Models\CourseInstructor;
@@ -96,6 +97,7 @@ class CourseController extends Controller
                 ...$course->only([
                     'id', 'slug', 'title', 'subtitle', 'description', 'category_id', 'subject_id', 'branch_id',
                     'level', 'language', 'status', 'visibility', 'price_minor', 'currency', 'sequential', 'access_days',
+                    'certificate_enabled', 'certificate_template_id',
                 ]),
                 'cover_url' => $course->coverUrl(),
                 'public_url' => route('site.courses.show', $course->slug, false),
@@ -115,6 +117,7 @@ class CourseController extends Controller
             ]),
             'prerequisites' => CoursePrerequisite::query()->where('course_id', $course->id)->pluck('required_course_id'),
             'otherCourses' => Course::query()->whereKeyNot($course->id)->orderBy('title')->get(['id', 'title']),
+            'certificateTemplates' => CertificateTemplate::query()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'is_default']),
             'levels' => Course::LEVELS,
             'visibilities' => Course::VISIBILITIES,
             'limits' => ['coverKb' => config('m3een.courses.cover_max_kb')],
@@ -139,6 +142,8 @@ class CourseController extends Controller
             'language' => ['required', Rule::in(config('m3een.locales'))],
             'sequential' => ['boolean'],
             'access_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'certificate_enabled' => ['boolean'],
+            'certificate_template_id' => ['nullable', 'uuid', Rule::exists('certificate_templates', 'id')->where('tenant_id', $course->tenant_id)],
             'prerequisites' => ['array', 'max:10'],
             'prerequisites.*' => ['uuid', 'distinct', Rule::notIn([$course->id]), Rule::exists('courses', 'id')->where('tenant_id', $course->tenant_id)],
             // Price, status and visibility need courses.publish.
@@ -153,6 +158,8 @@ class CourseController extends Controller
                 'level', 'language', 'access_days',
             ]));
             $course->sequential = (bool) ($data['sequential'] ?? false);
+            $course->certificate_enabled = (bool) ($data['certificate_enabled'] ?? false);
+            $course->certificate_template_id = $data['certificate_template_id'] ?? null;
 
             if ($canPublish) {
                 $course->price_minor = (int) round(((float) $data['price']) * 100);

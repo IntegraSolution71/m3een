@@ -70,6 +70,8 @@ type Props = {
         currency: string;
         sequential: boolean;
         access_days: number | null;
+        certificate_enabled: boolean;
+        certificate_template_id: string | null;
         cover_url: string | null;
         public_url: string;
     };
@@ -84,6 +86,7 @@ type Props = {
     levels: string[];
     visibilities: string[];
     limits: { coverKb: number };
+    certificateTemplates: { id: string; name: string; is_default: boolean }[];
 };
 
 const currencies = [
@@ -670,6 +673,52 @@ export default function EditCourse(props: Props) {
                                                 )}
                                             </Label>
                                         </div>
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="checkbox"
+                                                id="certificate_enabled"
+                                                name="certificate_enabled"
+                                                value="1"
+                                                defaultChecked={
+                                                    course.certificate_enabled
+                                                }
+                                                className="size-4 accent-[var(--brand-primary)]"
+                                            />
+                                            <Label htmlFor="certificate_enabled">
+                                                {t(
+                                                    'Issue a certificate when a student completes the course',
+                                                )}
+                                            </Label>
+                                        </div>
+                                        <Field
+                                            id="certificate_template_id"
+                                            label={t('Certificate template')}
+                                            error={e.certificate_template_id}
+                                        >
+                                            <select
+                                                id="certificate_template_id"
+                                                name="certificate_template_id"
+                                                defaultValue={
+                                                    course.certificate_template_id ??
+                                                    ''
+                                                }
+                                                className={selectClass}
+                                            >
+                                                <option value="">
+                                                    {t('Academy default')}
+                                                </option>
+                                                {props.certificateTemplates.map(
+                                                    (tpl) => (
+                                                        <option
+                                                            key={tpl.id}
+                                                            value={tpl.id}
+                                                        >
+                                                            {tpl.name}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </Field>
                                         <Field
                                             id="prerequisites"
                                             label={t(

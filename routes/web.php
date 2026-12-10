@@ -7,6 +7,12 @@ use App\Modules\Branding\Http\Controllers\BrandingController;
 use App\Modules\Branding\Http\Controllers\EmailIdentityController;
 use App\Modules\Branding\Http\Controllers\PageController;
 use App\Modules\Branding\Http\Controllers\SiteController;
+use App\Modules\Certificates\Http\Controllers\CertificateController;
+use App\Modules\Certificates\Http\Controllers\CertificateTemplateController;
+use App\Modules\Classes\Http\Controllers\AttendanceController;
+use App\Modules\Classes\Http\Controllers\ClassGroupController;
+use App\Modules\Classes\Http\Controllers\ScheduleController;
+use App\Modules\Courses\Http\Controllers\BundleController;
 use App\Modules\Courses\Http\Controllers\CategoryController;
 use App\Modules\Courses\Http\Controllers\CourseController;
 use App\Modules\Courses\Http\Controllers\CourseStudentController;
@@ -16,8 +22,13 @@ use App\Modules\Courses\Http\Controllers\VideoWebhookController;
 use App\Modules\Identity\Http\Controllers\ApiTokenController;
 use App\Modules\Identity\Http\Controllers\DashboardController;
 use App\Modules\Identity\Http\Controllers\JoinAcademyController;
+use App\Modules\Learning\Http\Controllers\BundleSiteController;
 use App\Modules\Learning\Http\Controllers\CatalogController;
 use App\Modules\Learning\Http\Controllers\LearnController;
+use App\Modules\People\Http\Controllers\ChildrenController;
+use App\Modules\People\Http\Controllers\StudentController;
+use App\Modules\People\Http\Controllers\TeacherController;
+use App\Modules\People\Http\Controllers\TeacherSiteController;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\Http\Controllers\AcademyController;
 use App\Modules\Tenancy\Http\Controllers\DomainController;
@@ -71,6 +82,19 @@ Route::middleware('zone:tenant')->group(function () {
     Route::get('contact', [SiteController::class, 'contact'])->name('site.contact');
     Route::get('courses', [CatalogController::class, 'index'])->name('site.courses');
     Route::get('courses/{slug}', [CatalogController::class, 'show'])->name('site.courses.show');
+    Route::get('bundles/{slug}', [BundleSiteController::class, 'show'])->name('site.bundles.show');
+    Route::get('teachers', [TeacherSiteController::class, 'index'])->name('site.teachers');
+    Route::get('teacher-photos/{profile}', [TeacherSiteController::class, 'photo'])
+        ->whereUuid('profile')
+        ->name('teacher.photo');
+    // Anyone holding a serial can verify a certificate on the academy's host.
+    Route::get('certificates/{serial}', [CertificateController::class, 'show'])
+        ->where('serial', '[A-Za-z0-9-]{4,24}')
+        ->middleware('throttle:60,1')
+        ->name('certificates.show');
+    Route::post('certificates/verify', [CertificateController::class, 'verify'])
+        ->middleware('throttle:30,1')
+        ->name('certificates.verify');
     Route::get('course-covers/{course}', [CatalogController::class, 'cover'])
         ->whereUuid('course')
         ->name('course.cover');
@@ -96,6 +120,9 @@ Route::middleware('zone:tenant')->group(function () {
         Route::post('courses/{slug}/enroll', [CatalogController::class, 'enroll'])
             ->middleware('throttle:20,1')
             ->name('site.courses.enroll');
+        Route::post('bundles/{slug}/enroll', [BundleSiteController::class, 'enroll'])
+            ->middleware('throttle:20,1')
+            ->name('site.bundles.enroll');
 
         Route::middleware(['member', 'mfa'])->group(function () {
             Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
@@ -104,6 +131,9 @@ Route::middleware('zone:tenant')->group(function () {
                 ->name('api-tokens.store');
 
             Route::get('learn', [LearnController::class, 'index'])->name('learn.index');
+            Route::get('schedule', ScheduleController::class)->name('schedule');
+            Route::get('children', [ChildrenController::class, 'index'])->name('children.index');
+            Route::get('children/{child}', [ChildrenController::class, 'show'])->whereUuid('child')->name('children.show');
             Route::post('learn/{course}/lessons/{lesson}/complete', [LearnController::class, 'complete'])
                 ->whereUuid('lesson')
                 ->name('learn.complete');
@@ -166,6 +196,59 @@ Route::middleware('zone:tenant')->group(function () {
                     Route::post('courses/{course}/students', [CourseStudentController::class, 'store'])->name('courses.students.store');
                     Route::post('courses/{course}/students/{enrollment}/revoke', [CourseStudentController::class, 'revoke'])->name('courses.students.revoke');
                     Route::post('courses/{course}/students/{enrollment}/reinstate', [CourseStudentController::class, 'reinstate'])->name('courses.students.reinstate');
+                    Route::post('courses/{course}/students/{enrollment}/certificate', [CertificateController::class, 'issue'])->name('courses.students.certificate.issue');
+                    Route::delete('courses/{course}/students/{enrollment}/certificate', [CertificateController::class, 'revoke'])->name('courses.students.certificate.revoke');
+                });
+            });
+
+            // People, bundles, certificates, classes and attendance.
+            Route::prefix('manage')->name('manage.')->group(function () {
+                Route::get('students', [StudentController::class, 'index'])->name('students.index');
+                Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
+                Route::get('teacher-profile', [TeacherController::class, 'edit'])->name('teacher-profile.edit');
+                Route::put('teacher-profile', [TeacherController::class, 'update'])->name('teacher-profile.update');
+                Route::post('teacher-profile/photo', [TeacherController::class, 'uploadPhoto'])->middleware('throttle:20,1')->name('teacher-profile.photo');
+                Route::delete('teacher-profile/photo', [TeacherController::class, 'removePhoto'])->name('teacher-profile.photo.remove');
+
+                Route::get('bundles', [BundleController::class, 'index'])->name('bundles.index');
+                Route::post('bundles', [BundleController::class, 'store'])->name('bundles.store');
+
+                Route::get('certificates', [CertificateTemplateController::class, 'index'])->name('certificates.index');
+                Route::post('certificates/templates', [CertificateTemplateController::class, 'store'])->name('certificates.templates.store');
+
+                Route::get('classes', [ClassGroupController::class, 'index'])->name('classes.index');
+                Route::post('classes', [ClassGroupController::class, 'store'])->name('classes.store');
+
+                Route::whereUuid(['student', 'link', 'teacher', 'bundle', 'template', 'class', 'member', 'session'])->group(function () {
+                    Route::get('students/{student}', [StudentController::class, 'show'])->name('students.show');
+                    Route::put('students/{student}/profile', [StudentController::class, 'updateProfile'])->name('students.profile.update');
+                    Route::post('students/{student}/parents', [StudentController::class, 'linkParent'])->name('students.parents.store');
+                    Route::delete('students/{student}/parents/{link}', [StudentController::class, 'unlinkParent'])->name('students.parents.destroy');
+
+                    Route::get('teachers/{teacher}', [TeacherController::class, 'edit'])->name('teachers.edit');
+                    Route::put('teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
+                    Route::post('teachers/{teacher}/photo', [TeacherController::class, 'uploadPhoto'])->middleware('throttle:20,1')->name('teachers.photo');
+                    Route::delete('teachers/{teacher}/photo', [TeacherController::class, 'removePhoto'])->name('teachers.photo.remove');
+
+                    Route::get('bundles/{bundle}', [BundleController::class, 'edit'])->name('bundles.edit');
+                    Route::put('bundles/{bundle}', [BundleController::class, 'update'])->name('bundles.update');
+                    Route::put('bundles/{bundle}/status', [BundleController::class, 'status'])->name('bundles.status');
+                    Route::delete('bundles/{bundle}', [BundleController::class, 'destroy'])->name('bundles.destroy');
+                    Route::post('bundles/{bundle}/students', [BundleController::class, 'enroll'])->name('bundles.students.store');
+                    Route::post('bundles/{bundle}/students/{student}/revoke', [BundleController::class, 'revoke'])->name('bundles.students.revoke');
+
+                    Route::put('certificates/templates/{template}', [CertificateTemplateController::class, 'update'])->name('certificates.templates.update');
+                    Route::delete('certificates/templates/{template}', [CertificateTemplateController::class, 'destroy'])->name('certificates.templates.destroy');
+
+                    Route::get('classes/{class}', [ClassGroupController::class, 'show'])->name('classes.show');
+                    Route::put('classes/{class}', [ClassGroupController::class, 'update'])->name('classes.update');
+                    Route::delete('classes/{class}', [ClassGroupController::class, 'destroy'])->name('classes.destroy');
+                    Route::post('classes/{class}/members', [ClassGroupController::class, 'addMember'])->name('classes.members.store');
+                    Route::delete('classes/{class}/members/{member}', [ClassGroupController::class, 'removeMember'])->name('classes.members.destroy');
+                    Route::post('classes/{class}/sessions', [ClassGroupController::class, 'storeSession'])->name('classes.sessions.store');
+                    Route::delete('classes/{class}/sessions/{session}', [ClassGroupController::class, 'cancelSession'])->name('classes.sessions.cancel');
+                    Route::get('classes/{class}/sessions/{session}', [AttendanceController::class, 'edit'])->name('classes.attendance.edit');
+                    Route::put('classes/{class}/sessions/{session}', [AttendanceController::class, 'update'])->name('classes.attendance.update');
                 });
             });
 

@@ -46,3 +46,5 @@ php artisan test tests/Feature/Isolation tests/Feature/Audit  # cross-tenant iso
 
 See [docs/phase-2-foundation.md](docs/phase-2-foundation.md) for the design and its deviations from the phase 1 architecture doc.
 Phase 4 (courses, lessons, enrollment, progress, video): [docs/phase-4-courses.md](docs/phase-4-courses.md).
+Phase 4, part 2 (student, parent and teacher profiles, bundles, certificates, classes, attendance):
+[docs/phase-4-people-classes.md](docs/phase-4-people-classes.md).

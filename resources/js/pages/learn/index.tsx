@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { BookOpen, GraduationCap } from 'lucide-react';
+import { Award, BookOpen, GraduationCap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/course';
@@ -18,10 +18,16 @@ type Props = {
         last_lesson_id: string | null;
         course: { title: string; slug: string; cover_url: string | null };
     }[];
+    certificates: {
+        serial: string;
+        course_title: string;
+        issued_at: string;
+        url: string;
+    }[];
 };
 
 /** The student's courses with their progress. */
-export default function MyCourses({ enrollments }: Props) {
+export default function MyCourses({ enrollments, certificates }: Props) {
     const { t, locale } = useTrans();
 
     return (
@@ -129,6 +135,34 @@ export default function MyCourses({ enrollments }: Props) {
                             </div>
                         ))}
                     </div>
+                )}
+
+                {certificates.length > 0 && (
+                    <section className="grid gap-3">
+                        <h2 className="flex items-center gap-2 text-lg font-semibold">
+                            <Award className="size-5 text-[var(--brand-primary)]" />
+                            {t('My certificates')}
+                        </h2>
+                        <ul className="grid gap-2 sm:grid-cols-2">
+                            {certificates.map((c) => (
+                                <li key={c.serial}>
+                                    <a
+                                        href={c.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="flex items-center justify-between gap-2 rounded-xl border bg-card p-3 hover:border-[var(--brand-primary)]"
+                                    >
+                                        <span className="font-medium">
+                                            {c.course_title}
+                                        </span>
+                                        <span className="text-xs text-muted-foreground">
+                                            {formatDate(c.issued_at, locale)}
+                                        </span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
                 )}
             </div>
         </>

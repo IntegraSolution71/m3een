@@ -3,6 +3,7 @@
 namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Certificates\Models\Certificate;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\Lesson;
 use App\Modules\Courses\Models\LessonResource;
@@ -61,6 +62,17 @@ class LearnController extends Controller
                     'cover_url' => $e->course->coverUrl(),
                 ],
             ])->values(),
+            'certificates' => $me === null ? [] : Certificate::query()
+                ->where('student_membership_id', $me->id)
+                ->whereNull('revoked_at')
+                ->orderByDesc('issued_at')
+                ->get()
+                ->map(fn (Certificate $c) => [
+                    'serial' => $c->serial,
+                    'course_title' => $c->course_title,
+                    'issued_at' => $c->issued_at->toIso8601String(),
+                    'url' => $c->url(),
+                ])->values(),
         ]);
     }
 
