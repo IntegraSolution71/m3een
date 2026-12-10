@@ -1,4 +1,11 @@
-import { Award, CalendarCheck, GraduationCap, Users } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import {
+    Award,
+    CalendarCheck,
+    ClipboardCheck,
+    GraduationCap,
+    Users,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate } from '@/lib/course';
@@ -30,6 +37,18 @@ export type StudentRecordData = {
             starts_at: string;
         }[];
     };
+    results: {
+        id: string;
+        assessment: string;
+        course: string | null;
+        number: number;
+        score: number | null;
+        max_score: number;
+        percent: number | null;
+        passed: boolean | null;
+        graded_at: string | null;
+        url: string;
+    }[];
     certificates: {
         serial: string;
         course_title: string;
@@ -166,6 +185,66 @@ export function StudentRecord({ record }: { record: StudentRecordData }) {
                                     >
                                         {t(`attendance_status.${r.status}`)}
                                     </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-2">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <ClipboardCheck className="size-5" />
+                        {t('Exam results')}
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    {record.results.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            {t('No results yet.')}
+                        </p>
+                    ) : (
+                        <ul className="grid gap-2">
+                            {record.results.map((r) => (
+                                <li
+                                    key={r.id}
+                                    className="flex flex-wrap items-center gap-2 text-sm"
+                                >
+                                    <Link
+                                        href={r.url}
+                                        className="font-medium hover:underline"
+                                    >
+                                        {r.assessment}
+                                    </Link>
+                                    {r.course && (
+                                        <span className="text-muted-foreground">
+                                            {r.course}
+                                        </span>
+                                    )}
+                                    <span className="ms-auto tabular-nums">
+                                        {r.score ?? 0} / {r.max_score}
+                                        {r.percent !== null &&
+                                            ` (${r.percent}%)`}
+                                    </span>
+                                    {r.passed !== null && (
+                                        <Badge
+                                            variant={
+                                                r.passed
+                                                    ? 'default'
+                                                    : 'destructive'
+                                            }
+                                        >
+                                            {r.passed
+                                                ? t('Passed')
+                                                : t('Not passed')}
+                                        </Badge>
+                                    )}
+                                    {r.graded_at && (
+                                        <span className="text-xs text-muted-foreground">
+                                            {formatDate(r.graded_at, locale)}
+                                        </span>
+                                    )}
                                 </li>
                             ))}
                         </ul>

@@ -108,4 +108,10 @@ return [
         'file_max_kb' => 50 * 1024,
         'file_mimes' => ['pdf', 'docx', 'pptx', 'xlsx', 'zip', 'png', 'jpg', 'jpeg', 'webp', 'mp3', 'txt'],
     ],
+
+    // Files students hand in for "file" questions and assignments.
+    'assessments' => [
+        'answer_max_kb' => 20 * 1024,
+        'answer_mimes' => ['pdf', 'docx', 'pptx', 'xlsx', 'zip', 'png', 'jpg', 'jpeg', 'webp', 'mp3', 'm4a', 'txt'],
+    ],
 ];

@@ -2,6 +2,7 @@ import { Form, Head, Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowDown,
     ArrowUp,
+    ClipboardCheck,
     ExternalLink,
     Pencil,
     Plus,
@@ -38,6 +39,7 @@ import {
     destroy as removeInstructor,
     store as addInstructor,
 } from '@/routes/manage/courses/instructors';
+import { index as assessmentsIndex } from '@/routes/manage/assessments';
 import { index as students } from '@/routes/manage/courses/students';
 import { reorder } from '@/routes/manage/curriculum';
 import {
@@ -184,6 +186,12 @@ export default function EditCourse(props: Props) {
                                 <Link href={students(course.id)}>
                                     <Users className="size-4" />
                                     {t('Students')}
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={assessmentsIndex(course.id)}>
+                                    <ClipboardCheck className="size-4" />
+                                    {t('Exams')}
                                 </Link>
                             </Button>
                         </div>

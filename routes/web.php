@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Modules\Assessments\Http\Controllers\AssessmentController;
+use App\Modules\Assessments\Http\Controllers\ExamController;
+use App\Modules\Assessments\Http\Controllers\GradingController;
+use App\Modules\Assessments\Http\Controllers\QuestionBankController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Branding\Http\Controllers\AssetController;
 use App\Modules\Branding\Http\Controllers\BrandingController;
@@ -142,6 +146,24 @@ Route::middleware('zone:tenant')->group(function () {
                 ->middleware('throttle:120,1')
                 ->name('learn.watched');
 
+            // Exams: a course's exams, attempts, answers and results.
+            Route::whereUuid(['assessment', 'attempt', 'question', 'answer'])->group(function () {
+                Route::get('learn/{course}/exams', [ExamController::class, 'index'])->name('exams.index');
+                Route::get('learn/{course}/exams/{assessment}', [ExamController::class, 'show'])->name('exams.show');
+                Route::post('learn/{course}/exams/{assessment}/start', [ExamController::class, 'start'])
+                    ->middleware('throttle:20,1')
+                    ->name('exams.start');
+                Route::get('attempts/{attempt}', [ExamController::class, 'attempt'])->name('attempts.show');
+                Route::put('attempts/{attempt}', [ExamController::class, 'save'])
+                    ->middleware('throttle:120,1')
+                    ->name('attempts.save');
+                Route::post('attempts/{attempt}/submit', [ExamController::class, 'submit'])->name('attempts.submit');
+                Route::post('attempts/{attempt}/files/{question}', [ExamController::class, 'upload'])
+                    ->middleware('throttle:30,1')
+                    ->name('attempts.files.store');
+                Route::get('attempt-files/{answer}', [ExamController::class, 'file'])->name('attempts.answers.file');
+            });
+
             // Courses: catalogue, curriculum, lessons, students.
             Route::prefix('manage')->name('manage.')->group(function () {
                 Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
@@ -198,6 +220,28 @@ Route::middleware('zone:tenant')->group(function () {
                     Route::post('courses/{course}/students/{enrollment}/reinstate', [CourseStudentController::class, 'reinstate'])->name('courses.students.reinstate');
                     Route::post('courses/{course}/students/{enrollment}/certificate', [CertificateController::class, 'issue'])->name('courses.students.certificate.issue');
                     Route::delete('courses/{course}/students/{enrollment}/certificate', [CertificateController::class, 'revoke'])->name('courses.students.certificate.revoke');
+
+                    // Question banks and exams.
+                    Route::whereUuid(['bank', 'question', 'assessment', 'attempt'])->group(function () {
+                        Route::get('courses/{course}/assessments', [AssessmentController::class, 'index'])->name('assessments.index');
+                        Route::post('courses/{course}/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
+                        Route::get('courses/{course}/assessments/{assessment}', [AssessmentController::class, 'edit'])->name('assessments.edit');
+                        Route::put('courses/{course}/assessments/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
+                        Route::delete('courses/{course}/assessments/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
+                        Route::put('courses/{course}/assessments/{assessment}/questions', [AssessmentController::class, 'questions'])->name('assessments.questions');
+                        Route::post('courses/{course}/assessments/{assessment}/release', [AssessmentController::class, 'release'])->name('assessments.release');
+                        Route::get('courses/{course}/assessments/{assessment}/attempts', [GradingController::class, 'index'])->name('assessments.attempts');
+                        Route::get('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'show'])->name('assessments.attempts.show');
+                        Route::put('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'grade'])->name('assessments.attempts.grade');
+
+                        Route::post('courses/{course}/banks', [QuestionBankController::class, 'store'])->name('banks.store');
+                        Route::get('courses/{course}/banks/{bank}', [QuestionBankController::class, 'show'])->name('banks.show');
+                        Route::put('courses/{course}/banks/{bank}', [QuestionBankController::class, 'update'])->name('banks.update');
+                        Route::delete('courses/{course}/banks/{bank}', [QuestionBankController::class, 'destroy'])->name('banks.destroy');
+                        Route::post('courses/{course}/banks/{bank}/questions', [QuestionBankController::class, 'storeQuestion'])->name('questions.store');
+                        Route::put('courses/{course}/questions/{question}', [QuestionBankController::class, 'updateQuestion'])->name('questions.update');
+                        Route::delete('courses/{course}/questions/{question}', [QuestionBankController::class, 'destroyQuestion'])->name('questions.destroy');
+                    });
                 });
             });
 

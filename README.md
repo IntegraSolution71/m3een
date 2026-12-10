@@ -48,3 +48,4 @@ See [docs/phase-2-foundation.md](docs/phase-2-foundation.md) for the design and 
 Phase 4 (courses, lessons, enrollment, progress, video): [docs/phase-4-courses.md](docs/phase-4-courses.md).
 Phase 4, part 2 (student, parent and teacher profiles, bundles, certificates, classes, attendance):
 [docs/phase-4-people-classes.md](docs/phase-4-people-classes.md).
+Phase 4, part 3 (question banks, exams, assignments, grading, results): [docs/phase-4-exams.md](docs/phase-4-exams.md).

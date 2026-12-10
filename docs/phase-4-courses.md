@@ -116,5 +116,6 @@ the asset's own academy.
 1. **This PR**: courses, categories, subjects, curriculum, video/text/file lessons, Bunny Stream, enrollment, progress.
 2. **Part 2** (`docs/phase-4-people-classes.md`): student profiles, parents, packages (bundles), certificates with templates, teacher profiles and schedules,
    class groups and attendance.
-3. **Then**: examinations (question banks, MCQ, written, assignments, automatic and manual grading, results).
+3. **Part 3** (`docs/phase-4-exams.md`): examinations (question banks, MCQ, written, assignments, automatic and manual
+   grading, results).
 4. **Then**: live sessions with Zoom, announcements, notifications and email reminders.

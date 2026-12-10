@@ -3,6 +3,7 @@ import {
     ArrowLeft,
     ArrowRight,
     CheckCircle2,
+    ClipboardCheck,
     Download,
     Loader2,
 } from 'lucide-react';
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import type { OutlineLesson, OutlineSection } from '@/lib/course';
 import { formatBytes } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
+import { index as examsIndex, show as examShow } from '@/routes/exams';
 import { complete, lesson as lessonRoute } from '@/routes/learn';
 import { show } from '@/routes/site/courses';
 
@@ -21,7 +23,7 @@ type Props = {
     lesson: {
         id: string;
         title: string;
-        type: 'video' | 'text' | 'file';
+        type: 'video' | 'text' | 'file' | 'live' | 'quiz';
         body: string | null;
         duration_seconds: number | null;
         is_preview: boolean;
@@ -44,6 +46,12 @@ type Props = {
         has_access: boolean;
     } | null;
     isStaff: boolean;
+    assessment: {
+        id: string;
+        title: string;
+        type: string;
+        status: string;
+    } | null;
 };
 
 /** The lesson player with the course outline beside it. */
@@ -55,6 +63,7 @@ export default function LessonPlayer({
     next,
     enrollment,
     isStaff,
+    assessment,
 }: Props) {
     const { t, isRtl } = useTrans();
     const { flash } = usePage().props;
@@ -87,6 +96,41 @@ export default function LessonPlayer({
                         )}
                     </div>
 
+                    {lesson.type === 'quiz' && (
+                        <div className="grid gap-2 rounded-xl border p-4">
+                            {assessment ? (
+                                <>
+                                    <p className="flex items-center gap-2 font-medium">
+                                        <ClipboardCheck className="size-5" />
+                                        {assessment.title}
+                                    </p>
+                                    <p className="text-sm text-muted-foreground">
+                                        {t(
+                                            'Pass this exam to complete the lesson.',
+                                        )}
+                                    </p>
+                                    <div>
+                                        <Button asChild>
+                                            <Link
+                                                href={examShow({
+                                                    course: course.slug,
+                                                    assessment: assessment.id,
+                                                })}
+                                            >
+                                                {t('Open the exam')}
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    {t(
+                                        'The exam for this lesson is not ready yet.',
+                                    )}
+                                </p>
+                            )}
+                        </div>
+                    )}
                     {lesson.type === 'video' &&
                         (lesson.video?.embed_url ? (
                             <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
@@ -172,7 +216,7 @@ export default function LessonPlayer({
                             <span />
                         )}
                         <div className="flex gap-2">
-                            {enrollment?.has_access && (
+                            {enrollment?.has_access && !assessment && (
                                 <Button
                                     variant={done ? 'secondary' : 'default'}
                                     disabled={done}
@@ -216,6 +260,13 @@ export default function LessonPlayer({
                         className="font-semibold hover:underline"
                     >
                         {course.title}
+                    </Link>
+                    <Link
+                        href={examsIndex(course.slug)}
+                        className="flex items-center gap-2 text-sm text-muted-foreground hover:underline"
+                    >
+                        <ClipboardCheck className="size-4" />
+                        {t('Course exams')}
                     </Link>
                     {enrollment && (
                         <div className="grid gap-1">

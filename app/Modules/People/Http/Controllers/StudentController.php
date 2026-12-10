@@ -4,6 +4,7 @@ namespace App\Modules\People\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Assessments\Models\Attempt;
 use App\Modules\Certificates\Models\Certificate;
 use App\Modules\Classes\Models\AttendanceRecord;
 use App\Modules\Classes\Models\ClassGroupMember;
@@ -195,7 +196,7 @@ class StudentController extends Controller
      *
      * @return array<string, mixed>
      */
-    public static function record(Membership $student): array
+    public static function record(Membership $student, bool $staff = true): array
     {
         $enrollments = Enrollment::query()
             ->where('student_membership_id', $student->id)
@@ -242,6 +243,27 @@ class StudentController extends Controller
                     'starts_at' => $r->session->starts_at->toIso8601String(),
                 ])->values(),
             ],
+            // Staff see every graded attempt; parents only released results.
+            'results' => Attempt::query()
+                ->where('student_membership_id', $student->id)
+                ->where('status', Attempt::GRADED)
+                ->with(['assessment' => fn ($q) => $q->withTrashed()->with(['course' => fn ($c) => $c->withTrashed()->select(['id', 'title'])])])
+                ->latest('graded_at')
+                ->limit(100)
+                ->get()
+                ->filter(fn (Attempt $a) => $a->assessment !== null && ($staff || $a->assessment->resultsReleased()))
+                ->map(fn (Attempt $a) => [
+                    'id' => $a->id,
+                    'assessment' => $a->assessment->title,
+                    'course' => $a->assessment->course?->title,
+                    'number' => $a->number,
+                    'score' => $a->score,
+                    'max_score' => $a->max_score,
+                    'percent' => $a->percent(),
+                    'passed' => $a->passed,
+                    'graded_at' => $a->graded_at?->toIso8601String(),
+                    'url' => route('attempts.show', $a->id, false),
+                ])->values(),
             'certificates' => Certificate::query()
                 ->where('student_membership_id', $student->id)
                 ->orderByDesc('issued_at')
