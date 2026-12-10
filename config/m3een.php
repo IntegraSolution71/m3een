@@ -159,4 +159,27 @@ return [
             'live_url' => env('M3EEN_PAYPAL_LIVE_URL', 'https://api-m.paypal.com'),
         ],
     ],
+
+    /*
+    | Bedaya's own billing (phase 6): M3een subscriptions, add-ons and
+    | enterprise invoices, paid to Bedaya's merchant account. Plans, prices,
+    | limits, trial length and grace periods are rows in the database,
+    | edited in the admin console; only the gateway connection is here.
+    */
+    'billing' => [
+        // Bedaya's account with one of the providers in payments.gateways.
+        // Credentials are a JSON object with the same keys an academy enters
+        // for that provider (for Paymob: secret_key, public_key, api_key,
+        // integration_ids). Empty: academies can only pay by bank transfer.
+        'gateway' => [
+            'provider' => env('M3EEN_BILLING_PROVIDER', 'paymob'),
+            'mode' => env('M3EEN_BILLING_MODE', 'test'),
+            'credentials' => json_decode((string) env('M3EEN_BILLING_CREDENTIALS', '{}'), true) ?: [],
+            'webhook_secret' => env('M3EEN_BILLING_WEBHOOK_SECRET'),
+        ],
+        // Shown on unpaid invoices for academies that pay by transfer.
+        'bank_transfer_instructions' => env('M3EEN_BILLING_BANK_INSTRUCTIONS'),
+        // Open invoices sent to the gateway are re-checked after this long.
+        'recheck_after_minutes' => 10,
+    ],
 ];

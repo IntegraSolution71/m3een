@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Academy;
 
+use App\Models\User;
 use App\Modules\Tenancy\Domains\CloudflareSslProvider;
 use App\Modules\Tenancy\Domains\CustomDomainService;
 use App\Modules\Tenancy\Domains\DnsResolver;
@@ -22,9 +23,17 @@ use Tests\TestCase;
  */
 class CustomDomainTest extends TestCase
 {
-    use CreatesTenants, RefreshDatabase;
+    use CreatesTenants, RefreshDatabase {
+        CreatesTenants::academy as newAcademy;
+    }
 
     private FakeDnsResolver $dns;
+
+    /** Custom domains come with the Business plan (three of them). */
+    protected function academy(string $slug, string $type = Tenant::TYPE_INSTITUTION, ?User $owner = null): Tenant
+    {
+        return $this->onPlan($this->newAcademy($slug, $type, $owner), 'business');
+    }
 
     protected function setUp(): void
     {

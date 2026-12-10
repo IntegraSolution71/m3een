@@ -2,6 +2,8 @@
 
 namespace App\Modules\Payments\Services;
 
+use App\Modules\Billing\Services\Entitlements;
+use App\Modules\Billing\Services\UsageMeter;
 use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Identity\Models\Membership;
@@ -53,6 +55,9 @@ class CheckoutService
     public function start(Membership $student, Course|Bundle $item, ?string $provider, string $locale): Order
     {
         $this->assertPurchasable($student, $item);
+        if (! app(UsageMeter::class)->isActiveStudent($student->id)) {
+            app(Entitlements::class)->ensureRoom('max_active_students');
+        }
         $account = $this->chooseAccount($item->currency, $provider);
 
         // The same checkout is reused while it is open, so two clicks never

@@ -6,6 +6,11 @@ use App\Modules\Assessments\Http\Controllers\ExamController;
 use App\Modules\Assessments\Http\Controllers\GradingController;
 use App\Modules\Assessments\Http\Controllers\QuestionBankController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Billing\Http\Controllers\Admin\AcademyBillingController;
+use App\Modules\Billing\Http\Controllers\Admin\PlanController;
+use App\Modules\Billing\Http\Controllers\Admin\RevenueController;
+use App\Modules\Billing\Http\Controllers\BillingController;
+use App\Modules\Billing\Http\Controllers\BillingWebhookController;
 use App\Modules\Branding\Http\Controllers\AssetController;
 use App\Modules\Branding\Http\Controllers\BrandingController;
 use App\Modules\Branding\Http\Controllers\EmailIdentityController;
@@ -108,6 +113,40 @@ Route::post('webhooks/payments/{provider}/{account}', PaymentWebhookController::
     ->withoutMiddleware([ValidateCsrfToken::class])
     ->name('webhooks.payments');
 
+// Bedaya's own gateway reports payments for M3een invoices here, signed
+// with Bedaya's webhook secret.
+Route::post('webhooks/billing/{provider}', BillingWebhookController::class)
+    ->whereIn('provider', ['paymob', 'fawry', 'stripe', 'paypal'])
+    ->middleware(['zone:central', 'throttle:600,1'])
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->name('webhooks.billing');
+
+// admin.m3een.io: plans, academies' subscriptions, Bedaya's revenue.
+Route::middleware(['zone:admin', 'auth', 'verified', 'mfa', 'staff'])->prefix('billing')->name('admin.billing.')->group(function () {
+    Route::get('plans', [PlanController::class, 'index'])->name('plans.index');
+    Route::post('plans', [PlanController::class, 'store'])->name('plans.store');
+    Route::put('plans/{plan}', [PlanController::class, 'update'])->whereUuid('plan')->name('plans.update');
+    Route::put('addons/{addon}', [PlanController::class, 'updateAddon'])->whereUuid('addon')->name('addons.update');
+    Route::put('settings', [PlanController::class, 'updateSettings'])->name('settings.update');
+    Route::get('revenue', RevenueController::class)->name('revenue');
+
+    Route::get('academies', [AcademyBillingController::class, 'index'])->name('academies.index');
+    Route::whereUuid(['tenantId', 'invoice', 'override'])->prefix('academies/{tenantId}')->name('academies.')->group(function () {
+        Route::get('/', [AcademyBillingController::class, 'show'])->name('show');
+        Route::put('terms', [AcademyBillingController::class, 'terms'])->name('terms');
+        Route::post('period', [AcademyBillingController::class, 'period'])->name('period');
+        Route::post('trial', [AcademyBillingController::class, 'trial'])->name('trial');
+        Route::post('lock', [AcademyBillingController::class, 'lock'])->name('lock');
+        Route::post('overrides', [AcademyBillingController::class, 'override'])->name('overrides.store');
+        Route::delete('overrides/{override}', [AcademyBillingController::class, 'removeOverride'])->name('overrides.destroy');
+        Route::post('invoices', [AcademyBillingController::class, 'issueInvoice'])->name('invoices.store');
+        Route::post('invoices/{invoice}/payments', [AcademyBillingController::class, 'recordPayment'])->name('invoices.payments');
+        Route::post('invoices/{invoice}/void', [AcademyBillingController::class, 'voidInvoice'])->name('invoices.void');
+        Route::post('invoices/{invoice}/review', [AcademyBillingController::class, 'review'])->name('invoices.review');
+        Route::post('invoices/{invoice}/refunds', [AcademyBillingController::class, 'refund'])->name('invoices.refunds');
+    });
+});
+
 // An academy's own host
 Route::middleware('zone:tenant')->group(function () {
     // The public academy site.
@@ -197,6 +236,21 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::post('orders/{order}/refund', [MyOrdersController::class, 'requestRefund'])
                     ->middleware('throttle:5,10')
                     ->name('orders.refund');
+            });
+
+            // The academy's own M3een plan and invoices (reachable in every
+            // academy state, see EnsureAcademyIsUsable).
+            Route::prefix('manage/billing')->name('manage.billing.')->group(function () {
+                Route::get('/', [BillingController::class, 'show'])->name('show');
+                Route::post('plan', [BillingController::class, 'choosePlan'])->middleware('throttle:20,1')->name('plan');
+                Route::post('addons/{addon}', [BillingController::class, 'addon'])->whereUuid('addon')->middleware('throttle:20,1')->name('addons');
+                Route::post('cancel', [BillingController::class, 'cancel'])->middleware('password.confirm')->name('cancel');
+                Route::post('resume', [BillingController::class, 'resume'])->name('resume');
+                Route::whereUuid('invoice')->group(function () {
+                    Route::get('invoices/{invoice}', [BillingController::class, 'invoice'])->name('invoices.show');
+                    Route::post('invoices/{invoice}/pay', [BillingController::class, 'pay'])->middleware('throttle:10,1')->name('invoices.pay');
+                    Route::get('invoices/{invoice}/return', [BillingController::class, 'returned'])->middleware('throttle:30,1')->name('invoices.return');
+                });
             });
 
             // Payments for academy staff: gateways, orders, refunds, reports.

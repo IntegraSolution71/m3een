@@ -40,6 +40,7 @@ type Props = {
     fonts: { key: string; label: string; family: string }[];
     socialNetworks: string[];
     limits: { logoKb: number; faviconKb: number };
+    canHideFooter: boolean;
 };
 
 /** The academy's brand: identity, colours, fonts, contact details. */
@@ -49,6 +50,7 @@ export default function Branding({
     fonts,
     socialNetworks,
     limits,
+    canHideFooter,
 }: Props) {
     const { t } = useTrans();
     const { flash, errors: pageErrors } = usePage().props as unknown as {
@@ -428,7 +430,11 @@ export default function Branding({
                                 ))}
                                 <label className="flex items-center gap-2 text-sm md:col-span-2">
                                     <Checkbox
-                                        checked={form.data.show_m3een_footer}
+                                        disabled={!canHideFooter}
+                                        checked={
+                                            form.data.show_m3een_footer ||
+                                            !canHideFooter
+                                        }
                                         onCheckedChange={(v) =>
                                             form.setData(
                                                 'show_m3een_footer',
@@ -438,6 +444,13 @@ export default function Branding({
                                     />
                                     {t('Show "Powered by M3een" in the footer')}
                                 </label>
+                                {!canHideFooter && (
+                                    <p className="text-xs text-muted-foreground md:col-span-2">
+                                        {t(
+                                            'Hiding it is included from the Professional plan.',
+                                        )}
+                                    </p>
+                                )}
                             </CardContent>
                         </Card>
 

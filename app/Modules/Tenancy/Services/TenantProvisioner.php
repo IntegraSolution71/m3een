@@ -3,6 +3,7 @@
 namespace App\Modules\Tenancy\Services;
 
 use App\Models\User;
+use App\Modules\Billing\Services\SubscriptionLifecycle;
 use App\Modules\Branding\Services\AcademyDefaults;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Models\MembershipRole;
@@ -24,6 +25,7 @@ class TenantProvisioner
     public function __construct(
         private readonly DatabaseScope $scope,
         private readonly AcademyDefaults $defaults,
+        private readonly SubscriptionLifecycle $billing,
     ) {}
 
     /**
@@ -67,6 +69,9 @@ class TenantProvisioner
                 'membership_id' => $membership->id,
                 'role_id' => $roles['owner']->id,
             ]);
+
+            // Every academy starts on the free trial (phase 6).
+            $this->billing->startTrial($tenant);
 
             return $tenant;
         }, $owner->id);

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Branding\Services\Theme;
 use App\Modules\Identity\Authorization\Authorizer;
+use App\Modules\Identity\Models\PlatformStaff;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\TenantContext;
@@ -81,6 +82,10 @@ class HandleInertiaRequests extends Middleware
                         array_filter($this->authorizer->grants($membership), fn ($grant) => $grant->scope === 'all'),
                     ))),
                 ],
+                // M3een staff permissions, on admin.m3een.io only.
+                'platform' => HostZone::current() === HostZone::Admin && $user !== null
+                    ? (PlatformStaff::query()->find($user->id)?->permissionKeys() ?? [])
+                    : [],
             ],
             // Unread notifications in this academy, for the bell.
             'unreadNotifications' => fn () => $membership === null ? 0 : Notification::query()

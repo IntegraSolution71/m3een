@@ -56,7 +56,8 @@ class BrandingTest extends TestCase
 
     public function test_the_owner_updates_the_brand_and_every_page_on_the_academy_host_shows_it(): void
     {
-        $a = $this->academy('alpha');
+        // Hiding "Powered by M3een" is a Professional plan feature.
+        $a = $this->onPlan($this->academy('alpha'), 'professional');
 
         $this->actingAs($this->ownerOf($a))
             ->put($this->host($a, '/manage/branding'), $this->valid())

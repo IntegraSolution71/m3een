@@ -22,6 +22,8 @@ export type Membership = {
 export type Auth = {
     user: User;
     membership: Membership | null;
+    /** M3een staff permissions on admin.m3een.io; empty elsewhere. */
+    platform: string[];
 };
 
 export type TwoFactorSetupData = {

@@ -3,6 +3,7 @@
 namespace App\Modules\Live\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Classes\Models\ClassGroup;
 use App\Modules\Classes\Models\ClassSession;
 use App\Modules\Classes\Services\ClassAccess;
@@ -98,6 +99,7 @@ class LiveSessionController extends Controller
             'class_session_id' => ['nullable', 'uuid'],
             'provider' => ['required', Rule::in(['zoom', 'link'])],
         ]);
+        app(Entitlements::class)->ensureRoom('live_sessions_per_month');
 
         $course = null;
         $class = null;

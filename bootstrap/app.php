@@ -3,6 +3,8 @@
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
+use App\Modules\Billing\Exceptions\BillingError;
+use App\Modules\Billing\Exceptions\LimitReached;
 use App\Modules\Identity\Http\Middleware\BindApiUser;
 use App\Modules\Identity\Http\Middleware\BlockAdminSignUp;
 use App\Modules\Identity\Http\Middleware\RequireMembership;
@@ -19,6 +21,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
+use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -30,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         __DIR__.'/../app/Modules/Audit/Console',
+        __DIR__.'/../app/Modules/Billing/Console',
         __DIR__.'/../app/Modules/Identity/Console',
         __DIR__.'/../app/Modules/Live/Console',
         __DIR__.'/../app/Modules/Payments/Console',
@@ -71,6 +75,21 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A plan limit or a billing rule: a clear message, never a crash.
+        $exceptions->render(function (LimitReached|BillingError $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'entitlement' => $e instanceof LimitReached ? $e->key : null,
+                    'limit' => $e instanceof LimitReached ? $e->limit : null,
+                ], $e instanceof LimitReached ? 403 : 422);
+            }
+
+            Inertia::flash('toast', ['type' => 'error', 'message' => $e->getMessage()]);
+
+            return back()->withErrors(['billing' => $e->getMessage()]);
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
