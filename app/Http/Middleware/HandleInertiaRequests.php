@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Modules\Identity\Authorization\Authorizer;
+use App\Modules\Tenancy\HostZone;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -15,6 +19,11 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function __construct(
+        private readonly TenantContext $context,
+        private readonly Authorizer $authorizer,
+    ) {}
 
     /**
      * Determines the current asset version.
@@ -35,13 +44,49 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        /** @var User|null $user */
+        $user = $request->user();
+        $tenant = $this->context->tenant();
+        $membership = $tenant !== null && $user !== null ? $this->context->membershipFor($user->id) : null;
+        $locale = app()->getLocale();
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            // The brand shown is the academy's on its own site, M3een elsewhere.
+            'name' => $tenant->name ?? config('app.name'),
+            'zone' => HostZone::current()->value,
+            'academy' => $tenant === null ? null : [
+                'id' => $tenant->id,
+                'name' => $tenant->name,
+                'slug' => $tenant->slug,
+                'type' => $tenant->type,
+                'status' => $tenant->status,
+            ],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'membership' => $membership === null ? null : [
+                    'id' => $membership->id,
+                    'status' => $membership->status,
+                    'roles' => $membership->roleKeys(),
+                    'permissions' => $this->authorizer->permissionKeys($membership),
+                ],
+            ],
+            'locale' => $locale,
+            'dir' => in_array($locale, config('m3een.rtl_locales'), true) ? 'rtl' : 'ltr',
+            'locales' => config('m3een.locales'),
+            'translations' => fn () => $this->translations($locale),
+            'flash' => [
+                'status' => fn () => $request->session()->get('status'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /** @return array<string, string> */
+    private function translations(string $locale): array
+    {
+        $path = lang_path("{$locale}.json");
+
+        return is_file($path) ? (array) json_decode((string) file_get_contents($path), true) : [];
     }
 }

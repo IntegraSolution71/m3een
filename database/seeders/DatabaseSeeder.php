@@ -3,23 +3,28 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Modules\Tenancy\Services\TenantProvisioner;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Reference data always; two demo academies outside production.
+     * Run with: php artisan db:seed --database=migrator
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(PermissionCatalogSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (app()->isProduction()) {
+            return;
+        }
+
+        $owner = User::factory()->create(['name' => 'أحمد المعلم', 'email' => 'teacher@example.com']);
+        $director = User::factory()->create(['name' => 'Sara Director', 'email' => 'director@example.com']);
+
+        $provisioner = app(TenantProvisioner::class);
+        $provisioner->provision($owner, ['name' => 'أكاديمية الأستاذ أحمد', 'slug' => 'ahmed', 'type' => 'individual']);
+        $provisioner->provision($director, ['name' => 'Nile Learning Center', 'slug' => 'nile', 'type' => 'institution', 'default_locale' => 'en']);
     }
 }

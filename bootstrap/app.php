@@ -2,25 +2,69 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
+use App\Modules\Identity\Http\Middleware\BindApiUser;
+use App\Modules\Identity\Http\Middleware\BlockAdminSignUp;
+use App\Modules\Identity\Http\Middleware\RequireMembership;
+use App\Modules\Identity\Http\Middleware\RequireMfa;
+use App\Modules\Identity\Http\Middleware\RequirePlatformStaff;
+use App\Modules\Identity\Http\Middleware\RequireZoneAccess;
+use App\Modules\Tenancy\Http\Middleware\BindSessionToZone;
+use App\Modules\Tenancy\Http\Middleware\EnsureAcademyIsUsable;
+use App\Modules\Tenancy\Http\Middleware\RequireZone;
+use App\Modules\Tenancy\Http\Middleware\ResolveTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([
+        __DIR__.'/../app/Modules/Audit/Console',
+        __DIR__.'/../app/Modules/Identity/Console',
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // Tenant resolution comes first, so the whole request (session,
+        // authentication, controllers) runs inside the academy's scope.
+        $middleware->web(prepend: [ResolveTenant::class]);
+        $middleware->api(prepend: [ResolveTenant::class]);
+
         $middleware->web(append: [
+            BindSessionToZone::class,
+            BlockAdminSignUp::class,
+            EnsureAcademyIsUsable::class,
+            SetLocale::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+        ]);
+
+        $middleware->api(append: [EnsureAcademyIsUsable::class]);
+
+        $middleware->alias([
+            'zone' => RequireZone::class,
+            'member' => RequireMembership::class,
+            'mfa' => RequireMfa::class,
+            'staff' => RequirePlatformStaff::class,
+            'zone.access' => RequireZoneAccess::class,
+            'api.user' => BindApiUser::class,
+        ]);
+
+        $middleware->priority([
+            ResolveTenant::class,
+            StartSession::class,
+            BindSessionToZone::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

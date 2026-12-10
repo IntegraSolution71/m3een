@@ -13,6 +13,30 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Same values as phpunit.xml: the suite connects as the restricted
+      # runtime role (m3een_app) and migrates as m3een_migrator.
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      M3EEN_DATABASES: m3een_test
+      M3EEN_MIGRATOR_PASSWORD: migrator
+      M3EEN_APP_PASSWORD: app
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,6 +47,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.3'
+          extensions: pdo_pgsql, pgsql
           tools: composer:v2
           coverage: none
 
@@ -31,8 +56,28 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Setup Application
-        run: composer setup
+      - name: Create database roles
+        run: bash docker/postgres/init-roles.sh
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist
+          npm ci
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Lint and static analysis
+        run: |
+          vendor/bin/pint --test
+          vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+          npm run check
+          npm run types:check
+
+      - name: Tenant isolation suite
+        run: php artisan test tests/Feature/Isolation tests/Feature/Audit
+
+      - name: Full test suite
+        run: php artisan test

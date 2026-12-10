@@ -1,8 +1,9 @@
 export type User = {
-    id: number;
+    id: string;
     name: string;
     email: string;
     avatar?: string;
+    locale?: string | null;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;
@@ -10,10 +11,17 @@ export type User = {
     [key: string]: unknown;
 };
 
-export type Auth = {
-    user: User;
+export type Membership = {
+    id: string;
+    status: string;
+    roles: string[];
+    permissions: string[];
 };
 
+export type Auth = {
+    user: User;
+    membership: Membership | null;
+};
 
 export type TwoFactorSetupData = {
     svg: string;
