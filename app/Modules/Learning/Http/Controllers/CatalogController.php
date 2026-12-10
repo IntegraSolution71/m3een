@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Modules\Learning\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Courses\Models\Course;
+use App\Modules\Courses\Models\CourseCategory;
+use App\Modules\Courses\Models\CourseInstructor;
+use App\Modules\Courses\Models\Subject;
+use App\Modules\Courses\Services\CourseAccess;
+use App\Modules\Identity\Services\MembershipService;
+use App\Modules\Learning\Services\EnrollmentService;
+use App\Modules\Learning\Services\Progression;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * The academy's public course catalogue, a course's page, and enrolling
+ * in a free course. Everything is in the academy's own brand.
+ */
+class CatalogController extends Controller
+{
+    public function __construct(private readonly CourseAccess $access) {}
+
+    public function index(Request $request): Response
+    {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:80'],
+            'subject' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $courses = Course::query()
+            ->listed()
+            ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->where(fn ($w) => $w
+                ->where('title', 'ilike', '%'.addcslashes($term, '%_\\').'%')
+                ->orWhere('subtitle', 'ilike', '%'.addcslashes($term, '%_\\').'%')))
+            ->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
+            ->when($filters['subject'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('subject', fn ($s) => $s->where('slug', $slug)))
+            ->withCount(['lessons' => fn ($q) => $q->where('status', 'published')])
+            ->orderByDesc('published_at')
+            ->limit(200)
+            ->get();
+
+        return Inertia::render('site/courses', [
+            'courses' => $courses->map(fn (Course $c) => $this->card($c))->values(),
+            'categories' => CourseCategory::query()->whereHas('courses', fn ($q) => $q->listed())->orderBy('sort_order')->get(['name', 'slug']),
+            'subjects' => Subject::query()->whereHas('courses', fn ($q) => $q->listed())->orderBy('sort_order')->get(['name', 'slug']),
+            'filters' => (object) array_filter($filters),
+        ]);
+    }
+
+    public function show(Request $request, string $slug, Progression $progression, EnrollmentService $enrollments): Response
+    {
+        $course = Course::query()->where('slug', $slug)->firstOrFail();
+        $me = $this->access->membership($request->user()?->id);
+        $staff = $this->access->canEdit($me, $course);
+        $enrollment = $this->access->enrollmentOf($me, $course);
+
+        // Drafts and private courses exist only for their staff and students.
+        abort_unless($course->isOpenToVisitors() || $staff || $enrollment !== null, 404);
+
+        $course->load(['category:id,name,slug', 'subject:id,name,slug']);
+
+        return Inertia::render('site/course', [
+            'course' => [
+                ...$this->card($course),
+                'description' => $course->description,
+                'language' => $course->language,
+                'sequential' => $course->sequential,
+                'access_days' => $course->access_days,
+                'status' => $course->status,
+            ],
+            'instructors' => CourseInstructor::query()
+                ->where('course_id', $course->id)
+                ->where('role', 'lead')
+                ->with('membership.user:id,name')
+                ->get()
+                ->map(fn (CourseInstructor $i) => $i->membership->user->name),
+            'outline' => $progression->outline($course, $enrollment, $staff),
+            'enrollment' => $enrollment === null ? null : [
+                'status' => $enrollment->status,
+                'has_access' => $enrollment->grantsAccess(),
+                'progress_percent' => $enrollment->progress_percent,
+                'expires_at' => $enrollment->expires_at?->toIso8601String(),
+                'last_lesson_id' => $enrollment->last_lesson_id,
+            ],
+            'missingPrerequisites' => $me === null ? [] : $enrollments->missingPrerequisites($course, $me),
+            'prerequisites' => $course->prerequisites()->orderBy('title')->get(['courses.title', 'courses.slug'])->map->only(['title', 'slug']),
+            'isStaff' => $staff,
+        ]);
+    }
+
+    /**
+     * Enrolls the signed-in person in a free course. Someone with an M3een
+     * account who is not yet in the academy joins it as a student first.
+     */
+    public function enroll(Request $request, string $slug, EnrollmentService $enrollments, MembershipService $memberships): RedirectResponse
+    {
+        $course = Course::query()->where('slug', $slug)->firstOrFail();
+        abort_unless($course->isOpenToVisitors(), 404);
+
+        $enrollment = DB::transaction(function () use ($request, $course, $enrollments, $memberships) {
+            $me = $this->access->membership($request->user()->id) ?? $memberships->joinAsStudent($request->user());
+            abort_unless($me->isActive(), 403);
+
+            return $enrollments->selfEnroll($course, $me);
+        });
+
+        $first = app(Progression::class)->outline($course, $enrollment)[0]['lessons'][0]['id'] ?? null;
+
+        return ($first === null
+            ? redirect()->route('site.courses.show', $course->slug)
+            : redirect()->route('learn.lesson', ['course' => $course->slug, 'lesson' => $first]))
+            ->with('status', 'enrolled');
+    }
+
+    /** A course's cover image, for anyone who may see the course. */
+    public function cover(Request $request, string $course): StreamedResponse
+    {
+        $record = Course::query()->whereKey($course)->firstOrFail();
+        $me = $this->access->membership($request->user()?->id);
+        abort_unless($record->isOpenToVisitors() || $this->access->canEdit($me, $record) || $this->access->enrollmentOf($me, $record) !== null, 404);
+
+        $file = $record->cover ?? abort(404);
+        $disk = Storage::disk($file->disk);
+        abort_unless($disk->exists($file->storage_key), 404);
+
+        return $disk->response($file->storage_key, null, [
+            'Content-Type' => $file->mime,
+            'Cache-Control' => $record->isOpenToVisitors() ? 'public, max-age=3600' : 'private, max-age=300',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'",
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function card(Course $course): array
+    {
+        return [
+            'id' => $course->id,
+            'slug' => $course->slug,
+            'title' => $course->title,
+            'subtitle' => $course->subtitle,
+            'level' => $course->level,
+            'price_minor' => $course->price_minor,
+            'currency' => $course->currency,
+            'is_free' => $course->isFree(),
+            'cover_url' => $course->coverUrl(),
+            'lessons_count' => $course->lessons_count ?? $course->lessons()->where('status', 'published')->count(),
+            'category' => $course->relationLoaded('category') ? $course->category?->only(['name', 'slug']) : null,
+        ];
+    }
+}

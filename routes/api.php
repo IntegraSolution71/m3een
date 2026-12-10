@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Courses\Http\Controllers\Api\CourseController;
 use App\Modules\Identity\Http\Controllers\Api\MeController;
 use App\Modules\Identity\Http\Controllers\Api\MemberController;
 use App\Modules\Identity\Http\Controllers\Api\RoleController;
@@ -24,6 +25,11 @@ Route::middleware(['zone:tenant', 'auth:sanctum', 'api.user', 'member', 'mfa', '
         Route::delete('members/{membership}/roles/{assignment}', [MemberController::class, 'removeRole'])->name('members.roles.destroy');
 
         Route::apiResource('branches', BranchController::class);
+
+        Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
+        Route::get('courses/{course}', [CourseController::class, 'show'])->whereUuid('course')->name('courses.show');
+        Route::get('courses/{course}/enrollments', [CourseController::class, 'enrollments'])->whereUuid('course')->name('courses.enrollments.index');
+        Route::post('courses/{course}/enrollments', [CourseController::class, 'enroll'])->whereUuid('course')->name('courses.enrollments.store');
 
         Route::get('audit-logs', [AuditLogController::class, 'api'])->name('audit-logs.index');
     });

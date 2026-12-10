@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Audit\Listeners\AuthEventSubscriber;
+use App\Modules\Courses\Video\BunnyStreamProvider;
+use App\Modules\Courses\Video\FakeVideoProvider;
+use App\Modules\Courses\Video\VideoProvider;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Authorization\ResourceScope;
 use App\Modules\Identity\Models\PersonalAccessToken;
@@ -42,6 +45,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AuditLogger::class);
 
         $this->app->bind(DnsResolver::class, NativeDnsResolver::class);
+        $this->app->bind(VideoProvider::class, fn () => match (config('m3een.video.provider')) {
+            'bunny' => new BunnyStreamProvider,
+            default => new FakeVideoProvider,
+        });
+
         $this->app->bind(SslProvider::class, fn () => match (config('m3een.domains.ssl_provider')) {
             'cloudflare' => new CloudflareSslProvider,
             default => new NullSslProvider,

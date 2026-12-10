@@ -1,6 +1,8 @@
 import { usePage } from '@inertiajs/react';
 import {
+    BookOpen,
     FileText,
+    GraduationCap,
     Globe,
     LayoutGrid,
     Mail,
@@ -9,6 +11,8 @@ import {
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as auditLog } from '@/routes/audit-log';
+import { index as myCourses } from '@/routes/learn';
+import { index as manageCourses } from '@/routes/manage/courses';
 import { edit as branding } from '@/routes/manage/branding';
 import { index as domains } from '@/routes/manage/domains';
 import { edit as email } from '@/routes/manage/email';
@@ -31,6 +35,18 @@ export function useMainNav(): NavItem[] {
             icon: LayoutGrid,
         },
     ];
+
+    if (zone === 'tenant' && auth.membership) {
+        items.push({
+            title: 'My courses',
+            href: myCourses(),
+            icon: GraduationCap,
+        });
+    }
+
+    if (zone === 'tenant' && permissions.includes('courses.edit')) {
+        items.push({ title: 'Courses', href: manageCourses(), icon: BookOpen });
+    }
 
     if (zone === 'tenant' && permissions.includes('settings.manage')) {
         items.push({ title: 'Branding', href: branding(), icon: Palette });
