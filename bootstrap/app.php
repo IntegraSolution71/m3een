@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Modules\Billing\Exceptions\BillingError;
 use App\Modules\Billing\Exceptions\LimitReached;
@@ -15,6 +16,7 @@ use App\Modules\Tenancy\Http\Middleware\BindSessionToZone;
 use App\Modules\Tenancy\Http\Middleware\EnsureAcademyIsUsable;
 use App\Modules\Tenancy\Http\Middleware\RequireZone;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenant;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +24,7 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Inertia\Inertia;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -55,6 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->api(append: [EnsureAcademyIsUsable::class]);
@@ -75,6 +79,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A record that is not found (or belongs to another academy) is a
+        // plain 404. Laravel's default message names the model class and
+        // echoes the id, which JSON clients would see even in production.
+        $exceptions->map(ModelNotFoundException::class, fn (ModelNotFoundException $e) => new NotFoundHttpException('Not found.', $e));
+
         // A plan limit or a billing rule: a clear message, never a crash.
         $exceptions->render(function (LimitReached|BillingError $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {

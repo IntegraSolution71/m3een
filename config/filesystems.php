@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Academy files are only ever streamed by controllers that check
+            // the academy and the person first; no generic /storage route
+            // (phase 9, SEC-05).
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

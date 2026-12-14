@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -22,3 +23,17 @@ Schedule::command('m3een:payments-reconcile --verify-paid')->dailyAt('03:30')->w
 // M3een subscriptions: trial ends, renewal invoices, grace periods,
 // read-only and suspension, and invoices waiting on Bedaya's gateway.
 Schedule::command('m3een:billing-run')->hourly()->withoutOverlapping();
+
+// Housekeeping (phase 9): expired reset tokens, expired API tokens and
+// failed jobs older than 30 days.
+Schedule::command('auth:clear-resets')->daily();
+Schedule::command('sanctum:prune-expired --hours=48')->daily();
+Schedule::command('queue:prune-failed --hours=720')->daily();
+
+// Monitoring (phase 9): a dead-man's switch. Every five minutes the
+// scheduler calls the heartbeat address (Healthchecks.io, Better Stack or
+// similar), which alerts when the calls stop: the scheduler, the database
+// or the server is down. Off when M3EEN_HEARTBEAT_URL is empty.
+if (is_string($heartbeat = config('monitoring.heartbeat_url')) && $heartbeat !== '') {
+    Schedule::call(fn () => DB::select('SELECT 1'))->name('heartbeat')->everyFiveMinutes()->pingOnSuccess($heartbeat);
+}

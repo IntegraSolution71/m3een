@@ -1,0 +1,26 @@
+# Built inside the image or not needed in it.
+.git
+.github
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+bootstrap/cache/*.php
+resources/js/actions
+resources/js/routes
+resources/js/wayfinder
+tests
+deploy
+docs
+.phpunit.cache
+.phpunit.result.cache
+*.log

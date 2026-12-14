@@ -1,0 +1,215 @@
+# Deployment (phase 9)
+
+How M3een runs on Hostinger VPS servers: production on **KVM 4**, staging on **KVM 2**, the same Docker Compose setup
+on both, Cloudflare in front, Bunny Stream for video, an S3-compatible bucket for academy files, and off-site
+PostgreSQL backups. Nothing here has been run against a real server yet; every step below that needs an account or a
+server is marked **(you)**.
+
+> Status: the files in this branch were validated as far as possible without a server: `docker compose config`
+> passes, the PHP side is covered by tests, and the images are built by the `deploy` workflow on the pull request.
+> They have **not** been run end to end. Do the first deployment on staging and follow "First deployment checklist".
+
+## The pieces
+
+```
+visitors ─▶ Cloudflare (DNS, TLS, WAF, Cloudflare for SaaS custom hostnames)
+              │ HTTPS, Cloudflare ranges only (ufw)
+              ▼
+        ┌──────────── VPS (Docker Compose, /opt/m3een) ─────────────┐
+        │ web (nginx) ─▶ app (PHP-FPM)                              │
+        │                worker   (queue:work)                      │
+        │                scheduler (schedule:work)                  │
+        │ postgres 16 ── pgBackRest ── WAL + backups ─▶ off-site S3 │
+        └───────────────────────────────────────────────────────────┘
+   academy files ─▶ S3-compatible bucket      lesson video ─▶ Bunny Stream
+```
+
+| File                                  | What it is                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `Dockerfile`                          | One build, targets `app` (PHP 8.3 FPM) and `web` (nginx + built assets).                    |
+| `docker/php/*`                        | PHP and FPM settings (pool size from the environment), entrypoint that caches config.       |
+| `docker/nginx/*`                      | nginx: HTTPS origin, real visitor IP from Cloudflare only, only `index.php` runs.           |
+| `docker/postgres/Dockerfile`, `.conf` | PostgreSQL 16 with pgBackRest; creates the database roles on first start.                   |
+| `deploy/docker-compose.yml`           | The services. Same file for production and staging; sizes come from `.env`.                 |
+| `deploy/*.env.example`                | Production (KVM 4) and staging (KVM 2) settings to copy to `/opt/m3een/.env`.               |
+| `deploy/deploy.sh`                    | Pull, migrate as the migrator role, restart, health check, roll back the images on failure. |
+| `deploy/backup.sh`                    | pgBackRest base backups and checks.                                                         |
+| `deploy/cloudflare-ips.sh`            | Cloudflare ranges for nginx and the firewall.                                               |
+| `.github/workflows/deploy.yml`        | Builds images after the tests pass on `main`, deploys staging; production by hand.          |
+
+### Why the database password split matters
+
+The app runs as `m3een_app`, which cannot bypass row-level security. Migrations need `m3een_migrator`, which owns the
+schema and could switch RLS off. So:
+
+- `/opt/m3een/.env` holds the **app** password only. The containers refuse to start if `DB_MIGRATOR_PASSWORD` is set.
+- `/opt/m3een/secrets/migrator_password` is read by `deploy.sh` and passed to the one-off migrate container only.
+
+### Drivers
+
+Sessions, cache and queue use the **database** drivers, the ones the whole test suite runs on. That is enough for
+launch on one server. Redis can be added later for the queue and cache without code changes.
+
+## One-time setup
+
+### 1. Domains and Cloudflare (you)
+
+1. Add `m3een.io` to Cloudflare. DNS (proxied, orange cloud): `app`, `admin`, `*` (academies) and `customers`
+   (the CNAME target academies point their own domains at), all to the production server's IP.
+2. SSL/TLS mode **Full (strict)**. Create a **Cloudflare Origin CA certificate** for `m3een.io` and `*.m3een.io`
+   and save it on the server as `/opt/m3een/tls/origin.pem` and `/opt/m3een/tls/origin.key` (chmod 600).
+3. **Cloudflare for SaaS** (custom hostnames for academies' own domains): enable it on the zone, set the fallback
+   origin to `customers.m3een.io`, and create an API token with _SSL and Certificates: Edit_ on the zone. Put the
+   token and zone id in `.env` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, `M3EEN_SSL_PROVIDER=cloudflare`).
+   Check Cloudflare's current guide for how origin certificates are validated for custom hostnames before the first
+   academy connects a domain; I could not confirm it here.
+4. Optional, recommended: **Authenticated Origin Pulls**. Download Cloudflare's origin-pull CA to
+   `/opt/m3een/tls/origin-pull-ca.pem` and create `/opt/m3een/tls/origin-pull.conf` with
+   `ssl_client_certificate /etc/nginx/tls/origin-pull-ca.pem; ssl_verify_client on;` (nginx includes it if present).
+5. WAF: turn on the managed rules and add a rate rule for `/login`, `/forgot-password` and `/two-factor-challenge`.
+6. Staging uses its **own domain** (for example `m3een-staging.com`), not a subdomain of `m3een.io`: academies need
+   `*.<root>` certificates, and a separate domain keeps cookies apart.
+
+### 2. Storage and video (you)
+
+- **Academy files:** a private S3-compatible bucket (for example Cloudflare R2) per environment, with a key limited
+  to that bucket. `M3EEN_FILES_DISK=s3` and the `AWS_*` values in `.env`.
+- **Backups:** a second bucket at a **different provider** from the files bucket and from Hostinger (for example
+  Backblaze B2 or AWS S3), with a key that can write only there. Turn on object versioning or object lock if the
+  provider has it, so a stolen server key cannot erase the backups.
+- **Bunny Stream:** one library per environment with token authentication on; webhook URL
+  `https://app.m3een.io/webhooks/video`; keys in `.env` (`BUNNY_STREAM_*`).
+
+### 3. The server (you, once per server)
+
+On a fresh Ubuntu 24.04 VPS:
+
+```bash
+# Docker Engine and the compose plugin: follow docs.docker.com/engine/install/ubuntu
+adduser --disabled-password deploy && usermod -aG docker deploy
+install -d -o deploy -g deploy -m 750 /opt/m3een /opt/m3een/secrets /opt/m3een/tls /opt/m3een/nginx
+
+# SSH: keys only; allow port 22 from your own addresses only
+ufw default deny incoming && ufw allow from <your IP> to any port 22 && ufw enable
+
+# Secrets: letters and digits only (they are written into SQL by the init script)
+cd /opt/m3een
+for s in postgres_password migrator_password app_password; do openssl rand -hex 24 > secrets/$s; done
+chmod 600 secrets/* && chown deploy secrets/*
+
+# Settings
+cp production.env.example .env   # or staging.env.example; fill it in
+#   DB_PASSWORD = contents of secrets/app_password
+#   APP_KEY     = output of: docker run --rm --entrypoint php ghcr.io/integrasolution71/m3een-app:<tag> artisan key:generate --show
+#   BACKUP_CIPHER_PASS = openssl rand -base64 48  (keep a copy in your password manager)
+chmod 600 .env
+
+# Cloudflare ranges for nginx and the firewall (also weekly from cron, see the script)
+./cloudflare-ips.sh
+```
+
+The first `deploy.sh` run creates the database and the three roles (`docker/postgres/init-roles.sh`). Then create the
+backup stanza once: `./backup.sh stanza`.
+
+Copy `docker-compose.yml`, `deploy.sh`, `backup.sh`, `cloudflare-ips.sh` and the env example from `deploy/` the first
+time; the workflow copies the scripts on every deployment after that.
+
+### 4. GitHub (you)
+
+1. Settings → Environments: create `staging` and `production`. On `production`, add yourself as a **required
+   reviewer** and limit it to the `main` branch.
+2. In each environment: variable `DEPLOY_HOST` (server IP or name), optional `DEPLOY_USER` (default `deploy`);
+   secrets `DEPLOY_SSH_KEY` (a key only for deployments, its public half in `~deploy/.ssh/authorized_keys`),
+   `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan <host>` output, checked against the server console) and `GHCR_READ_TOKEN`
+   (a token with `read:packages`, so the server can pull the private images).
+3. Until `DEPLOY_HOST` is set, the workflow builds the images and stops with a notice: nothing is deployed.
+
+Also switch the repository's **default branch to `main`** (Settings → General). It is still
+`claude/project-thread-m4atga`, so new pull requests and Dependabot target the wrong branch.
+
+## Deploying
+
+- **Staging:** automatic. Every push to `main` runs the tests; when they pass, `deploy` builds
+  `ghcr.io/integrasolution71/m3een-app:<sha>` and `-web:<sha>` and runs `deploy.sh <sha>` on staging.
+- **Production:** Actions → deploy → Run workflow → environment `production`, tag = the commit SHA that is running on
+  staging. A reviewer approves; then the same `deploy.sh` runs on production.
+- **Pull requests** that change the Dockerfile or deployment files only build the images, as a check.
+
+`deploy.sh` stops before touching anything if `.env` or the migrator secret is missing, or if `.env` contains the
+migrator password. On a failed health check it puts the previous images back; **migrations are not rolled back**, so
+write them to work with the previous release (add columns first, remove them a release later).
+
+Rolling back by hand: `M3EEN_IMAGE_TAG=<previous sha> docker compose up -d web app worker scheduler` in `/opt/m3een`
+(`.deployed-tag` holds the current one).
+
+## Scheduler and queue
+
+The `scheduler` container runs `schedule:work`, which runs `routes/console.php`:
+
+| Job                                                                | When             |
+| ------------------------------------------------------------------ | ---------------- |
+| `m3een:domains-check`                                              | every 5 minutes  |
+| `m3een:live-reminders`                                             | every 5 minutes  |
+| `m3een:payments-reconcile`                                         | every 10 minutes |
+| `m3een:payments-reconcile --verify-paid`                           | daily 03:30      |
+| `m3een:billing-run`                                                | hourly           |
+| `auth:clear-resets`, `sanctum:prune-expired`, `queue:prune-failed` | daily            |
+| heartbeat ping (when `M3EEN_HEARTBEAT_URL` is set)                 | every 5 minutes  |
+
+Times are in the app's time zone (`config/app.php`, UTC unless changed). `m3een:audit-partitions` needs the migrator
+role, so `deploy.sh` runs it on every deployment (12 months ahead) instead of the scheduler.
+
+The `worker` container runs `queue:work` (mail, notifications, domain checks) and restarts itself every hour.
+
+## Backups
+
+- PostgreSQL archives every WAL segment to the backup bucket as it is written (`archive_command`, at least every 5
+  minutes via `archive_timeout`), encrypted (AES-256) and compressed by pgBackRest.
+- Base backups from cron on the server (root): weekly full, daily differential, daily check. Lines are at the top of
+  `deploy/backup.sh`. Four weekly fulls are kept (about a month of point-in-time recovery).
+- Optional: `BACKUP_HEARTBEAT_URL` in the cron line pings a second monitor after each backup.
+- Academy files: rely on the bucket provider's durability and turn on versioning. Video stays in Bunny.
+
+**Restore drill (do it on staging before launch, then every quarter):**
+
+```bash
+docker compose stop web app worker scheduler postgres
+docker compose run --rm --no-deps -u postgres --entrypoint bash postgres -c \
+  'rm -rf /var/lib/postgresql/data/* && pgbackrest --stanza=m3een --type=time "--target=2026-12-20 10:00:00+00" restore'
+docker compose up -d
+```
+
+Without `--type/--target` it restores to the latest archived WAL. Write down how long it took.
+
+## Monitoring
+
+| What                        | How                                                                                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Site up                     | An external uptime monitor (you choose the service) on `https://app.m3een.io/up`, `https://admin.m3een.io/login` and one academy. |
+| Scheduler, database, server | Dead-man's switch: set `M3EEN_HEARTBEAT_URL` (Healthchecks.io, Better Stack or similar); alerts when pings stop.                  |
+| Backups                     | `BACKUP_HEARTBEAT_URL` in the backup cron lines; `./backup.sh check` daily.                                                       |
+| Containers                  | Docker health checks restart unhealthy containers; `docker compose ps` shows their state.                                         |
+| Logs                        | All containers log to Docker (`docker compose logs -f app`), rotated at 5 × 20 MB per container.                                  |
+| Security events             | The Super Admin security page (sign-in failures, MFA changes, lockouts) and Cloudflare's security events.                         |
+| Resources                   | Hostinger's panel for CPU, memory and disk; alert on disk above 80%.                                                              |
+
+Not set up yet: error tracking (Sentry or similar) and metrics dashboards. Both can be added without changing this
+layout.
+
+## Sizing
+
+`production.env.example` and `staging.env.example` size PHP-FPM, PostgreSQL and the container limits for KVM 4 and
+KVM 2. They assume KVM 4 = 4 vCPU / 16 GB RAM and KVM 2 = 2 vCPU / 8 GB RAM; **check your plan** and adjust
+`PG_SHARED_BUFFERS` (about 25% of RAM) and `FPM_MAX_CHILDREN` (about 60–80 MB per child) if it differs. When the
+database outgrows the shared server, move PostgreSQL to its own server first; the app only needs `DB_HOST` changed.
+
+## First deployment checklist
+
+1. Staging server set up (sections 1 to 4), `DEPLOY_HOST` set on the `staging` environment.
+2. Merge to `main`; watch the `deploy` workflow. On the server: `docker compose ps` all healthy, `./backup.sh stanza`.
+3. Sign up on `app.` with your e-mail, then make that account a Super Admin (this needs the migrator role):
+   `docker compose run --rm --no-deps -e M3EEN_ALLOW_MIGRATOR=1 -e DB_MIGRATOR_PASSWORD="$(cat secrets/migrator_password)" app php artisan m3een:staff <email> super_admin`.
+4. Walk through: sign-up, academy creation, branding, a custom domain (Cloudflare for SaaS), a course with a Bunny
+   video, a test-mode payment with each gateway's sandbox, a refund, a subscription invoice, a live session.
+5. Restore drill (above). Then an external scan of staging and the open items in the Security Test Report.
+6. Production: the same setup with live keys, then deploy the SHA that passed on staging.

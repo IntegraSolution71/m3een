@@ -1,0 +1,149 @@
+# M3een on one Hostinger VPS (phase 9): production on KVM 4, staging on
+# KVM 2, same file. Copied to /opt/m3een on the server by the deploy
+# workflow; secrets live only in /opt/m3een/.env and /opt/m3een/secrets.
+# See docs/deployment.md.
+#
+#   web        nginx, ports 80/443, Cloudflare in front
+#   app        PHP-FPM (the web app)
+#   worker     queue worker (mail, notifications, domain checks)
+#   scheduler  Laravel scheduler (billing, reconcile, reminders, domains)
+#   postgres   PostgreSQL 16 + pgBackRest WAL archiving to off-site S3
+
+name: m3een
+
+x-app: &app
+    image: ghcr.io/integrasolution71/m3een-app:${M3EEN_IMAGE_TAG:?set M3EEN_IMAGE_TAG}
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+        postgres:
+            condition: service_healthy
+    networks: [backend]
+    logging: &logging
+        driver: json-file
+        options: { max-size: '20m', max-file: '5' }
+
+services:
+    web:
+        image: ghcr.io/integrasolution71/m3een-web:${M3EEN_IMAGE_TAG:?set M3EEN_IMAGE_TAG}
+        restart: unless-stopped
+        ports:
+            - '80:80'
+            - '443:443'
+        volumes:
+            - ./tls:/etc/nginx/tls:ro
+            - ./nginx/cloudflare-real-ip.conf:/etc/nginx/cloudflare-real-ip.conf:ro
+        depends_on:
+            app:
+                condition: service_healthy
+        networks: [backend]
+        logging: *logging
+        deploy:
+            resources:
+                limits: { memory: 256m }
+
+    app:
+        <<: *app
+        deploy:
+            resources:
+                limits:
+                    { cpus: '${APP_CPUS:-2.5}', memory: '${APP_MEMORY:-4g}' }
+
+    worker:
+        <<: *app
+        command:
+            [
+                'php',
+                'artisan',
+                'queue:work',
+                '--queue=default',
+                '--sleep=3',
+                '--tries=3',
+                '--backoff=30',
+                '--max-time=3600',
+                '--memory=256',
+            ]
+        healthcheck:
+            test: ['CMD-SHELL', 'pgrep -f "queue:work" > /dev/null || exit 1']
+            interval: 60s
+        stop_grace_period: 60s
+        deploy:
+            resources:
+                limits: { cpus: '1', memory: '${WORKER_MEMORY:-1g}' }
+
+    scheduler:
+        <<: *app
+        command: ['php', 'artisan', 'schedule:work']
+        healthcheck:
+            test:
+                ['CMD-SHELL', 'pgrep -f "schedule:work" > /dev/null || exit 1']
+            interval: 60s
+        deploy:
+            resources:
+                limits: { cpus: '0.5', memory: 512m }
+
+    postgres:
+        image: ghcr.io/integrasolution71/m3een-postgres:${M3EEN_POSTGRES_TAG:-16}
+        restart: unless-stopped
+        shm_size: 1g
+        environment:
+            POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+            M3EEN_DATABASES: m3een
+            M3EEN_MIGRATOR_PASSWORD_FILE: /run/secrets/migrator_password
+            M3EEN_APP_PASSWORD_FILE: /run/secrets/app_password
+            PGBACKREST_REPO1_S3_BUCKET: ${BACKUP_S3_BUCKET:?set BACKUP_S3_BUCKET}
+            PGBACKREST_REPO1_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:?set BACKUP_S3_ENDPOINT}
+            PGBACKREST_REPO1_S3_REGION: ${BACKUP_S3_REGION:-auto}
+            PGBACKREST_REPO1_S3_KEY: ${BACKUP_S3_KEY:?set BACKUP_S3_KEY}
+            PGBACKREST_REPO1_S3_KEY_SECRET: ${BACKUP_S3_SECRET:?set BACKUP_S3_SECRET}
+            PGBACKREST_REPO1_CIPHER_PASS: ${BACKUP_CIPHER_PASS:?set BACKUP_CIPHER_PASS}
+        command:
+            - postgres
+            - -c
+            - shared_buffers=${PG_SHARED_BUFFERS:-4GB}
+            - -c
+            - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-10GB}
+            - -c
+            - work_mem=${PG_WORK_MEM:-16MB}
+            - -c
+            - maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-512MB}
+            - -c
+            - max_connections=${PG_MAX_CONNECTIONS:-100}
+            - -c
+            - wal_level=replica
+            - -c
+            - archive_mode=on
+            - -c
+            - archive_command=pgbackrest --stanza=m3een archive-push %p
+            - -c
+            - archive_timeout=300
+            - -c
+            - max_wal_size=2GB
+            - -c
+            - log_min_duration_statement=1000
+            - -c
+            - log_connections=off
+        secrets: [postgres_password, migrator_password, app_password]
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+            - pgbackrest-spool:/var/spool/pgbackrest
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres -d m3een']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+        networks: [backend]
+        logging: *logging
+        # Not published: only the containers on the backend network reach it.
+
+secrets:
+    postgres_password: { file: ./secrets/postgres_password }
+    migrator_password: { file: ./secrets/migrator_password }
+    app_password: { file: ./secrets/app_password }
+
+volumes:
+    pgdata:
+    pgbackrest-spool:
+
+networks:
+    backend:

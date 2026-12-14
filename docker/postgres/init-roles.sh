@@ -10,6 +10,14 @@
 set -euo pipefail
 
 : "${M3EEN_DATABASES:=m3een}"
+
+# Docker secrets: a *_FILE variable holds the path of a file with the value.
+for var in M3EEN_MIGRATOR_PASSWORD M3EEN_APP_PASSWORD; do
+    file_var="${var}_FILE"
+    if [ -n "${!file_var:-}" ] && [ -z "${!var:-}" ]; then
+        export "$var"="$(< "${!file_var}")"
+    fi
+done
 : "${M3EEN_MIGRATOR_PASSWORD:?set M3EEN_MIGRATOR_PASSWORD}"
 : "${M3EEN_APP_PASSWORD:?set M3EEN_APP_PASSWORD}"
 

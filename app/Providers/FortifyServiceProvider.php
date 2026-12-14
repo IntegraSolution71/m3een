@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
+use App\Modules\Tenancy\TenantContext;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -32,6 +35,36 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+        $this->configureAccountLinks();
+    }
+
+    /**
+     * Password reset links (phase 9, SEC-01). One login opens every academy,
+     * so a reset link is a key to the whole account. A custom domain's DNS
+     * belongs to the academy owner, who could point it at their own server
+     * once verified and collect the tokens of anyone sent a link there. Links
+     * asked for on a custom domain therefore use the academy's own
+     * <slug>.<root> address; M3een's own hosts keep their host.
+     */
+    private function configureAccountLinks(): void
+    {
+        ResetPassword::createUrlUsing(function (User $user, string $token): string {
+            $path = route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false);
+            $host = strtolower(request()->getHost());
+            $root = strtolower((string) config('m3een.root_domain'));
+
+            if ($host === $root || str_ends_with($host, '.'.$root)) {
+                return request()->getSchemeAndHttpHost().$path;
+            }
+
+            $tenant = app(TenantContext::class)->tenant();
+            $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
+            $safeHost = $tenant !== null
+                ? $tenant->slug.'.'.$root
+                : config('m3een.central_subdomain').'.'.$root;
+
+            return $scheme.'://'.$safeHost.$path;
+        });
     }
 
     /**
