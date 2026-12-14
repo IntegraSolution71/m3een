@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $total_minor
  * @property string $currency
  * @property string|null $gateway_account_id
+ * @property string|null $coupon_id
+ * @property string|null $marketing_link_id
  * @property string|null $provider
  * @property string|null $mode
  * @property string|null $gateway_ref
@@ -72,7 +74,7 @@ class Order extends Model
     protected $fillable = [
         'number', 'student_membership_id', 'branch_id', 'status', 'subtotal_minor', 'discount_minor', 'total_minor', 'currency',
         'gateway_account_id', 'provider', 'mode', 'gateway_ref', 'gateway_order_ref', 'checkout_url', 'paid_minor', 'refunded_minor',
-        'commission_minor', 'failure_reason', 'expires_at', 'paid_at', 'fulfilled_at', 'last_checked_at', 'locale',
+        'commission_minor', 'failure_reason', 'expires_at', 'paid_at', 'fulfilled_at', 'last_checked_at', 'locale', 'coupon_id', 'marketing_link_id',
     ];
 
     protected $hidden = ['checkout_url'];

@@ -62,7 +62,7 @@ class AnnouncementService
             $this->notifier->send($recipients, 'announcement', [
                 'title' => $announcement->title,
                 'announcement' => $announcement->id,
-            ], '/announcements/'.$announcement->id, $announcement->send_email);
+            ], '/announcements/'.$announcement->id, $announcement->send_email, $announcement->send_messages);
 
             return $announcement;
         });

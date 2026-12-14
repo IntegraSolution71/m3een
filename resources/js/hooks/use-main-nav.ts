@@ -26,6 +26,10 @@ import {
     LayoutGrid,
     Mail,
     Megaphone,
+    MessageSquare,
+    TicketPercent,
+    TrendingUp,
+    Webhook,
     Package,
     Palette,
     PlugZap,
@@ -47,7 +51,11 @@ import {
 import { index as platformAcademies } from '@/routes/admin/academies';
 import { edit as platformSettings } from '@/routes/admin/settings';
 import { index as ticketDesk } from '@/routes/admin/tickets';
+import { index as analytics } from '@/routes/manage/analytics';
 import { index as finance } from '@/routes/manage/finance';
+import { index as marketing } from '@/routes/manage/marketing';
+import { index as messaging } from '@/routes/manage/messaging';
+import { index as webhooks } from '@/routes/manage/webhooks';
 import { index as organization } from '@/routes/manage/organization';
 import { index as institutionReports } from '@/routes/manage/reports';
 import { index as rolesPage } from '@/routes/manage/roles';
@@ -203,6 +211,28 @@ export function useMainNav(): NavItem[] {
         });
     }
 
+    if (
+        tenant &&
+        permissions.includes('reports.view') &&
+        !roles.every(
+            (r) =>
+                r === 'teacher' ||
+                r === 'teaching_assistant' ||
+                r === 'student' ||
+                r === 'parent',
+        )
+    ) {
+        items.push({ title: 'Analytics', href: analytics(), icon: TrendingUp });
+    }
+
+    if (tenant && everywhere.includes('marketing.manage')) {
+        items.push({
+            title: 'Marketing',
+            href: marketing(),
+            icon: TicketPercent,
+        });
+    }
+
     if (tenant && permissions.includes('announcements.manage')) {
         items.push({
             title: 'Announcements',
@@ -237,6 +267,12 @@ export function useMainNav(): NavItem[] {
             href: integrations(),
             icon: PlugZap,
         });
+        items.push({
+            title: 'SMS and WhatsApp',
+            href: messaging(),
+            icon: MessageSquare,
+        });
+        items.push({ title: 'Webhooks', href: webhooks(), icon: Webhook });
     }
 
     if (

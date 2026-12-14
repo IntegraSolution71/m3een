@@ -3,6 +3,7 @@
 namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Analytics\Services\PageViews;
 use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Identity\Services\MembershipService;
@@ -27,6 +28,7 @@ class BundleSiteController extends Controller
     {
         $bundle = Bundle::query()->published()->where('slug', $slug)->firstOrFail();
         $me = $this->context->membershipFor($request->user()?->id);
+        app(PageViews::class)->record($request, 'bundle', $bundle->id);
         $courses = $bundle->courses()->withCount(['lessons' => fn ($q) => $q->where('status', 'published')])->get();
 
         $enrolled = $me !== null && Enrollment::query()

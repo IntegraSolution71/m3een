@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Award, BookOpen, GraduationCap } from 'lucide-react';
+import { Flash } from '@/components/admin/ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/course';
@@ -35,6 +36,12 @@ export default function MyCourses({ enrollments, certificates }: Props) {
         <>
             <Head title={t('My courses')} />
             <div className="grid gap-4 p-4">
+                <Flash
+                    messages={{
+                        'enrolled-with-coupon':
+                            'You are enrolled. The coupon covered the whole price.',
+                    }}
+                />
                 {enrollments.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-12 text-center text-muted-foreground">
                         <GraduationCap className="size-10" />

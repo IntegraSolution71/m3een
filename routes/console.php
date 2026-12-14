@@ -24,6 +24,10 @@ Schedule::command('m3een:payments-reconcile --verify-paid')->dailyAt('03:30')->w
 // read-only and suspension, and invoices waiting on Bedaya's gateway.
 Schedule::command('m3een:billing-run')->hourly()->withoutOverlapping();
 
+// SMS held for quiet hours; outgoing webhooks waiting for another try.
+Schedule::command('m3een:messages-release')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('m3een:webhooks-retry')->everyMinute()->withoutOverlapping();
+
 // Housekeeping (phase 9): expired reset tokens and failed jobs older than
 // 30 days. Not sanctum:prune-expired: API tokens are an academy table under
 // row-level security, so an unscoped prune would silently delete nothing.

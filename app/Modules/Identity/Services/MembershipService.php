@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Models\MembershipRole;
 use App\Modules\Identity\Models\Role;
+use App\Modules\Integrations\Services\WebhookPayloads;
+use App\Modules\Integrations\Services\Webhooks;
 use App\Modules\Tenancy\TenantContext;
 
 /**
@@ -27,6 +29,10 @@ class MembershipService
 
         $this->assign($membership, 'student');
         $this->context->forgetMembership();
+
+        if ($membership->wasRecentlyCreated) {
+            app(Webhooks::class)->emit('student.joined', WebhookPayloads::member($membership));
+        }
 
         return $membership;
     }

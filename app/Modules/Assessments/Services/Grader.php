@@ -7,6 +7,7 @@ use App\Modules\Assessments\Models\Attempt;
 use App\Modules\Assessments\Models\AttemptAnswer;
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Identity\Models\Membership;
+use App\Modules\Integrations\Services\Webhooks;
 use App\Modules\Notifications\Services\Notifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -97,6 +98,11 @@ class Grader
         }
 
         $assessment->forceFill(['results_published_at' => now()])->save();
+        app(Webhooks::class)->emit('results.released', [
+            'assessment_id' => $assessment->id,
+            'title' => $assessment->title,
+            'course_id' => $assessment->course_id,
+        ]);
 
         // Results held back until now: tell the students whose attempts are marked.
         if ($assessment->results_release !== 'immediate') {

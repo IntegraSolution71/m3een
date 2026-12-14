@@ -199,4 +199,44 @@ return [
         // Open invoices sent to the gateway are re-checked after this long.
         'recheck_after_minutes' => 10,
     ],
+    /*
+    | SMS and WhatsApp (phase 8). Each academy connects its own Twilio and
+    | WhatsApp Cloud API accounts; M3een-provided accounts sold as credits
+    | are a later phase (message_deliveries.via = platform).
+    */
+    'messaging' => [
+        'twilio_url' => env('M3EEN_TWILIO_URL', 'https://api.twilio.com'),
+        'whatsapp_url' => env('M3EEN_WHATSAPP_URL', 'https://graph.facebook.com'),
+        // Unverified default; set to the Graph API version the academy's Meta app uses.
+        'whatsapp_graph_version' => env('M3EEN_WHATSAPP_GRAPH_VERSION', 'v23.0'),
+        // Kinds sent by SMS or WhatsApp to members who opted in. Announcements
+        // go only when the sender ticks "also send by SMS / WhatsApp".
+        'types' => [
+            'live_scheduled', 'live_changed', 'live_cancelled', 'live_reminder',
+            'attempt_graded', 'results_released', 'payment_received', 'refund_completed',
+        ],
+        // Egypt: no marketing SMS 21:00-09:00 Cairo time, nor on Friday and
+        // Saturday. Applied to announcements sent to +20 numbers by SMS.
+        'quiet_hours' => [
+            'countries' => ['20'],
+            'timezone' => 'Africa/Cairo',
+            'start' => 9,
+            'end' => 21,
+            'days_off' => [5, 6],
+        ],
+        'default_country_code' => '20',
+    ],
+
+    /*
+    | Outgoing webhooks (phase 8): signed POSTs to an academy's own HTTPS
+    | endpoints. Retries back off, and an endpoint is switched off after
+    | too many failures in a row.
+    */
+    'webhooks' => [
+        'events' => ['order.paid', 'order.refunded', 'enrollment.created', 'student.joined', 'results.released'],
+        'timeout_seconds' => 10,
+        'backoff_minutes' => [1, 5, 30, 120, 720],
+        'disable_after_failures' => 20,
+        'max_endpoints' => 5,
+    ],
 ];

@@ -138,4 +138,4 @@ academy created before the migration: all 8 grants were added.
 - **Security monitoring reads the audit log only.** There is no alerting, no IP blocking and no external monitoring
   yet (phase 9).
 - **The ticket desk loads the whole queue** (no paging); fine for now, needs paging at scale.
-- The open product question from phase 6 is unchanged: read-only academies still block student submissions.
+- Read-only academies now let students submit work (decided 2026-12-14, built in phase 8).

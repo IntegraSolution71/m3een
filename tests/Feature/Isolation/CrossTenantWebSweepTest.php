@@ -16,8 +16,12 @@ use App\Modules\Courses\Models\BundleItem;
 use App\Modules\Courses\Models\CourseCategory;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Identity\Models\GuardianLink;
+use App\Modules\Integrations\Models\WebhookDelivery;
+use App\Modules\Integrations\Models\WebhookEndpoint;
 use App\Modules\Identity\Models\Role;
 use App\Modules\Live\Models\LiveSession;
+use App\Modules\Marketing\Models\Coupon;
+use App\Modules\Marketing\Models\MarketingLink;
 use App\Modules\Notifications\Models\Announcement;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Organization\Services\Invitations;
@@ -78,9 +82,12 @@ class CrossTenantWebSweepTest extends TestCase
         'bundle' => ['bundles'],
         'child' => ['memberships'],
         'class' => ['class_groups'],
+        'coupon' => ['coupons'],
         'course' => ['courses'],
+        'delivery' => ['webhook_deliveries'],
         'department' => ['departments'],
         'domain' => ['tenant_domains'],
+        'endpoint' => ['webhook_endpoints'],
         'enrollment' => ['enrollments'],
         'file' => ['files'],
         'grant' => ['support_access_grants'],
@@ -90,7 +97,7 @@ class CrossTenantWebSweepTest extends TestCase
         'invoice' => ['saas_invoices'],
         'issue' => ['payment_reconciliation_issues'],
         'lesson' => ['lessons'],
-        'link' => ['guardian_links'],
+        'link' => ['guardian_links', 'marketing_links'],
         'member' => ['class_group_members', 'memberships'],
         'membership' => ['memberships'],
         'notification' => ['notifications'],
@@ -166,7 +173,12 @@ class CrossTenantWebSweepTest extends TestCase
                     $checked++;
                     $withRealIds += $sentB === [] ? 0 : 1;
 
-                    if (! in_array($status, [403, 404], true)) {
+                    // A short link that is not found sends the visitor to the
+                    // academy's own home page (phase 8, by design).
+                    $toOwnHome = $route->uri() === 'go/{slug}' && $status === 302
+                        && rtrim((string) $response->headers->get('Location'), '/') === rtrim($this->host($this->a, '/'), '/');
+
+                    if (! $toOwnHome && ! in_array($status, [403, 404], true)) {
                         $bag = $status === 302 ? session('errors') : null;
                         $errors = $bag instanceof ViewErrorBag ? $bag->getBag('default')->keys() : array_keys((array) $bag);
                         $failures[] = "{$method} /{$uri} answered {$status}".($errors ? ' (validation: '.implode(', ', $errors).')' : '');
@@ -272,7 +284,7 @@ class CrossTenantWebSweepTest extends TestCase
             'kind' => is_string($where) ? explode('|', trim($where, '()'))[0] : 'subjects',
             'locale' => 'en',
             'provider' => is_string($where) ? explode('|', trim($where, '()'))[0] : 'paymob',
-            'slug' => $bIds['@slug'][0] ?? 'no-such-slug',
+            'slug' => $route->uri() === 'go/{slug}' ? ($bIds['@go'][0] ?? 'no-such-link') : ($bIds['@slug'][0] ?? 'no-such-slug'),
             'serial' => $bIds['@serial'][0] ?? Str::upper(Str::random(12)),
             'addon' => (string) (DB::table('addons')->value('id') ?? Str::uuid()),
             default => Str::random(48),
@@ -294,6 +306,7 @@ class CrossTenantWebSweepTest extends TestCase
             'seconds' => 10,
             'hours' => 1,
             'suspended' => false,
+            'is_active' => false,
         ];
     }
 
@@ -315,6 +328,7 @@ class CrossTenantWebSweepTest extends TestCase
 
             $ids['@slug'] = [...DB::table('courses')->pluck('slug')->all(), ...DB::table('bundles')->pluck('slug')->all()];
             $ids['@serial'] = DB::table('certificates')->pluck('serial')->all();
+            $ids['@go'] = DB::table('marketing_links')->pluck('slug')->all();
 
             return $ids;
         });
@@ -344,7 +358,8 @@ class CrossTenantWebSweepTest extends TestCase
      * people and profiles, an exam attempt with a file answer, bundles,
      * certificates, classes, live sessions, notifications, a paid order
      * with a refund request and a reconciliation issue, a support ticket,
-     * a support access request, a department, an invitation, a custom role.
+     * a support access request, a department, an invitation, a custom role,
+ * and (phase 8) a coupon, a short link and an outgoing webhook with a delivery.
      */
     private function seed_(Tenant $tenant): void
     {
@@ -404,6 +419,12 @@ class CrossTenantWebSweepTest extends TestCase
             app(Invitations::class)->invite($this->membershipOf($tenant, $owner), 'invitee-'.$tenant->slug.'@example.com', 'teacher', $branch->id, null);
             Role::query()->create(['key' => 'custom_'.$tenant->slug, 'name' => ['en' => 'Custom'], 'is_system' => false]);
             CourseCategory::query()->create(['name' => 'Category', 'slug' => 'cat-'.$tenant->slug]);
+
+            // Phase 8: a coupon and an outgoing webhook with one delivery.
+            Coupon::query()->create(['code' => strtoupper($tenant->slug).'10', 'kind' => 'percent', 'value' => 10]);
+            $endpoint = WebhookEndpoint::query()->create(['url' => 'https://hooks.example.com/'.$tenant->slug, 'events' => ['order.paid'], 'secret_enc' => 'whsec-'.$tenant->slug]);
+            MarketingLink::query()->create(['slug' => 'promo-'.$tenant->slug, 'name' => 'Promo', 'target' => 'home']);
+            WebhookDelivery::query()->create(['endpoint_id' => $endpoint->id, 'event' => 'order.paid', 'payload' => ['x' => 1]]);
         });
     }
 }

@@ -146,15 +146,17 @@ Rolling back by hand: `M3EEN_IMAGE_TAG=<previous sha> docker compose up -d web a
 
 The `scheduler` container runs `schedule:work`, which runs `routes/console.php`:
 
-| Job                                                | When             |
-| -------------------------------------------------- | ---------------- |
-| `m3een:domains-check`                              | every 5 minutes  |
-| `m3een:live-reminders`                             | every 5 minutes  |
-| `m3een:payments-reconcile`                         | every 10 minutes |
-| `m3een:payments-reconcile --verify-paid`           | daily 03:30      |
-| `m3een:billing-run`                                | hourly           |
-| `auth:clear-resets`, `queue:prune-failed`          | daily            |
-| heartbeat ping (when `M3EEN_HEARTBEAT_URL` is set) | every 5 minutes  |
+| Job                                                 | When             |
+| --------------------------------------------------- | ---------------- |
+| `m3een:domains-check`                               | every 5 minutes  |
+| `m3een:live-reminders`                              | every 5 minutes  |
+| `m3een:payments-reconcile`                          | every 10 minutes |
+| `m3een:payments-reconcile --verify-paid`            | daily 03:30      |
+| `m3een:billing-run`                                 | hourly           |
+| `m3een:messages-release` (SMS held for quiet hours) | every 5 minutes  |
+| `m3een:webhooks-retry` (academy webhooks)           | every minute     |
+| `auth:clear-resets`, `queue:prune-failed`           | daily            |
+| heartbeat ping (when `M3EEN_HEARTBEAT_URL` is set)  | every 5 minutes  |
 
 Times are in the app's time zone (`config/app.php`, UTC unless changed). `m3een:audit-partitions` needs the migrator
 role, so `deploy.sh` runs it on every deployment (12 months ahead) instead of the scheduler.

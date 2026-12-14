@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Branding\Services\Theme;
 use App\Modules\Identity\Authorization\Authorizer;
@@ -102,12 +103,30 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // A notice set by M3een staff (admin.m3een.io/settings/platform).
+            // The academy's own analytics ids, on its public site pages only.
+            'tracking' => fn () => $this->tracking($request),
             'platformBanner' => function () use ($locale) {
                 $banner = app(PlatformSettings::class)->get('banner');
 
                 return is_array($banner) ? ($banner[$locale] ?? $banner['en'] ?? $banner['ar'] ?? null) : null;
             },
         ];
+    }
+
+    /** @return array{ga: string|null, pixel: string|null}|null */
+    private function tracking(Request $request): ?array
+    {
+        if ($this->context->tenant() === null || ! $request->routeIs('home', 'site.*')) {
+            return null;
+        }
+
+        $settings = AcademySettings::current();
+        if (($settings->ga_measurement_id === null && $settings->meta_pixel_id === null)
+            || ! app(Entitlements::class)->allows('marketing_tools')) {
+            return null;
+        }
+
+        return ['ga' => $settings->ga_measurement_id, 'pixel' => $settings->meta_pixel_id];
     }
 
     /** @return array<string, string> */

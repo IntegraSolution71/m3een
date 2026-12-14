@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $title
  * @property string $body
  * @property bool $send_email
+ * @property bool $send_messages
  * @property int $recipients_count
  * @property CarbonImmutable|null $published_at
  * @property CarbonImmutable $created_at
@@ -42,16 +43,17 @@ class Announcement extends Model
 
     protected $fillable = [
         'author_membership_id', 'audience', 'course_id', 'class_group_id', 'include_parents',
-        'title', 'body', 'send_email', 'recipients_count', 'published_at',
+        'title', 'body', 'send_email', 'send_messages', 'recipients_count', 'published_at',
     ];
 
-    protected $attributes = ['include_parents' => false, 'send_email' => false, 'recipients_count' => 0];
+    protected $attributes = ['include_parents' => false, 'send_email' => false, 'send_messages' => false, 'recipients_count' => 0];
 
     protected function casts(): array
     {
         return [
             'include_parents' => 'boolean',
             'send_email' => 'boolean',
+            'send_messages' => 'boolean',
             'recipients_count' => 'integer',
             'published_at' => 'datetime',
         ];
