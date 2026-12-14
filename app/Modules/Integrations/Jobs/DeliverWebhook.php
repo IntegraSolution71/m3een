@@ -45,13 +45,14 @@ class DeliverWebhook implements ShouldQueue
 
         $body = (string) json_encode($delivery->payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $timestamp = now()->getTimestamp();
-        $error = $safe->check($endpoint->url);
+        [$error, $ip] = $safe->inspect($endpoint->url);
         $code = null;
 
         if ($error === null) {
             try {
                 $response = Http::timeout((int) config('m3een.webhooks.timeout_seconds', 10))
                     ->withoutRedirecting()
+                    ->withOptions(['curl' => [CURLOPT_RESOLVE => [self::pin((string) $endpoint->url, (string) $ip)]]])
                     ->withHeaders([
                         'User-Agent' => 'M3een-Webhooks/1.0',
                         'X-M3een-Event' => $delivery->event,
@@ -96,5 +97,17 @@ class DeliverWebhook implements ShouldQueue
             'is_active' => $off ? false : $endpoint->is_active,
             'disabled_at' => $off ? now() : $endpoint->disabled_at,
         ])->save();
+    }
+
+    /** "host:port:address" for curl, so the request goes to the address that was checked. */
+    public static function pin(string $url, string $ip): string
+    {
+        $parts = (array) parse_url($url);
+        $host = trim((string) ($parts['host'] ?? ''), '[]');
+        $port = (int) ($parts['port'] ?? 443);
+        $address = str_contains($ip, ':') ? '['.$ip.']' : $ip;
+        $hostPart = str_contains($host, ':') ? '['.$host.']' : $host;
+
+        return $hostPart.':'.$port.':'.$address;
     }
 }

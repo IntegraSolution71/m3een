@@ -629,7 +629,7 @@ Route::middleware('zone:tenant')->group(function () {
 
                 Route::get('webhooks', [WebhookController::class, 'index'])->name('webhooks.index');
                 Route::post('webhooks', [WebhookController::class, 'store'])->middleware('password.confirm')->name('webhooks.store');
-                Route::put('webhooks/{endpoint}', [WebhookController::class, 'update'])->name('webhooks.update');
+                Route::put('webhooks/{endpoint}', [WebhookController::class, 'update'])->middleware('password.confirm')->name('webhooks.update');
                 Route::put('webhooks/{endpoint}/active', [WebhookController::class, 'active'])->name('webhooks.active');
                 Route::post('webhooks/{endpoint}/rotate', [WebhookController::class, 'rotate'])->middleware('password.confirm')->name('webhooks.rotate');
                 Route::post('webhooks/{endpoint}/test', [WebhookController::class, 'test'])->middleware('throttle:10,1')->name('webhooks.test');
