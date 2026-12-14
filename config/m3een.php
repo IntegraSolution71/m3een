@@ -65,6 +65,14 @@ return [
         'favicon_max_kb' => 512,
     ],
 
+    // Two-factor authentication. Academy owners and Bedaya staff are sent to
+    // the security page until it is on, unless switched off here. Students
+    // and teachers may always turn it on themselves; it is never forced.
+    'mfa' => [
+        'owners' => (bool) env('M3EEN_REQUIRE_OWNER_MFA', true),
+        'staff' => (bool) env('M3EEN_REQUIRE_STAFF_MFA', true),
+    ],
+
     // Where academy files (logos, page images) are stored. Keys always start
     // with tenants/<tenant_id>/.
     'files_disk' => env('M3EEN_FILES_DISK', 'local'),
