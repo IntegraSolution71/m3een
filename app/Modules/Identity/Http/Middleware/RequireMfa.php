@@ -12,8 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Two-factor authentication is required for academy owners (on their
- * academy) and for Bedaya staff (on the admin host). Until it is turned on
- * they are sent to the security settings page and can do nothing else.
+ * academy) and for Bedaya staff (on the admin host), unless switched off in
+ * config/m3een.php ("mfa"). Until it is turned on they are sent to the
+ * security settings page and can do nothing else.
  */
 class RequireMfa
 {
@@ -38,8 +39,10 @@ class RequireMfa
     private function mfaRequired(User $user): bool
     {
         return match (HostZone::current()) {
-            HostZone::Tenant => (bool) $this->context->membershipFor($user->id)?->hasRole('owner'),
-            HostZone::Admin => (bool) PlatformStaff::query()->find($user->id)?->mfa_enforced,
+            HostZone::Tenant => config('m3een.mfa.owners')
+                && (bool) $this->context->membershipFor($user->id)?->hasRole('owner'),
+            HostZone::Admin => config('m3een.mfa.staff')
+                && (bool) PlatformStaff::query()->find($user->id)?->mfa_enforced,
             HostZone::Central => false,
         };
     }

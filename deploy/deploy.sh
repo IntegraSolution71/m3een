@@ -5,7 +5,8 @@
 #   1. pull the app and web images for the tag
 #   2. run migrations as m3een_migrator, in a one-off container that is the
 #      only place the migrator password is ever given
-#   3. make sure audit log partitions exist a year ahead (also migrator)
+#   3. make sure audit log partitions exist a year ahead and sync the
+#      permission catalogue (also migrator)
 #   4. restart web, app, worker, scheduler (and cloudflared on a shared
 #      server) on the new images
 #   5. check /up through nginx; on failure put the previous tag back
@@ -52,6 +53,9 @@ migrate() {
 echo "==> Migrating"
 migrate php artisan migrate --database=migrator --force
 migrate php artisan m3een:audit-partitions --months=12 --database=migrator
+# Reference data (permission catalogue from config/m3een/permissions.php).
+# Safe on every deploy; without it a fresh database cannot create academies.
+migrate php artisan db:seed --class=PermissionCatalogSeeder --database=migrator --force
 
 echo "==> Restarting the app"
 docker compose up -d --remove-orphans $SERVICES

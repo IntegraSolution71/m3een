@@ -1769,5 +1769,8 @@
     "webhook.order.refunded": "استرداد مبلغ",
     "webhook.enrollment.created": "تسجيل جديد",
     "webhook.student.joined": "طالب جديد",
-    "webhook.results.released": "نشر النتائج"
+    "webhook.results.released": "نشر النتائج",
+    "Enable 2FA": "تفعيل التحقق بخطوتين",
+    "Disable 2FA": "إيقاف التحقق بخطوتين",
+    "Your role requires two-factor authentication. Turn it on below to use the rest of the site.": "دورك يتطلب التحقق بخطوتين. فعّله أدناه لتتمكن من استخدام باقي الموقع."
 }

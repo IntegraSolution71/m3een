@@ -71,7 +71,7 @@ export default function ManageTwoFactor(props: Props) {
                                     type="submit"
                                     disabled={processing}
                                 >
-                                    Disable 2FA
+                                    {t('Disable 2FA')}
                                 </Button>
                             )}
                         </Form>
@@ -104,7 +104,7 @@ export default function ManageTwoFactor(props: Props) {
                             >
                                 {({ processing }) => (
                                     <Button type="submit" disabled={processing}>
-                                        Enable 2FA
+                                        {t('Enable 2FA')}
                                     </Button>
                                 )}
                             </Form>

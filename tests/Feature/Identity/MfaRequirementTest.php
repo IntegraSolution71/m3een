@@ -30,6 +30,15 @@ class MfaRequirementTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_owner_two_factor_can_be_made_optional(): void
+    {
+        config(['m3een.mfa.owners' => false]);
+        $owner = User::factory()->create();
+        $a = $this->academy('alpha', owner: $owner);
+
+        $this->actingAs($owner)->get($this->host($a, '/dashboard'))->assertOk();
+    }
+
     public function test_an_owner_with_two_factor_gets_in(): void
     {
         $a = $this->academy('alpha');

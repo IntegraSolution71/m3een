@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/heading';
@@ -19,6 +19,9 @@ type Props = {
 
 export default function Security(props: Props) {
     const { t } = useTrans();
+    const { flash } = usePage().props;
+    const mfaRequired =
+        flash.status === 'mfa-required' && !props.twoFactorEnabled;
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -27,6 +30,27 @@ export default function Security(props: Props) {
             <Head title={t('Security settings')} />
 
             <h1 className="sr-only">{t('Security settings')}</h1>
+
+            {mfaRequired && (
+                <p
+                    role="alert"
+                    className="mb-6 rounded-md bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                >
+                    {t(
+                        'Your role requires two-factor authentication. Turn it on below to use the rest of the site.',
+                    )}
+                </p>
+            )}
+
+            {mfaRequired && (
+                <div className="mb-10">
+                    <ManageTwoFactor
+                        canManageTwoFactor={props.canManageTwoFactor}
+                        requiresConfirmation={props.requiresConfirmation}
+                        twoFactorEnabled={props.twoFactorEnabled}
+                    />
+                </div>
+            )}
 
             <div className="space-y-6">
                 <Heading
@@ -128,11 +152,13 @@ export default function Security(props: Props) {
                 </Form>
             </div>
 
-            <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
-            />
+            {!mfaRequired && (
+                <ManageTwoFactor
+                    canManageTwoFactor={props.canManageTwoFactor}
+                    requiresConfirmation={props.requiresConfirmation}
+                    twoFactorEnabled={props.twoFactorEnabled}
+                />
+            )}
         </>
     );
 }
