@@ -2,12 +2,11 @@
 
 How M3een runs on Hostinger VPS servers: production on **KVM 4**, staging on **KVM 2**, the same Docker Compose setup
 on both, Cloudflare in front, Bunny Stream for video, an S3-compatible bucket for academy files, and off-site
-PostgreSQL backups. Nothing here has been run against a real server yet; every step below that needs an account or a
-server is marked **(you)**.
+PostgreSQL backups. Every step below that needs an account or a server is marked **(you)**.
 
-> Status: the files in this branch were validated as far as possible without a server: `docker compose config`
-> passes, the PHP side is covered by tests, and the images are built by the `deploy` workflow on the pull request.
-> They have **not** been run end to end. Do the first deployment on staging and follow "First deployment checklist".
+> Status (14 December 2026): staging runs on `srv2146438` in pre-launch mode on m3een.io (see "Pre-launch staging on
+> m3een.io" below): local files, test video, no off-site backup yet. Production has not been set up. The restore drill and
+> the bucket-based setup below have not been run yet.
 
 ## The pieces
 

@@ -159,7 +159,7 @@ Every change to the catalogue, a subscription or an override is written to the a
 - **`marketing_tools` is a flag only.** There are no marketing tools yet (phase 8).
 - **API access is checked only when a token is created.** Tokens created before a downgrade keep working until they
   expire (90 days).
-- **Read-only refuses every change**, including a student submitting an exam or marking a lesson complete. Whether
-  students should keep learning during read-only is a product decision to confirm.
+- ~~Read-only refuses every change, including student work.~~ Changed on 2026-12-14 (phase 8): students in a read-only
+  academy can still take and submit exams and complete lessons.
 - No invoice PDF, tax (VAT) lines, multi-currency pricing or coupons. The invoice page is printable from the browser.
 - The prices, limits, trial length and grace periods are the unapproved draft. They need Bedaya's decision.

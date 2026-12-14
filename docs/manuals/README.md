@@ -18,5 +18,6 @@ from `lang/ar.json`; roles and permissions from `config/m3een/roles.php`.
 
 ## Screenshots
 
-`images/` holds screenshots taken from a local build during phase 3 (branding editor, academy home page, custom domain
-setup). The menu in them is shorter than today's. Screenshots from staging are still to be added.
+`images/` holds 20 screenshots in Arabic, taken on 14 December 2026 from a local copy of `main` with test data only
+(academy "أكاديمية النيل" at `nile.m3een.test`, fictional people, `example.test` addresses). They were not taken on
+staging, because staging holds the person's own test academy. The screens and menus are the same code.

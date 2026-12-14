@@ -18,6 +18,12 @@ see a menu item, your role does not include it; ask your academy's owner.
     - **Default language**: Arabic or English.
 3. Press **Create academy**. You are taken to your academy's own address, to the **Branding** page.
 
+![My academies](../images/central-my-academies.png)
+
+Your academy dashboard:
+
+![Academy dashboard](../images/owner-dashboard.png)
+
 Your academy starts on the **free trial** (14 days on staging; the length is a draft).
 
 One M3een account works in every academy. If you teach in one academy and study in another, you use the same e-mail
@@ -32,7 +38,7 @@ must turn it on before using the rest of the site.
 
 ## 2. Brand your academy (owner, academy admin)
 
-![Branding editor](../images/branding-editor.png)
+![Branding page](../images/owner-branding.png)
 
 **Branding** (الهوية):
 
@@ -49,13 +55,13 @@ The preview on the right shows your changes before you save.
 hero, text, features and call to action. Button links must be a page of your site or an `https://` address. Images
 inside pages are not supported yet.
 
-![Academy home page](../images/academy-home.png)
+![An academy home page](../images/site-home.png)
 
 ## 3. Your own domain (owner)
 
 Your academy always works at `name.m3een.io`. You can also use your own domain, for example `academy.example.com`.
 
-![Custom domain setup](../images/custom-domain-setup.png)
+![Domains page](../images/owner-domains.png)
 
 1. **Domains** (النطاقات) → add your domain.
 2. At your domain's DNS provider, add the two records the page shows:
@@ -76,6 +82,8 @@ can send yourself a test e-mail. Sending from your own domain is not available y
 
 ## 5. Courses
 
+![Courses list](../images/owner-courses.png)
+
 **Courses** (الدورات). Owners and admins manage all courses; branch managers manage their branch; teachers manage
 courses where they are the lead teacher; teaching assistants edit courses they are assigned to.
 
@@ -92,6 +100,8 @@ courses where they are the lead teacher; teaching assistants edit courses they a
 4. **Teachers**: add a lead teacher or assistants.
 5. **Publish** the course. Publishing counts against your plan's limit of published courses.
 
+![Course editor](../images/owner-course-editor.png)
+
 Categories and subjects are managed from the courses page (owner, admin).
 
 **Bundles** (الباقات): group several courses under one price. Buying or enrolling in a bundle enrols the student in
@@ -100,6 +110,8 @@ each course.
 > Staging note: video uploads use a test video service. Uploads look complete but no real video plays yet.
 
 ## 6. Students and parents
+
+![Students](../images/owner-students.png)
 
 - **Students** (الطلاب): the directory of your students, with profile (phone, birth date, grade, school), courses,
   progress, attendance and staff-only notes.
@@ -162,6 +174,8 @@ by e-mail.
 
 Students pay **your** merchant account. M3een takes no commission and never sees card numbers.
 
+![Payment gateways](../images/owner-gateways.png)
+
 1. **Payment gateways** (owner): connect Paymob, Fawry, Stripe or PayPal with your own credentials, in test or live
    mode. The page shows the webhook (callback) address to paste in your gateway's dashboard. Saving asks for your
    password again.
@@ -196,6 +210,8 @@ Students pay **your** merchant account. M3een takes no commission and never sees
 For academies of type **Institution**:
 
 - **Branches and departments**: create branches and their departments and pick a manager for each branch.
+  ![Staff page](../images/owner-staff.png)
+
 - **Staff** (الموظفون): invite people by e-mail with a role, and optionally a branch and department. The invitation
   link works once, for 7 days, and only for an account with the same verified e-mail. You can change roles and suspend
   members.
@@ -212,6 +228,8 @@ a role with more permissions than they have.
 ## 14. Your M3een plan
 
 **Plan and billing** (الباقة والفواتير), owner only for changes:
+
+![Plan and billing](../images/owner-billing.png)
 
 - See your plan, usage against each limit (with a warning near the limit), invoices and payments.
 - **Upgrade**: you pay the difference now (unused time on the current plan is credited).

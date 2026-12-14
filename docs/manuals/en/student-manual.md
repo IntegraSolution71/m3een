@@ -23,6 +23,10 @@ e-mail, password, appearance (light or dark) and turn on two-factor sign-in.
 
 ## 2. Find and join courses
 
+![Academy home page](../images/site-home.png)
+
+![Course page](../images/site-course.png)
+
 - **Courses** on the academy site: search, and filter by category or subject. Open a course to see its outline,
   teachers and price. Lessons marked as free preview can be watched before joining.
 - **Free course**: press **Enroll for free**.
@@ -33,6 +37,14 @@ e-mail, password, appearance (light or dark) and turn on two-factor sign-in.
 ## 3. Learn
 
 **My courses** (دوراتي) lists your courses with your progress.
+
+![My courses](../images/student-my-courses.png)
+
+![A lesson](../images/student-lesson.png)
+
+On a phone the lesson list moves under the lesson:
+
+![A lesson on a phone](../images/student-lesson-mobile.png)
 
 - Open a course to see its lessons. Watch videos, read text lessons and download files.
 - Press **Mark as complete** when you finish a lesson. Completing every lesson completes the course.
@@ -83,6 +95,8 @@ on a paid order. Your academy decides on refunds. An unpaid order expires after 
 **Notifications** (الإشعارات) shows messages from your academy (announcements, live sessions, marks, results,
 payments). The number in the menu is how many you have not read.
 
+![Notifications](../images/student-notifications.png)
+
 On the same page you can:
 
 - choose which notifications are also sent to you by e-mail, or turn e-mail off;
@@ -95,6 +109,8 @@ Your academy links your account to your child's. You need your own M3een account
 give the academy the e-mail you used.
 
 **My children** (أبنائي) then shows, for each linked child:
+
+![My children](../images/parent-children.png)
 
 - their courses and progress;
 - classes and attendance;

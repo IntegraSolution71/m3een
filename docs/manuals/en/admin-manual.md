@@ -57,6 +57,8 @@ The language switcher (Arabic / English) is at the top of every page.
 
 ## 3. Academies
 
+![Academies](../images/admin-academies.png)
+
 **Academies** lists every academy with its address (`name.m3een.io`), type (individual teacher or institution), owner,
 plan, subscription state and simple counts.
 
@@ -123,6 +125,8 @@ account; M3een never holds that money.
 
 ### Plans
 
+![Plans](../images/admin-plans.png)
+
 **Plans** holds the catalogue: Free Trial, Basic, Professional, Business, Enterprise.
 
 > The prices and limits in staging are **drafts** (Trial 14 days; Basic 699 EGP/month; Professional 1,799 EGP;
@@ -176,6 +180,8 @@ revenue and cannot be edited or deleted.
   IP blocking yet.
 
 ## 10. Platform settings (Super Admin)
+
+![Platform settings](../images/admin-settings.png)
 
 - New academies open or closed.
 - Which academy types can sign up by themselves (individual teacher, institution).
