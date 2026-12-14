@@ -17,7 +17,7 @@ FROM node:${NODE_VERSION}-bookworm-slim AS node
 FROM php:${PHP_VERSION}-fpm-bookworm AS base
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends libpq5 libicu72 libzip4 libpq-dev libicu-dev libzip-dev unzip; \
+    apt-get install -y --no-install-recommends libpq5 libicu72 libzip4 procps libpq-dev libicu-dev libzip-dev unzip; \
     docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql intl zip bcmath pcntl opcache exif; \
     pecl install redis; \
     docker-php-ext-enable redis; \

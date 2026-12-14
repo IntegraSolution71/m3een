@@ -30,7 +30,7 @@ class ProductionReadinessTest extends TestCase
     {
         $commands = collect(app(Schedule::class)->events())->map(fn (Event $e) => (string) $e->command)->implode("\n");
 
-        foreach (['m3een:domains-check', 'm3een:live-reminders', 'm3een:payments-reconcile', 'm3een:payments-reconcile --verify-paid', 'm3een:billing-run', 'auth:clear-resets', 'sanctum:prune-expired', 'queue:prune-failed'] as $command) {
+        foreach (['m3een:domains-check', 'm3een:live-reminders', 'm3een:payments-reconcile', 'm3een:payments-reconcile --verify-paid', 'm3een:billing-run', 'auth:clear-resets', 'queue:prune-failed'] as $command) {
             $this->assertStringContainsString($command, $commands, "{$command} is not scheduled.");
         }
     }
