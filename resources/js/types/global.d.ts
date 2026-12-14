@@ -17,6 +17,7 @@ export type Academy = {
 /** An academy's white-label brand, shared on its own host (see Theme.php). */
 export type Brand = {
     name: string;
+    template: 'classic' | 'bold' | 'minimal' | 'school' | 'creator';
     tagline: string | null;
     logoUrl: string | null;
     faviconUrl: string | null;

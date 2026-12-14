@@ -1,7 +1,11 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { ImageUp, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { useEffect } from 'react';
 import { Field, selectClass, textareaClass } from '@/components/academy/field';
+import type { SiteTemplate } from '@/components/academy/site/types';
+import type { TemplateOption } from '@/components/academy/template-gallery';
+import { TemplateGallery } from '@/components/academy/template-gallery';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,6 +39,7 @@ type Settings = {
     contact_address: string | null;
     show_m3een_footer: boolean;
     social_links: Record<string, string>;
+    site_template: SiteTemplate;
 };
 
 type Props = {
@@ -44,6 +49,7 @@ type Props = {
     socialNetworks: string[];
     limits: { logoKb: number; faviconKb: number; heroKb: number };
     canHideFooter: boolean;
+    templates: TemplateOption[];
 };
 
 /** The academy's brand: identity, colours, fonts, contact details. */
@@ -54,6 +60,7 @@ export default function Branding({
     socialNetworks,
     limits,
     canHideFooter,
+    templates,
 }: Props) {
     const { t } = useTrans();
     const { flash, errors: pageErrors } = usePage().props as unknown as {
@@ -75,6 +82,27 @@ export default function Branding({
         footer_about: settings.footer_about ?? '',
         social_links: { ...settings.social_links },
     });
+
+    // Taking a template's colours and fonts changes them on the server;
+    // show the new values here too.
+    const { setData } = form;
+    useEffect(() => {
+        setData((d) => ({
+            ...d,
+            primary_color: settings.primary_color,
+            secondary_color: settings.secondary_color,
+            accent_color: settings.accent_color,
+            heading_font: settings.heading_font,
+            body_font: settings.body_font,
+        }));
+    }, [
+        setData,
+        settings.primary_color,
+        settings.secondary_color,
+        settings.accent_color,
+        settings.heading_font,
+        settings.body_font,
+    ]);
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -117,6 +145,11 @@ export default function Branding({
                             {t('Saved.')}
                         </p>
                     )}
+
+                    <TemplateGallery
+                        current={settings.site_template}
+                        templates={templates}
+                    />
 
                     <Card>
                         <CardHeader>

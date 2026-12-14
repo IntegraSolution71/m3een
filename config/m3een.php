@@ -39,6 +39,41 @@ return [
         'public_pricing' => false,
     ],
 
+    /*
+    | Ready-made website templates for academy sites. Each one changes the
+    | design of every public page; content stays the same. "style" is what
+    | the owner may apply with the template (colours and fonts), and "order"
+    | is the homepage section order it suggests (types not listed keep their
+    | place at the end). Keys must match the academy_settings CHECK.
+    */
+    'site_templates' => [
+        'classic' => [
+            'for' => ['individual', 'institution'],
+            'style' => ['primary_color' => '#0F766E', 'secondary_color' => '#2563EB', 'accent_color' => '#F59E0B', 'heading_font' => 'ibm-plex-sans-arabic', 'body_font' => 'ibm-plex-sans-arabic'],
+            'order' => ['promo', 'hero', 'categories', 'courses', 'teachers', 'features', 'steps', 'stats', 'testimonials', 'faq', 'cta'],
+        ],
+        'bold' => [
+            'for' => ['individual', 'institution'],
+            'style' => ['primary_color' => '#7C3AED', 'secondary_color' => '#DB2777', 'accent_color' => '#FACC15', 'heading_font' => 'cairo', 'body_font' => 'tajawal'],
+            'order' => ['promo', 'hero', 'stats', 'courses', 'categories', 'features', 'testimonials', 'teachers', 'steps', 'faq', 'cta'],
+        ],
+        'minimal' => [
+            'for' => ['individual', 'institution'],
+            'style' => ['primary_color' => '#111827', 'secondary_color' => '#2563EB', 'accent_color' => '#2563EB', 'heading_font' => 'ibm-plex-sans-arabic', 'body_font' => 'ibm-plex-sans-arabic'],
+            'order' => ['promo', 'hero', 'courses', 'features', 'teachers', 'testimonials', 'categories', 'steps', 'stats', 'faq', 'cta'],
+        ],
+        'school' => [
+            'for' => ['institution'],
+            'style' => ['primary_color' => '#1E3A8A', 'secondary_color' => '#B45309', 'accent_color' => '#F59E0B', 'heading_font' => 'noto-kufi-arabic', 'body_font' => 'ibm-plex-sans-arabic'],
+            'order' => ['promo', 'hero', 'stats', 'categories', 'courses', 'features', 'teachers', 'steps', 'testimonials', 'faq', 'cta'],
+        ],
+        'creator' => [
+            'for' => ['individual'],
+            'style' => ['primary_color' => '#BE185D', 'secondary_color' => '#7C3AED', 'accent_color' => '#F97316', 'heading_font' => 'cairo', 'body_font' => 'ibm-plex-sans-arabic'],
+            'order' => ['promo', 'hero', 'courses', 'testimonials', 'features', 'steps', 'stats', 'categories', 'teachers', 'faq', 'cta'],
+        ],
+    ],
+
     'reserved_slugs' => [
         'app', 'admin', 'api', 'www', 'mail', 'smtp', 'imap', 'pop', 'ftp', 'cdn',
         'static', 'assets', 'media', 'files', 'help', 'support', 'docs', 'status',

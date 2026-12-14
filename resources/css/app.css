@@ -245,3 +245,101 @@
         @apply py-10 md:py-16;
     }
 }
+
+/* ------------------------------------------------------------------
+   Academy website templates (config m3een.site_templates). The site
+   layout, sign-in screens and the page editor's preview carry
+   data-site-template; components switch their layout with
+   useSiteTemplate(), and the rules below change the look shared by every
+   page: corner rounding, shadows, section backgrounds and the footer.
+   Unlayered on purpose, so they win over Tailwind's utilities.
+   ------------------------------------------------------------------ */
+.site-footer {
+    --f-bg: #0e1733;
+    --f-fg: #ffffff;
+    --f-muted: rgb(255 255 255 / 0.7);
+    --f-chip: rgb(255 255 255 / 0.1);
+    --f-chip-hover: rgb(255 255 255 / 0.2);
+    --f-line: rgb(255 255 255 / 0.1);
+}
+
+[data-site-template='bold'] {
+    --radius: 1rem;
+}
+
+[data-site-template='bold'] .site-footer {
+    --f-bg: var(--brand-primary);
+    --f-fg: var(--brand-primary-foreground);
+    --f-muted: color-mix(
+        in srgb,
+        var(--brand-primary-foreground) 78%,
+        transparent
+    );
+    --f-chip: color-mix(
+        in srgb,
+        var(--brand-primary-foreground) 14%,
+        transparent
+    );
+    --f-chip-hover: color-mix(
+        in srgb,
+        var(--brand-primary-foreground) 24%,
+        transparent
+    );
+    --f-line: color-mix(
+        in srgb,
+        var(--brand-primary-foreground) 18%,
+        transparent
+    );
+}
+
+/* Bold: every other homepage section sits on a full-width tinted band. */
+[data-site-template='bold']
+    main
+    section[data-block]:nth-of-type(even):not([data-block='hero']):not(
+        [data-block='promo']
+    ) {
+    background: color-mix(in srgb, var(--brand-primary) 6%, var(--background));
+    box-shadow: 0 0 0 100vmax
+        color-mix(in srgb, var(--brand-primary) 6%, var(--background));
+    clip-path: inset(0 -100vmax);
+}
+
+[data-site-template='bold'] main h2[data-brand-heading] {
+    font-weight: 800;
+}
+
+[data-site-template='minimal'] {
+    --radius: 0.375rem;
+    --background: #ffffff;
+}
+
+[data-site-template='minimal'] [class*='shadow'] {
+    box-shadow: none;
+}
+
+[data-site-template='minimal'] [data-test='course-card']:hover {
+    transform: none;
+    border-color: var(--brand-primary);
+}
+
+[data-site-template='minimal'] .site-footer {
+    --f-bg: var(--background);
+    --f-fg: var(--foreground);
+    --f-muted: var(--muted-foreground);
+    --f-chip: var(--muted);
+    --f-chip-hover: var(--border);
+    --f-line: var(--border);
+    border-top: 1px solid var(--border);
+}
+
+[data-site-template='school'] {
+    --radius: 0.375rem;
+}
+
+[data-site-template='school'] .site-footer {
+    --f-bg: color-mix(in srgb, var(--brand-primary) 82%, #000000);
+}
+
+[data-site-template='creator'] {
+    --radius: 1.125rem;
+}

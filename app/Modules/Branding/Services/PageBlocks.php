@@ -180,4 +180,25 @@ class PageBlocks
 
         return $rows;
     }
+
+    /**
+     * The same blocks in a template's suggested order. Nothing is added or
+     * removed; types the order does not name, and repeats of a type, keep
+     * their relative order after the named ones.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @param  list<string>  $order
+     * @return list<array<string, mixed>>
+     */
+    public static function arrange(array $blocks, array $order): array
+    {
+        $rank = array_flip($order);
+        $keyed = [];
+        foreach ($blocks as $i => $block) {
+            $keyed[] = [$rank[$block['type'] ?? ''] ?? count($order), $i, $block];
+        }
+        usort($keyed, fn (array $a, array $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+
+        return array_map(fn (array $k) => $k[2], $keyed);
+    }
 }

@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $show_m3een_footer
  * @property string|null $ga_measurement_id
  * @property string|null $meta_pixel_id
+ * @property string $site_template
  */
 class AcademySettings extends Model
 {
@@ -50,11 +51,12 @@ class AcademySettings extends Model
         'tagline', 'description', 'primary_color', 'accent_color', 'heading_font', 'body_font',
         'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
         'email_from_name', 'email_reply_to', 'show_m3een_footer', 'ga_measurement_id', 'meta_pixel_id',
-        'secondary_color', 'footer_about', 'show_in_showcase',
+        'secondary_color', 'footer_about', 'show_in_showcase', 'site_template',
     ];
 
     protected $attributes = [
         'social_links' => '{}',
+        'site_template' => 'classic',
     ];
 
     protected function casts(): array
@@ -82,6 +84,24 @@ class AcademySettings extends Model
     public function heroImage(): BelongsTo
     {
         return $this->belongsTo(StoredFile::class, 'hero_image_file_id');
+    }
+
+    /**
+     * The website templates this kind of academy may choose, from config
+     * m3een.site_templates.
+     *
+     * @return list<string>
+     */
+    public static function templatesFor(string $tenantType): array
+    {
+        $keys = [];
+        foreach ((array) config('m3een.site_templates') as $key => $template) {
+            if (in_array($tenantType, $template['for'] ?? [], true)) {
+                $keys[] = (string) $key;
+            }
+        }
+
+        return $keys;
     }
 
     /** The settings row of the academy in scope, created with defaults if missing. */

@@ -5,6 +5,8 @@ namespace App\Modules\Branding\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Branding\Models\AcademySettings;
+use App\Modules\Branding\Models\Page;
+use App\Modules\Branding\Services\PageBlocks;
 use App\Modules\Branding\Services\Theme;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Files\Services\TenantFileStore;
@@ -41,11 +43,13 @@ class BrandingController extends Controller
                     'footer_about', 'show_in_showcase',
                 ]),
                 'secondary_color' => $settings->secondary_color ?? '#2563EB',
+                'site_template' => $settings->site_template ?? 'classic',
                 'social_links' => (object) ($settings->social_links ?? []),
             ],
             'preview' => $theme->forAcademy($context->require(), $settings),
             'canHideFooter' => $theme->canHideFooter($context->require()),
             'fonts' => self::fonts(),
+            'templates' => self::templates($context->require()->type),
             'socialNetworks' => AcademySettings::SOCIAL_NETWORKS,
             'limits' => [
                 'logoKb' => config('m3een.branding.logo_max_kb'),
@@ -65,6 +69,58 @@ class BrandingController extends Controller
         }
 
         return $fonts;
+    }
+
+    /**
+     * The templates this academy may choose, with what each one suggests.
+     *
+     * @return list<array{key: string, style: array<string, string>, order: list<string>}>
+     */
+    private static function templates(string $tenantType): array
+    {
+        $all = (array) config('m3een.site_templates');
+
+        return array_map(fn (string $key) => [
+            'key' => $key,
+            'style' => $all[$key]['style'],
+            'order' => $all[$key]['order'],
+        ], AcademySettings::templatesFor($tenantType));
+    }
+
+    /**
+     * Switches the website template. Content is never touched; optionally
+     * the template's colours and fonts are applied, and the homepage
+     * sections (every language) are put in the template's suggested order.
+     */
+    public function template(Request $request, TenantContext $context): RedirectResponse
+    {
+        $this->authorize('settings.manage');
+
+        $tenant = $context->require();
+        $data = $request->validate([
+            'template' => ['required', 'string', Rule::in(AcademySettings::templatesFor($tenant->type))],
+            'apply_style' => ['boolean'],
+            'arrange_home' => ['boolean'],
+        ]);
+        $template = config('m3een.site_templates.'.$data['template']);
+
+        DB::transaction(function () use ($data, $template) {
+            $settings = AcademySettings::current();
+            $settings->fill(['site_template' => $data['template']]);
+            if ($data['apply_style'] ?? false) {
+                $settings->fill($template['style']);
+            }
+            $settings->save();
+
+            if ($data['arrange_home'] ?? false) {
+                foreach (Page::query()->where('slug', 'home')->get() as $page) {
+                    $page->blocks = PageBlocks::arrange($page->blocks, $template['order']);
+                    $page->save();
+                }
+            }
+        });
+
+        return back()->with('status', 'template-saved');
     }
 
     public function update(Request $request, TenantContext $context): RedirectResponse

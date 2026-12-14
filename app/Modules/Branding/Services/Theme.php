@@ -21,6 +21,8 @@ class Theme
 
         return [
             'name' => $tenant->name,
+            // The ready-made website design; every public page follows it.
+            'template' => $settings->site_template ?? 'classic',
             'tagline' => $settings->tagline,
             'logoUrl' => $this->assetUrl($settings->logo_file_id),
             'faviconUrl' => $this->assetUrl($settings->favicon_file_id),

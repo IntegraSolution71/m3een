@@ -17,6 +17,7 @@ import { useMemo, useState } from 'react';
 import { Field, selectClass, textareaClass } from '@/components/academy/field';
 import { AcademySections } from '@/components/academy/site/sections';
 import type {
+    SiteTemplate,
     CategoryData,
     CourseCardData,
     PageBlock,
@@ -28,6 +29,7 @@ import type {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useSiteTemplate } from '@/hooks/use-site-template';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
@@ -121,10 +123,20 @@ const starter = (type: SectionType): PageBlock => {
  * What a data section shows in the preview. Mirrors SiteSections.php, from
  * the catalogue the server sent for this academy.
  */
-function previewData(block: PageBlock, catalog: Catalog): SectionData {
+function previewData(
+    block: PageBlock,
+    catalog: Catalog,
+    template: SiteTemplate,
+): SectionData {
     const limit = block.limit ?? 8;
 
     switch (block.type) {
+        case 'hero':
+            return template === 'creator'
+                ? { lead: catalog.teachers[0] ?? null }
+                : template === 'school'
+                  ? { stats: catalog.stats }
+                  : null;
         case 'categories':
             return { categories: catalog.categories.slice(0, limit) };
         case 'courses': {
@@ -204,6 +216,7 @@ export default function EditPage({
 }: Props) {
     const { t } = useTrans();
     const { flash } = usePage().props;
+    const template = useSiteTemplate();
     const form = useForm<FormData>(page);
     const errors = form.errors as Record<string, string>;
     const dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -217,8 +230,8 @@ export default function EditPage({
 
     const shown = useMemo(() => visible(form.data.blocks), [form.data.blocks]);
     const data = useMemo(
-        () => shown.map((b) => previewData(b, catalog)),
-        [shown, catalog],
+        () => shown.map((b) => previewData(b, catalog, template)),
+        [shown, catalog, template],
     );
 
     const setBlock = (i: number, patch: Partial<PageBlock>) =>
@@ -535,6 +548,7 @@ export default function EditPage({
                     <div className="overflow-hidden rounded-2xl border bg-muted/50">
                         <div
                             data-test="page-preview"
+                            data-site-template={template}
                             lang={locale}
                             dir={dir}
                             className={cn(
