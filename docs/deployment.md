@@ -95,7 +95,9 @@ ufw default deny incoming && ufw allow from <your IP> to any port 22 && ufw enab
 # Secrets: letters and digits only (they are written into SQL by the init script)
 cd /opt/m3een
 for s in postgres_password migrator_password app_password; do openssl rand -hex 24 > secrets/$s; done
-chmod 600 secrets/* && chown deploy secrets/*
+# 644, not 600: Docker mounts these files into the postgres container as they are, and its
+# postgres user must read them. The secrets directory (750, deploy) keeps other host users out.
+chmod 644 secrets/* && chown deploy secrets/*
 
 # Settings
 cp production.env.example .env   # or staging.env.example; fill it in
@@ -187,8 +189,12 @@ second domain.
   tunnel token and a new `APP_KEY` from `secrets/` without showing them. It refuses to overwrite an existing `.env`.
 - nginx needs `tls/origin.pem` and `tls/origin.key`. Behind the tunnel a self-signed pair is enough (verification is
   off for the hop inside the Docker network); a Cloudflare Origin CA certificate can replace it later.
-- Pulling the images from GHCR needs `docker login ghcr.io` as `deploy` with a token that has `read:packages`, unless
-  the packages are made public.
+- The images on GHCR are public (checked 2026-12-14 with an anonymous pull token), so no `docker login` is needed.
+- First deployment done 2026-12-14 (tag `1b5a175…`): all containers healthy, 3iada.net still answering 200, about
+  230 MB used by M3een at idle. It failed once first because the secret files were mode 600 (postgres could not read
+  them; fixed above) and left a half-initialised database volume, which had to be removed before the retry.
+- `docker compose` commands typed by hand need the running tag:
+  `export M3EEN_IMAGE_TAG=$(cat .deployed-tag)` first (deploy.sh sets it itself).
 
 ## Deploying
 
