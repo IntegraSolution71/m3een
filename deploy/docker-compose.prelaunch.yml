@@ -1,0 +1,56 @@
+# Pre-launch staging WITHOUT off-site storage yet (no R2/S3 bucket).
+# Layered after docker-compose.yml (and docker-compose.shared.yml):
+#
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml:docker-compose.prelaunch.yml
+#   M3EEN_FILES_DISK=local
+#   FILESYSTEM_DISK=local
+#   BACKUP_S3_BUCKET=unused-prelaunch    (the same for _ENDPOINT, _KEY,
+#   BACKUP_S3_SECRET and BACKUP_CIPHER_PASS: docker-compose.yml insists they
+#   are set, this file makes sure they are never used)
+#
+# What changes:
+#   - Academy files are kept in the named volume "files" on this server
+#     (storage/app), served only through the app as before.
+#   - PostgreSQL WAL archiving to S3 (pgBackRest) is OFF, so BACKUP_S3_* are
+#     not needed. There is NO off-site backup in this mode: test data only.
+#     Remove this file from COMPOSE_FILE once the buckets exist, and set the
+#     BACKUP_S3_* and AWS_* values (docs/deployment.md).
+
+x-files: &files
+    volumes:
+        - files:/var/www/html/storage/app
+
+services:
+    app: *files
+    worker: *files
+    scheduler: *files
+
+    postgres:
+        environment: !override
+            POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+            M3EEN_DATABASES: m3een
+            M3EEN_MIGRATOR_PASSWORD_FILE: /run/secrets/migrator_password
+            M3EEN_APP_PASSWORD_FILE: /run/secrets/app_password
+        command: !override
+            - postgres
+            - -c
+            - shared_buffers=${PG_SHARED_BUFFERS:-4GB}
+            - -c
+            - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-10GB}
+            - -c
+            - work_mem=${PG_WORK_MEM:-16MB}
+            - -c
+            - maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-512MB}
+            - -c
+            - max_connections=${PG_MAX_CONNECTIONS:-100}
+            - -c
+            - archive_mode=off
+            - -c
+            - max_wal_size=2GB
+            - -c
+            - log_min_duration_statement=1000
+            - -c
+            - log_connections=off
+
+volumes:
+    files:

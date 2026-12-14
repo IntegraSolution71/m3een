@@ -170,6 +170,26 @@ server config, so the tunnel is the default.
 Nothing in this setup restarts the server, changes its OS, or touches `/etc/nginx`, `/etc/apache2` or 3iada's files.
 Do not use hPanel's **Change OS** or **Reboot** on this server for M3een work.
 
+#### Pre-launch staging on m3een.io (current setup)
+
+Decided 2026-12-14: until launch, staging runs directly on **m3een.io** (`app.`, `admin.`, `<slug>.m3een.io`) on
+`srv2146438`, with test data only. Before the public launch, wipe it and move testing to `staging.m3een.io` or a
+second domain.
+
+- Cloudflare tunnel `m3een-staging-srv2146438` has routes `app.m3een.io`, `admin.m3een.io` and `*.m3een.io` →
+  `https://web:443`, with certificate verification off and "Match SNI to host" on. Cloudflare created the DNS records.
+  The apex `m3een.io` and `www` still point at Hostinger's parking page.
+- No bucket, mail provider or Bunny library exists yet, so `.env` comes from `deploy/staging-m3een-io.env.example`:
+  files on the server (`files` volume), mail to the log, fake video, and **no off-site database backup**
+  (`deploy/docker-compose.prelaunch.yml` turns WAL archiving off). Drop the pre-launch file from `COMPOSE_FILE` once
+  the buckets exist.
+- `deploy/make-env.sh staging-m3een-io.env.example` (in `/opt/m3een`) writes `.env` and fills `DB_PASSWORD`, the
+  tunnel token and a new `APP_KEY` from `secrets/` without showing them. It refuses to overwrite an existing `.env`.
+- nginx needs `tls/origin.pem` and `tls/origin.key`. Behind the tunnel a self-signed pair is enough (verification is
+  off for the hop inside the Docker network); a Cloudflare Origin CA certificate can replace it later.
+- Pulling the images from GHCR needs `docker login ghcr.io` as `deploy` with a token that has `read:packages`, unless
+  the packages are made public.
+
 ## Deploying
 
 - **Staging:** automatic. Every push to `main` runs the tests; when they pass, `deploy` builds

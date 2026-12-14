@@ -147,7 +147,7 @@ jobs:
           # Only the compose file and scripts are copied; .env, secrets and
           # tls stay on the server.
           scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
-            deploy/docker-compose.yml deploy/docker-compose.shared.yml deploy/deploy.sh deploy/backup.sh deploy/cloudflare-ips.sh \
+            deploy/docker-compose.yml deploy/docker-compose.shared.yml deploy/docker-compose.prelaunch.yml deploy/deploy.sh deploy/backup.sh deploy/cloudflare-ips.sh \
             "$DEPLOY_USER@$DEPLOY_HOST:/opt/m3een/"
           if [ -n "$GHCR_TOKEN" ]; then
             printf '%s' "$GHCR_TOKEN" | $SSH "$DEPLOY_USER@$DEPLOY_HOST" "docker login ghcr.io -u m3een-deploy --password-stdin"
