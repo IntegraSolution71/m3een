@@ -3,16 +3,11 @@
 namespace App\Modules\Identity\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Billing\Services\Entitlements;
-use App\Modules\Billing\Services\UsageMeter;
 use App\Modules\Identity\Authorization\Authorizer;
-use App\Modules\Identity\Authorization\ResourceScope;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Models\MembershipRole;
 use App\Modules\Identity\Models\Role;
-use App\Modules\Identity\Services\MembershipService;
-use App\Modules\Organization\Models\Branch;
-use App\Modules\Organization\Models\Department;
+use App\Modules\Organization\Services\StaffRoles;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,7 +47,7 @@ class MemberController extends Controller
         return response()->json(['data' => $this->present($membership->load(['user:id,name,email', 'roleAssignments.role:id,key']))]);
     }
 
-    public function assignRole(Request $request, Membership $membership, MembershipService $service): JsonResponse
+    public function assignRole(Request $request, Membership $membership, StaffRoles $roles): JsonResponse
     {
         $data = $request->validate([
             'role' => ['required', 'string', Rule::exists(Role::class, 'key')->where('tenant_id', $this->context->id())],
@@ -60,58 +55,16 @@ class MemberController extends Controller
             'department_id' => ['nullable', 'uuid'],
         ]);
 
-        // Ids from the body are looked up inside this academy only, so
-        // another academy's branch is simply "not found".
-        $branchId = isset($data['branch_id']) ? Branch::query()->whereKey($data['branch_id'])->firstOrFail()->id : null;
-        $departmentId = isset($data['department_id']) ? Department::query()->whereKey($data['department_id'])->firstOrFail()->id : null;
-
-        if ($departmentId !== null && $branchId === null) {
-            $branchId = Department::query()->findOrFail($departmentId)->branch_id;
-        }
-
-        $current = $this->currentMembership($request);
-
-        $allowed = $branchId === null
-            ? $this->authorizer->allowsEverywhere($current, 'staff.manage')
-            : $this->authorizer->allows($current, 'staff.manage', ResourceScope::branch($branchId, $departmentId));
-        abort_unless($allowed, 403);
-
-        // Only the owner can make someone an owner.
-        abort_if($data['role'] === 'owner' && ! $current->hasRole('owner'), 403);
-
-        // Seats on the plan: teachers, and other staff (the owner is free).
-        $seat = match (true) {
-            $data['role'] === 'teacher' => ['max_teachers', ['teacher']],
-            in_array($data['role'], UsageMeter::STAFF_ROLES, true) => ['max_staff', UsageMeter::STAFF_ROLES],
-            default => null,
-        };
-        if ($seat !== null && ! $membership->hasRole('owner') && ! array_intersect($membership->roleKeys(), $seat[1])) {
-            app(Entitlements::class)->ensureRoom($seat[0]);
-        }
-
-        $assignment = $service->assign($membership, $data['role'], $branchId, $departmentId);
+        $assignment = $roles->assign($this->currentMembership($request), $membership, $data['role'], $data['branch_id'] ?? null, $data['department_id'] ?? null);
 
         return response()->json(['data' => ['id' => $assignment->id]], 201);
     }
 
-    public function removeRole(Request $request, Membership $membership, MembershipRole $assignment): Response
+    public function removeRole(Request $request, Membership $membership, MembershipRole $assignment, StaffRoles $roles): Response
     {
         abort_unless($assignment->membership_id === $membership->id, 404);
 
-        $current = $this->currentMembership($request);
-        $allowed = $assignment->branch_id === null
-            ? $this->authorizer->allowsEverywhere($current, 'staff.manage')
-            : $this->authorizer->allows($current, 'staff.manage', ResourceScope::branch($assignment->branch_id, $assignment->department_id));
-        abort_unless($allowed, 403);
-
-        $role = Role::query()->findOrFail($assignment->role_id);
-        if ($role->key === 'owner') {
-            abort_unless($current->hasRole('owner'), 403);
-            // An academy always keeps at least one owner.
-            abort_if(MembershipRole::query()->where('role_id', $role->id)->count() <= 1, 422, __('An academy needs at least one owner.'));
-        }
-
-        $assignment->delete();
+        $roles->remove($this->currentMembership($request), $assignment);
 
         return response()->noContent();
     }

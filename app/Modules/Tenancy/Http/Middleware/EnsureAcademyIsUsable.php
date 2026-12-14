@@ -15,12 +15,13 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Signing in and the billing pages stay open in every state, so the owner
  * can always pay and bring the academy back (the billing controllers check
- * the person's permission themselves).
+ * the person's permission themselves). So do M3een support tickets and
+ * support access, so an academy in any state can reach M3een support.
  */
 class EnsureAcademyIsUsable
 {
     public const array ALWAYS_OPEN = [
-        'manage.billing.*', 'login', 'login.*', 'logout', 'academy.handoff', 'two-factor.*',
+        'manage.billing.*', 'manage.support.*', 'manage.support-access.*', 'login', 'login.*', 'logout', 'academy.handoff', 'two-factor.*',
         'password.confirm', 'password.confirm.*', 'password.confirmation', 'locale.update',
     ];
 

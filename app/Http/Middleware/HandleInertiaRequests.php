@@ -8,6 +8,7 @@ use App\Modules\Branding\Services\Theme;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Models\PlatformStaff;
 use App\Modules\Notifications\Models\Notification;
+use App\Modules\Platform\Services\PlatformSettings;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
@@ -100,6 +101,12 @@ class HandleInertiaRequests extends Middleware
                 'status' => fn () => $request->session()->get('status'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // A notice set by M3een staff (admin.m3een.io/settings/platform).
+            'platformBanner' => function () use ($locale) {
+                $banner = app(PlatformSettings::class)->get('banner');
+
+                return is_array($banner) ? ($banner[$locale] ?? $banner['en'] ?? $banner['ar'] ?? null) : null;
+            },
         ];
     }
 

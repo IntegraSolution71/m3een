@@ -20,6 +20,7 @@ return [
     // Academy: people and structure
     'staff.manage' => ['academy', 'identity', 'Manage staff and role assignments', 'إدارة الموظفين وتعيين الأدوار'],
     'branches.manage' => ['academy', 'organization', 'Manage branches and departments', 'إدارة الفروع والأقسام'],
+    'roles.manage' => ['academy', 'identity', 'Create roles and change what each role may do', 'إنشاء الأدوار وتعديل صلاحياتها'],
     'students.manage' => ['academy', 'students', 'Manage students and enrollments', 'إدارة الطلاب والتسجيلات'],
     'students.view' => ['academy', 'students', 'View students and enrollments', 'عرض الطلاب والتسجيلات'],
     'guardians.manage' => ['academy', 'students', 'Manage parent and child links', 'إدارة روابط أولياء الأمور'],
@@ -55,6 +56,7 @@ return [
     'exports.run' => ['academy', 'reporting', 'Export data', 'تصدير البيانات'],
     'exports.financial' => ['academy', 'reporting', 'Export financial data', 'تصدير البيانات المالية'],
     'audit.view' => ['academy', 'audit', 'View the audit log', 'عرض سجل التدقيق'],
+    'support.tickets' => ['academy', 'support', 'Contact M3een support (own tickets, or all with scope all)', 'التواصل مع دعم مَعين'],
     'support_access.approve' => ['academy', 'audit', 'Approve Bedaya support access', 'الموافقة على وصول دعم مَعين'],
 
     // Platform (Bedaya staff)
