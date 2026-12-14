@@ -3,6 +3,7 @@
 namespace App\Modules\Branding\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Analytics\Services\PageViews;
 use App\Modules\Branding\Models\Page;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,6 +16,8 @@ class SiteController extends Controller
 {
     public function home(): Response
     {
+        app(PageViews::class)->record(request(), 'home');
+
         return $this->page('home');
     }
 

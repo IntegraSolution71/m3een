@@ -3,6 +3,7 @@
 namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Analytics\Services\PageViews;
 use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\BundleItem;
 use App\Modules\Courses\Models\Course;
@@ -72,6 +73,9 @@ class CatalogController extends Controller
         $course = Course::query()->where('slug', $slug)->firstOrFail();
         $me = $this->access->membership($request->user()?->id);
         $staff = $this->access->canEdit($me, $course);
+        if (! $staff && $course->isOpenToVisitors()) {
+            app(PageViews::class)->record($request, 'course', $course->id);
+        }
         $enrollment = $this->access->enrollmentOf($me, $course);
 
         // Drafts and private courses exist only for their staff and students.

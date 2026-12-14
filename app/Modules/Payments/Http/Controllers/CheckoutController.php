@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Identity\Services\MembershipService;
+use App\Modules\Marketing\Models\MarketingLink;
 use App\Modules\Payments\Services\CheckoutService;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -43,10 +45,26 @@ class CheckoutController extends Controller
 
     private function start(Request $request, Course|Bundle $item, MembershipService $memberships): Response
     {
-        $data = $request->validate(['provider' => ['nullable', 'string', 'in:paymob,fawry,stripe,paypal']]);
+        $data = $request->validate([
+            'provider' => ['nullable', 'string', 'in:paymob,fawry,stripe,paypal'],
+            'coupon' => ['nullable', 'string', 'max:32'],
+        ]);
 
         $me = DB::transaction(fn () => $this->context->membershipFor($request->user()->id) ?? $memberships->joinAsStudent($request->user()));
-        $order = $this->checkout->start($me, $item, $data['provider'] ?? null, App::getLocale());
+        $link = $request->cookie(MarketingLink::COOKIE);
+        $order = $this->checkout->start(
+            $me,
+            $item,
+            $data['provider'] ?? null,
+            App::getLocale(),
+            $data['coupon'] ?? null,
+            is_string($link) && Str::isUuid($link) ? $link : null,
+        );
+
+        // A coupon that covered the whole price: enrolled already.
+        if ($order === null) {
+            return redirect()->route('learn.index')->with('status', 'enrolled-with-coupon');
+        }
 
         // The hosted page is on the gateway's own site.
         return Inertia::location((string) $order->checkout_url);

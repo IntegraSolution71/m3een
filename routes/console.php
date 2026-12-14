@@ -22,3 +22,7 @@ Schedule::command('m3een:payments-reconcile --verify-paid')->dailyAt('03:30')->w
 // M3een subscriptions: trial ends, renewal invoices, grace periods,
 // read-only and suspension, and invoices waiting on Bedaya's gateway.
 Schedule::command('m3een:billing-run')->hourly()->withoutOverlapping();
+
+// SMS held for quiet hours; outgoing webhooks waiting for another try.
+Schedule::command('m3een:messages-release')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('m3een:webhooks-retry')->everyMinute()->withoutOverlapping();

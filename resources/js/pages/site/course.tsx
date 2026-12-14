@@ -120,6 +120,7 @@ export default function SiteCourse({
                     url={buy.url(course.slug)}
                     options={paymentOptions}
                     error={errors.payment}
+                    couponError={errors.coupon}
                 />
             );
         }

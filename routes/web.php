@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Assessments\Http\Controllers\AssessmentController;
 use App\Modules\Assessments\Http\Controllers\ExamController;
 use App\Modules\Assessments\Http\Controllers\GradingController;
@@ -31,6 +32,7 @@ use App\Modules\Courses\Http\Controllers\VideoWebhookController;
 use App\Modules\Identity\Http\Controllers\ApiTokenController;
 use App\Modules\Identity\Http\Controllers\DashboardController;
 use App\Modules\Identity\Http\Controllers\JoinAcademyController;
+use App\Modules\Integrations\Http\Controllers\WebhookController;
 use App\Modules\Learning\Http\Controllers\BundleSiteController;
 use App\Modules\Learning\Http\Controllers\CatalogController;
 use App\Modules\Learning\Http\Controllers\LearnController;
@@ -38,6 +40,11 @@ use App\Modules\Live\Http\Controllers\IntegrationController;
 use App\Modules\Live\Http\Controllers\LiveController;
 use App\Modules\Live\Http\Controllers\LiveSessionController;
 use App\Modules\Live\Http\Controllers\ZoomWebhookController;
+use App\Modules\Marketing\Http\Controllers\GoController;
+use App\Modules\Marketing\Http\Controllers\MarketingController;
+use App\Modules\Messaging\Http\Controllers\MessagingController;
+use App\Modules\Messaging\Http\Controllers\MessagingPreferenceController;
+use App\Modules\Messaging\Http\Controllers\MessagingWebhookController;
 use App\Modules\Notifications\Http\Controllers\AnnouncementController;
 use App\Modules\Notifications\Http\Controllers\NotificationController;
 use App\Modules\Organization\Http\Controllers\InvitationController;
@@ -115,6 +122,16 @@ Route::post('webhooks/zoom/{integration}', ZoomWebhookController::class)
     ->middleware(['zone:central', 'throttle:600,1'])
     ->withoutMiddleware([ValidateCsrfToken::class])
     ->name('webhooks.zoom');
+
+// Twilio and Meta (WhatsApp) delivery statuses for one academy's own
+// messaging account; signed with that account's secret. Meta first checks
+// the address with a GET handshake.
+Route::match(['get', 'post'], 'webhooks/messaging/{provider}/{account}', MessagingWebhookController::class)
+    ->whereIn('provider', ['twilio', 'whatsapp'])
+    ->whereUuid('account')
+    ->middleware(['zone:central', 'throttle:600,1'])
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->name('webhooks.messaging');
 
 // Payment gateways send events for one academy's gateway account here;
 // each is signed with that account's own secret or keys.
@@ -223,6 +240,12 @@ Route::middleware('zone:tenant')->group(function () {
     Route::get('brand-assets/{file}', AssetController::class)
         ->whereUuid('file')
         ->name('academy.asset');
+
+    // Tracking links (phase 8).
+    Route::get('go/{slug}', GoController::class)
+        ->where('slug', '[A-Za-z0-9-]{2,40}')
+        ->middleware('throttle:120,1')
+        ->name('site.go');
 
     Route::get('auth/handoff', HandoffController::class)
         ->middleware('throttle:20,1')
@@ -354,6 +377,7 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
                 Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
                 Route::put('notifications/preferences', [NotificationController::class, 'preferences'])->name('notifications.preferences');
+                Route::put('notifications/messaging', MessagingPreferenceController::class)->middleware('throttle:20,1')->name('notifications.messaging');
             });
 
             Route::prefix('manage')->name('manage.')->group(function () {
@@ -576,6 +600,41 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::get('reports', [ReportsController::class, 'index'])->name('reports.index');
                 Route::get('finance', [ReportsController::class, 'finance'])->name('finance.index');
                 Route::get('finance/export', [ReportsController::class, 'export'])->middleware('throttle:10,1')->name('finance.export');
+            });
+
+            // Phase 8: analytics, marketing, SMS/WhatsApp, outgoing webhooks.
+            Route::prefix('manage')->name('manage.')->whereUuid(['coupon', 'link', 'endpoint', 'delivery'])->group(function () {
+                Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+                Route::get('analytics/export', [AnalyticsController::class, 'export'])->middleware('throttle:10,1')->name('analytics.export');
+
+                Route::get('marketing', [MarketingController::class, 'index'])->name('marketing.index');
+                Route::post('marketing/coupons', [MarketingController::class, 'storeCoupon'])->name('marketing.coupons.store');
+                Route::put('marketing/coupons/{coupon}', [MarketingController::class, 'updateCoupon'])->name('marketing.coupons.update');
+                Route::put('marketing/coupons/{coupon}/active', [MarketingController::class, 'couponActive'])->name('marketing.coupons.active');
+                Route::delete('marketing/coupons/{coupon}', [MarketingController::class, 'destroyCoupon'])->name('marketing.coupons.destroy');
+                Route::post('marketing/links', [MarketingController::class, 'storeLink'])->name('marketing.links.store');
+                Route::put('marketing/links/{link}', [MarketingController::class, 'updateLink'])->name('marketing.links.update');
+                Route::put('marketing/links/{link}/active', [MarketingController::class, 'linkActive'])->name('marketing.links.active');
+                Route::delete('marketing/links/{link}', [MarketingController::class, 'destroyLink'])->name('marketing.links.destroy');
+                Route::put('marketing/tracking', [MarketingController::class, 'updateTracking'])->name('marketing.tracking.update');
+
+                Route::get('messaging', [MessagingController::class, 'index'])->name('messaging.index');
+                Route::whereIn('provider', ['twilio', 'whatsapp'])->group(function () {
+                    Route::put('messaging/{provider}', [MessagingController::class, 'update'])->middleware('password.confirm')->name('messaging.update');
+                    Route::post('messaging/{provider}/check', [MessagingController::class, 'check'])->middleware('throttle:10,1')->name('messaging.check');
+                    Route::put('messaging/{provider}/enabled', [MessagingController::class, 'enabled'])->name('messaging.enabled');
+                    Route::post('messaging/{provider}/test', [MessagingController::class, 'test'])->middleware('throttle:3,10')->name('messaging.test');
+                    Route::delete('messaging/{provider}', [MessagingController::class, 'destroy'])->name('messaging.destroy');
+                });
+
+                Route::get('webhooks', [WebhookController::class, 'index'])->name('webhooks.index');
+                Route::post('webhooks', [WebhookController::class, 'store'])->middleware('password.confirm')->name('webhooks.store');
+                Route::put('webhooks/{endpoint}', [WebhookController::class, 'update'])->name('webhooks.update');
+                Route::put('webhooks/{endpoint}/active', [WebhookController::class, 'active'])->name('webhooks.active');
+                Route::post('webhooks/{endpoint}/rotate', [WebhookController::class, 'rotate'])->middleware('password.confirm')->name('webhooks.rotate');
+                Route::post('webhooks/{endpoint}/test', [WebhookController::class, 'test'])->middleware('throttle:10,1')->name('webhooks.test');
+                Route::post('webhooks/deliveries/{delivery}/redeliver', [WebhookController::class, 'redeliver'])->middleware('throttle:20,1')->name('webhooks.redeliver');
+                Route::delete('webhooks/{endpoint}', [WebhookController::class, 'destroy'])->name('webhooks.destroy');
             });
 
             // Academy setup: branding, pages, domains, email identity.

@@ -3,6 +3,8 @@
 namespace App\Modules\Payments\Services;
 
 use App\Modules\Audit\AuditLogger;
+use App\Modules\Integrations\Services\WebhookPayloads;
+use App\Modules\Integrations\Services\Webhooks;
 use App\Modules\Notifications\Services\Notifier;
 use App\Modules\Payments\Gateways\PaymentStatus;
 use App\Modules\Payments\Models\Order;
@@ -136,6 +138,8 @@ class PaymentRecorder
             'number' => $order->number,
             'amount' => number_format($amount / 100, 2).' '.$currency,
         ], '/orders/'.$order->id);
+
+        app(Webhooks::class)->emit('order.paid', WebhookPayloads::order($order));
 
         return true;
     }

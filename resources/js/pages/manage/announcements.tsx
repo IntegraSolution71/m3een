@@ -74,6 +74,7 @@ export default function Announcements(props: Props) {
                                 ...data,
                                 include_parents: data.include_parents === '1',
                                 send_email: data.send_email === '1',
+                                send_messages: data.send_messages === '1',
                             })}
                             className="grid gap-3"
                         >
@@ -199,6 +200,16 @@ export default function Announcements(props: Props) {
                                                 value="1"
                                             />
                                             {t('Also send by email')}
+                                        </label>
+                                        <label className="flex items-center gap-2">
+                                            <input
+                                                type="checkbox"
+                                                name="send_messages"
+                                                value="1"
+                                            />
+                                            {t(
+                                                'Also send by SMS / WhatsApp to those who turned it on',
+                                            )}
                                         </label>
                                     </div>
                                     <div>

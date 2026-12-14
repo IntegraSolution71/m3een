@@ -119,6 +119,7 @@ export default function SiteBundle({
                                 url={buy.url(bundle.slug)}
                                 options={paymentOptions}
                                 error={errors.payment}
+                                couponError={errors.coupon}
                             />
                         ) : (
                             <>

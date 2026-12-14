@@ -1,11 +1,20 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
 import { Bell, CheckCheck } from 'lucide-react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { formatDateTime } from '@/lib/datetime';
 import { useTrans } from '@/lib/i18n';
 import {
     index,
+    messaging as saveMessaging,
     open,
     preferences as savePreferences,
     readAll,
@@ -20,7 +29,14 @@ type Props = {
         read_at: string | null;
         created_at: string;
     }[];
-    preferences: { email_enabled: boolean; email_muted_types: string[] };
+    preferences: {
+        email_enabled: boolean;
+        email_muted_types: string[];
+        sms: boolean;
+        whatsapp: boolean;
+        phone: string | null;
+    };
+    channels: ('sms' | 'whatsapp')[];
     types: string[];
 };
 
@@ -28,6 +44,7 @@ type Props = {
 export default function Notifications({
     notifications,
     preferences,
+    channels,
     types,
 }: Props) {
     const { t, locale } = useTrans();
@@ -160,6 +177,88 @@ export default function Notifications({
                         </Form>
                     </CardContent>
                 </Card>
+
+                {channels.length > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t('SMS and WhatsApp')}</CardTitle>
+                            <CardDescription>
+                                {t(
+                                    'Get live session reminders, results and payment notices on your phone. Off until you turn it on; you can turn it off here at any time. The kinds you turned off for email are not sent here either.',
+                                )}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Form
+                                {...saveMessaging.form()}
+                                options={{ preserveScroll: true }}
+                                transform={(data) => ({
+                                    phone: data.phone,
+                                    sms: data.sms === '1',
+                                    whatsapp: data.whatsapp === '1',
+                                })}
+                                className="grid max-w-md gap-3 text-sm"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <label className="grid gap-1">
+                                            <span className="font-medium">
+                                                {t('Mobile number')}
+                                            </span>
+                                            <Input
+                                                name="phone"
+                                                type="tel"
+                                                dir="ltr"
+                                                autoComplete="tel"
+                                                placeholder="+201001234567"
+                                                defaultValue={
+                                                    preferences.phone ?? ''
+                                                }
+                                            />
+                                            <InputError
+                                                message={errors.phone}
+                                            />
+                                        </label>
+                                        {channels.includes('sms') && (
+                                            <label className="flex items-center gap-2">
+                                                <input
+                                                    type="checkbox"
+                                                    name="sms"
+                                                    value="1"
+                                                    defaultChecked={
+                                                        preferences.sms
+                                                    }
+                                                />
+                                                {t('Send me SMS messages')}
+                                            </label>
+                                        )}
+                                        {channels.includes('whatsapp') && (
+                                            <label className="flex items-center gap-2">
+                                                <input
+                                                    type="checkbox"
+                                                    name="whatsapp"
+                                                    value="1"
+                                                    defaultChecked={
+                                                        preferences.whatsapp
+                                                    }
+                                                />
+                                                {t('Send me WhatsApp messages')}
+                                            </label>
+                                        )}
+                                        <div>
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                {t('Save')}
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </Form>
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </>
     );
