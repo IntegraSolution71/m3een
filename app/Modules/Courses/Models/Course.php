@@ -38,6 +38,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $status
  * @property string $visibility
  * @property int $price_minor
+ * @property int|null $compare_price_minor
+ * @property list<string> $outcomes
+ * @property list<string> $requirements
+ * @property list<string> $audience
  * @property string $currency
  * @property bool $sequential
  * @property int|null $access_days
@@ -61,7 +65,8 @@ class Course extends Model
         'slug', 'title', 'subtitle', 'description', 'cover_file_id', 'category_id', 'subject_id',
         'branch_id', 'department_id', 'owner_membership_id', 'level', 'language', 'status',
         'visibility', 'price_minor', 'currency', 'sequential', 'access_days', 'published_at',
-        'certificate_enabled', 'certificate_template_id',
+        'certificate_enabled', 'certificate_template_id', 'compare_price_minor', 'outcomes',
+        'requirements', 'audience',
     ];
 
     protected $attributes = [
@@ -72,6 +77,9 @@ class Course extends Model
         'currency' => 'EGP',
         'sequential' => false,
         'certificate_enabled' => false,
+        'outcomes' => '[]',
+        'requirements' => '[]',
+        'audience' => '[]',
     ];
 
     protected function casts(): array
@@ -82,6 +90,10 @@ class Course extends Model
             'certificate_enabled' => 'boolean',
             'access_days' => 'integer',
             'published_at' => 'datetime',
+            'compare_price_minor' => 'integer',
+            'outcomes' => 'array',
+            'requirements' => 'array',
+            'audience' => 'array',
         ];
     }
 

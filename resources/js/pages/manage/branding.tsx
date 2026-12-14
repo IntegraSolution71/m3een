@@ -24,6 +24,9 @@ type Settings = {
     description: string | null;
     primary_color: string;
     accent_color: string;
+    secondary_color: string;
+    footer_about: string | null;
+    show_in_showcase: boolean;
     heading_font: string;
     body_font: string;
     contact_email: string | null;
@@ -39,7 +42,7 @@ type Props = {
     preview: Brand;
     fonts: { key: string; label: string; family: string }[];
     socialNetworks: string[];
-    limits: { logoKb: number; faviconKb: number };
+    limits: { logoKb: number; faviconKb: number; heroKb: number };
     canHideFooter: boolean;
 };
 
@@ -69,6 +72,7 @@ export default function Branding({
         contact_phone: settings.contact_phone ?? '',
         contact_whatsapp: settings.contact_whatsapp ?? '',
         contact_address: settings.contact_address ?? '',
+        footer_about: settings.footer_about ?? '',
         social_links: { ...settings.social_links },
     });
 
@@ -77,7 +81,10 @@ export default function Branding({
         form.put(update.url(), { preserveScroll: true });
     };
 
-    const sendFile = (kind: 'logo' | 'favicon', file: File | undefined) => {
+    const sendFile = (
+        kind: 'logo' | 'favicon' | 'hero',
+        file: File | undefined,
+    ) => {
         if (file) {
             router.post(
                 upload.url(kind),
@@ -93,7 +100,7 @@ export default function Branding({
     return (
         <>
             <Head title={t('Branding')} />
-            <div className="grid gap-6 p-4 lg:grid-cols-[1fr_22rem]">
+            <div className="grid gap-6 p-4 lg:grid-cols-[1fr_24rem]">
                 <div className="grid gap-6">
                     {welcome && (
                         <p className="rounded-md bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">
@@ -269,6 +276,75 @@ export default function Branding({
 
                         <Card>
                             <CardHeader>
+                                <CardTitle>
+                                    {t('Homepage cover image')}
+                                </CardTitle>
+                                <CardDescription>
+                                    {t(
+                                        'A wide photo behind your homepage headline, at least 800 px wide. PNG, JPG or WebP up to :kb KB. Without one, the main colour is used.',
+                                        { kb: limits.heroKb },
+                                    )}
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="grid gap-3">
+                                <div className="flex aspect-[16/5] items-center justify-center overflow-hidden rounded-xl border bg-muted">
+                                    {preview.heroImageUrl ? (
+                                        <img
+                                            src={preview.heroImageUrl}
+                                            alt=""
+                                            className="size-full object-cover"
+                                        />
+                                    ) : (
+                                        <span className="text-xs text-muted-foreground">
+                                            {t('None yet')}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex gap-2">
+                                    <Button asChild variant="outline" size="sm">
+                                        <label
+                                            htmlFor="upload-hero"
+                                            className="cursor-pointer"
+                                        >
+                                            <ImageUp className="size-4" />
+                                            {t('Upload')}
+                                        </label>
+                                    </Button>
+                                    <input
+                                        id="upload-hero"
+                                        type="file"
+                                        className="sr-only"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        onChange={(e) =>
+                                            sendFile(
+                                                'hero',
+                                                e.target.files?.[0],
+                                            )
+                                        }
+                                    />
+                                    {preview.heroImageUrl && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() =>
+                                                router.delete(
+                                                    remove.url('hero'),
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        >
+                                            <Trash2 className="size-4" />
+                                            {t('Remove')}
+                                        </Button>
+                                    )}
+                                </div>
+                                <InputError message={pageErrors.file} />
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
                                 <CardTitle>{t('Colours and fonts')}</CardTitle>
                             </CardHeader>
                             <CardContent className="grid gap-4 md:grid-cols-2">
@@ -276,6 +352,7 @@ export default function Branding({
                                     [
                                         ['primary_color', 'Main colour'],
                                         ['accent_color', 'Button colour'],
+                                        ['secondary_color', 'Link colour'],
                                     ] as const
                                 ).map(([key, label]) => (
                                     <Field
@@ -428,6 +505,43 @@ export default function Branding({
                                         />
                                     </Field>
                                 ))}
+                                <div className="md:col-span-2">
+                                    <Field
+                                        id="footer_about"
+                                        label={t('Short text in the footer')}
+                                        error={form.errors.footer_about}
+                                        hint={t(
+                                            'Up to 500 characters. Your tagline is used when empty.',
+                                        )}
+                                    >
+                                        <textarea
+                                            id="footer_about"
+                                            className={textareaClass}
+                                            maxLength={500}
+                                            value={form.data.footer_about ?? ''}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'footer_about',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        />
+                                    </Field>
+                                </div>
+                                <label className="flex items-center gap-2 text-sm md:col-span-2">
+                                    <Checkbox
+                                        checked={form.data.show_in_showcase}
+                                        onCheckedChange={(v) =>
+                                            form.setData(
+                                                'show_in_showcase',
+                                                v === true,
+                                            )
+                                        }
+                                    />
+                                    {t(
+                                        'Show my academy in the showcase on m3een.io',
+                                    )}
+                                </label>
                                 <label className="flex items-center gap-2 text-sm md:col-span-2">
                                     <Checkbox
                                         disabled={!canHideFooter}
@@ -462,53 +576,119 @@ export default function Branding({
                     </form>
                 </div>
 
-                <aside className="lg:sticky lg:top-4 lg:self-start">
-                    <Card className="overflow-hidden">
-                        <CardHeader>
+                <aside className="grid gap-3 lg:sticky lg:top-4 lg:self-start">
+                    <Card className="gap-0 overflow-hidden py-0">
+                        <CardHeader className="py-4">
                             <CardTitle>{t('Preview')}</CardTitle>
                         </CardHeader>
                         <div
                             data-test="brand-preview"
-                            style={{
-                                background: form.data.primary_color,
-                                fontFamily: fontFamily(form.data.body_font),
-                            }}
-                            className="grid gap-3 p-6"
-                        >
-                            <span
-                                style={{
-                                    fontFamily: fontFamily(
-                                        form.data.heading_font,
+                            className="bg-background"
+                            style={
+                                {
+                                    '--brand-primary': form.data.primary_color,
+                                    '--brand-primary-foreground': readableOn(
+                                        form.data.primary_color,
                                     ),
-                                    color: readableOn(form.data.primary_color),
-                                }}
-                                className="text-2xl font-bold"
-                            >
-                                {form.data.name}
-                            </span>
-                            <span
-                                style={{
-                                    color: readableOn(form.data.primary_color),
-                                }}
-                                className="text-sm opacity-90"
-                            >
-                                {form.data.tagline}
-                            </span>
-                            <span
-                                style={{
-                                    background: form.data.accent_color,
-                                    color: readableOn(form.data.accent_color),
-                                }}
-                                className="w-fit rounded-md px-4 py-2 text-sm font-medium"
-                            >
-                                {t('Browse courses')}
-                            </span>
+                                    '--brand-accent': form.data.accent_color,
+                                    '--brand-accent-foreground': readableOn(
+                                        form.data.accent_color,
+                                    ),
+                                    '--brand-secondary':
+                                        form.data.secondary_color,
+                                    fontFamily: fontFamily(form.data.body_font),
+                                } as React.CSSProperties
+                            }
+                        >
+                            <div className="flex items-center justify-between gap-2 border-y bg-card px-4 py-3">
+                                <span
+                                    className="truncate font-bold text-brand"
+                                    style={{
+                                        fontFamily: fontFamily(
+                                            form.data.heading_font,
+                                        ),
+                                    }}
+                                >
+                                    {preview.logoUrl ? (
+                                        <img
+                                            src={preview.logoUrl}
+                                            alt=""
+                                            className="h-7 w-auto"
+                                        />
+                                    ) : (
+                                        form.data.name
+                                    )}
+                                </span>
+                                <span className="rounded-lg bg-brand px-3 py-1 text-xs font-semibold text-brand-foreground">
+                                    {t('Sign up')}
+                                </span>
+                            </div>
+                            <div className="p-3">
+                                <div className="relative isolate overflow-hidden rounded-2xl bg-brand p-5 text-brand-foreground">
+                                    {preview.heroImageUrl && (
+                                        <>
+                                            <img
+                                                src={preview.heroImageUrl}
+                                                alt=""
+                                                className="absolute inset-0 -z-20 size-full object-cover"
+                                            />
+                                            <div className="absolute inset-0 -z-10 bg-[#0a1228]/70" />
+                                        </>
+                                    )}
+                                    <p
+                                        className={`text-xl font-bold ${preview.heroImageUrl ? 'text-white' : ''}`}
+                                        style={{
+                                            fontFamily: fontFamily(
+                                                form.data.heading_font,
+                                            ),
+                                        }}
+                                    >
+                                        {form.data.name}
+                                    </p>
+                                    {form.data.tagline && (
+                                        <p
+                                            className={`mt-1 text-sm opacity-90 ${preview.heroImageUrl ? 'text-white' : ''}`}
+                                        >
+                                            {form.data.tagline}
+                                        </p>
+                                    )}
+                                    <span className="mt-4 inline-flex rounded-lg bg-brand-accent px-3 py-1.5 text-sm font-semibold text-brand-accent-foreground">
+                                        {t('Browse courses')}
+                                    </span>
+                                </div>
+                                <p className="mt-3 text-sm font-semibold text-brand-secondary">
+                                    {t('All courses')} →
+                                </p>
+                            </div>
                         </div>
                     </Card>
+                    {lowContrast(form.data.primary_color) && (
+                        <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                            {t(
+                                'Your main colour is very light. Headings in this colour may be hard to read on a white page; a darker shade works better.',
+                            )}
+                        </p>
+                    )}
                 </aside>
             </div>
         </>
     );
+}
+
+/** True when a colour is too light to use for text on a white page (below 3:1). */
+function lowContrast(hex: string): boolean {
+    if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        return false;
+    }
+
+    const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+    return 1.05 / (l + 0.05) < 3;
 }
 
 /** Same rule as Theme::readableTextOn on the server (WCAG contrast). */

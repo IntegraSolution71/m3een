@@ -1,8 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
-import { TeacherCard } from '@/components/people/teacher-card';
-import type { TeacherCardData } from '@/components/people/teacher-card';
+import { GraduationCap } from 'lucide-react';
+import { AcademyInstructorCard } from '@/components/academy/site/instructor-card';
+import { SiteMeta } from '@/components/academy/site/site-meta';
+import type { TeacherCardData } from '@/components/academy/site/types';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useTrans } from '@/lib/i18n';
-import { show } from '@/routes/site/courses';
 
 type Props = {
     teachers: (TeacherCardData & {
@@ -16,34 +17,36 @@ export default function SiteTeachers({ teachers }: Props) {
 
     return (
         <>
-            <Head title={t('Our teachers')} />
-            <section className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-10">
-                <h1 className="text-3xl font-bold">{t('Our teachers')}</h1>
+            <SiteMeta title={t('Our teachers')} />
+            <section className="border-b bg-card">
+                <div className="site-container py-8 md:py-10">
+                    <h1
+                        data-brand-heading=""
+                        className="text-3xl font-bold text-brand md:text-4xl"
+                    >
+                        {t('Our teachers')}
+                    </h1>
+                </div>
+            </section>
+            <section className="site-container site-section">
                 {teachers.length === 0 ? (
-                    <p className="text-muted-foreground">
-                        {t('Teacher profiles will appear here soon.')}
-                    </p>
+                    <EmptyState
+                        icon={GraduationCap}
+                        title={t('Teacher profiles will appear here soon.')}
+                    />
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {teachers.map((teacher) => (
-                            <TeacherCard key={teacher.id} teacher={teacher}>
-                                {teacher.courses.length > 0 && (
-                                    <ul className="mt-2 flex flex-wrap gap-2 text-sm">
-                                        {teacher.courses.map((c) => (
-                                            <li key={c.slug}>
-                                                <Link
-                                                    href={show(c.slug)}
-                                                    className="rounded-full bg-muted px-3 py-1 hover:underline"
-                                                >
-                                                    {c.title}
-                                                </Link>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </TeacherCard>
+                            <li key={teacher.id}>
+                                <AcademyInstructorCard
+                                    teacher={{
+                                        ...teacher,
+                                        courses_count: teacher.courses.length,
+                                    }}
+                                />
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 )}
             </section>
         </>

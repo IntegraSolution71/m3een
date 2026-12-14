@@ -18,6 +18,11 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    // The SSR bundle carries its own dependencies, so its container needs
+    // only Node and bootstrap/ssr (no node_modules).
+    ssr: {
+        noExternal: true,
+    },
     server: {
         watch: {
             ignored: [

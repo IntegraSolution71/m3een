@@ -18,7 +18,7 @@ class AssetController extends Controller
     {
         $stored = StoredFile::query()
             ->whereKey($file)
-            ->whereIn('purpose', [StoredFile::PURPOSE_LOGO, StoredFile::PURPOSE_FAVICON])
+            ->whereIn('purpose', [StoredFile::PURPOSE_LOGO, StoredFile::PURPOSE_FAVICON, StoredFile::PURPOSE_PAGE_IMAGE])
             ->firstOrFail();
 
         $disk = Storage::disk($stored->disk);

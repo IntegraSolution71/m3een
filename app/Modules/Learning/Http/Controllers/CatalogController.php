@@ -12,6 +12,7 @@ use App\Modules\Courses\Models\CourseInstructor;
 use App\Modules\Courses\Models\Subject;
 use App\Modules\Courses\Services\CourseAccess;
 use App\Modules\Identity\Services\MembershipService;
+use App\Modules\Learning\Services\CourseCards;
 use App\Modules\Learning\Services\EnrollmentService;
 use App\Modules\Learning\Services\Progression;
 use App\Modules\Payments\Services\CheckoutService;
@@ -22,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,29 +42,38 @@ class CatalogController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:80'],
             'subject' => ['nullable', 'string', 'max:80'],
+            'level' => ['nullable', Rule::in(Course::LEVELS)],
+            'price' => ['nullable', Rule::in(['free', 'paid'])],
+            'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc', 'title'])],
         ]);
 
-        $courses = Course::query()
-            ->listed()
+        $courses = CourseCards::withCardData(Course::query()->listed())
             ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->where(fn ($w) => $w
                 ->where('title', 'ilike', '%'.addcslashes($term, '%_\\').'%')
                 ->orWhere('subtitle', 'ilike', '%'.addcslashes($term, '%_\\').'%')))
             ->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
             ->when($filters['subject'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('subject', fn ($s) => $s->where('slug', $slug)))
-            ->withCount(['lessons' => fn ($q) => $q->where('status', 'published')])
+            ->when(($filters['sort'] ?? null) === 'price_asc', fn (Builder $q) => $q->orderBy('price_minor'))
+            ->when(($filters['sort'] ?? null) === 'price_desc', fn (Builder $q) => $q->orderByDesc('price_minor'))
+            ->when(($filters['sort'] ?? null) === 'title', fn (Builder $q) => $q->orderBy('title'))
+            ->when(($filters['price'] ?? null) === 'free', fn (Builder $q) => $q->where('price_minor', 0))
+            ->when(($filters['price'] ?? null) === 'paid', fn (Builder $q) => $q->where('price_minor', '>', 0))
+            ->when($filters['level'] ?? null, fn (Builder $q, string $level) => $q->where('level', $level))
             ->orderByDesc('published_at')
             ->limit(200)
             ->get();
 
         return Inertia::render('site/courses', [
-            'courses' => $courses->map(fn (Course $c) => $this->card($c))->values(),
+            'courses' => CourseCards::cards($courses),
             'bundles' => Bundle::query()->published()->withCount('courses')->orderByDesc('published_at')->limit(50)->get()
                 ->map(fn (Bundle $b) => [
                     ...$b->only(['slug', 'title', 'price_minor', 'currency']),
                     'is_free' => $b->isFree(),
                     'courses_count' => (int) $b->getAttribute('courses_count'),
                 ])->values(),
-            'categories' => CourseCategory::query()->whereHas('courses', fn ($q) => $q->listed())->orderBy('sort_order')->get(['name', 'slug']),
+            'categories' => CourseCategory::query()->whereHas('courses', fn ($q) => $q->listed())->withCount(['courses' => fn ($q) => $q->listed()])->orderBy('sort_order')->get(['id', 'name', 'slug'])
+                ->map(fn (CourseCategory $c) => ['name' => $c->name, 'slug' => $c->slug, 'courses_count' => (int) $c->getAttribute('courses_count')])->values(),
+            'levels' => Course::LEVELS,
             'subjects' => Subject::query()->whereHas('courses', fn ($q) => $q->listed())->orderBy('sort_order')->get(['name', 'slug']),
             'filters' => (object) array_filter($filters),
         ]);
@@ -82,11 +93,19 @@ class CatalogController extends Controller
         abort_unless($course->isOpenToVisitors() || $staff || $enrollment !== null, 404);
 
         $course->load(['category:id,name,slug', 'subject:id,name,slug']);
+        $course->loadCount(['lessons' => fn ($q) => $q->where('status', 'published')]);
+        $course->loadSum(['lessons as duration_seconds_sum' => fn ($q) => $q->where('status', 'published')], 'duration_seconds');
 
         return Inertia::render('site/course', [
             'course' => [
-                ...$this->card($course),
+                ...CourseCards::card($course),
                 'description' => $course->description,
+                'outcomes' => $course->outcomes ?? [],
+                'requirements' => $course->requirements ?? [],
+                'audience' => $course->audience ?? [],
+                'certificate_enabled' => (bool) $course->certificate_enabled,
+                'subject' => $course->subject?->only(['name', 'slug']),
+                'updated_at' => $course->updated_at?->toIso8601String(),
                 'language' => $course->language,
                 'sequential' => $course->sequential,
                 'access_days' => $course->access_days,
@@ -123,6 +142,15 @@ class CatalogController extends Controller
             'missingPrerequisites' => $me === null ? [] : $enrollments->missingPrerequisites($course, $me),
             'prerequisites' => $course->prerequisites()->orderBy('title')->get(['courses.title', 'courses.slug'])->map->only(['title', 'slug']),
             'isStaff' => $staff,
+            // Other courses in the same category, newest first.
+            'related' => $course->category_id === null ? [] : CourseCards::cards(
+                CourseCards::withCardData(Course::query()->listed())
+                    ->where('category_id', $course->category_id)
+                    ->whereKeyNot($course->id)
+                    ->orderByDesc('published_at')
+                    ->limit(4)
+                    ->get()
+            ),
             'paymentOptions' => $course->isFree() ? [] : app(CheckoutService::class)->accountsFor($course->currency)->pluck('provider')->values(),
         ]);
     }
@@ -168,23 +196,5 @@ class CatalogController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'",
         ]);
-    }
-
-    /** @return array<string, mixed> */
-    private function card(Course $course): array
-    {
-        return [
-            'id' => $course->id,
-            'slug' => $course->slug,
-            'title' => $course->title,
-            'subtitle' => $course->subtitle,
-            'level' => $course->level,
-            'price_minor' => $course->price_minor,
-            'currency' => $course->currency,
-            'is_free' => $course->isFree(),
-            'cover_url' => $course->coverUrl(),
-            'lessons_count' => $course->lessons_count ?? $course->lessons()->where('status', 'published')->count(),
-            'category' => $course->relationLoaded('category') ? $course->category?->only(['name', 'slug']) : null,
-        ];
     }
 }

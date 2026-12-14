@@ -104,3 +104,17 @@ on every change to `main`, with code style, static analysis and type checks. The
 Sandbox runs with real test accounts (`docs/sandbox-runs.md`), cloud storage and off-site backups, the real video
 library, the customer-domain certificate service, approved prices, a restore drill, an external security scan, and
 moving testing off m3een.io before the public opens it.
+
+## Update: new design and academy website (staging, December 2026)
+
+- New look across M3een: navy, blue and teal, softer cards, clearer buttons and forms.
+- Every academy gets a complete website: header with menu, cover section, categories, featured courses, teachers,
+  benefits, learning journey, live figures, promotions, testimonials, FAQ and footer. Owners arrange the sections and
+  see a live preview on desktop and mobile.
+- New pages: teacher profiles, terms, privacy; a catalogue with filters and sorting; a richer course page (what you
+  will learn, requirements, who it is for, earlier price, related courses).
+- Branding: link colour, homepage cover image, footer text, and the option to appear on m3een.io.
+- Dashboard: your courses in progress, upcoming live sessions and notifications; owners get academy figures and a setup
+  checklist.
+- The M3een website on app.m3een.io: features, plans (prices shown once published by M3een), academies showcase, FAQ.
+- Search engines: each academy has its own sitemap and robots file; pages are rendered on the server.

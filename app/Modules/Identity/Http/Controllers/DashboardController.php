@@ -4,6 +4,7 @@ namespace App\Modules\Identity\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Models\PlatformStaff;
+use App\Modules\Learning\Services\AcademyDashboard;
 use App\Modules\Platform\Services\PlatformDirectory;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\Http\Controllers\AcademyController;
@@ -23,6 +24,7 @@ class DashboardController extends Controller
             HostZone::Central => app(AcademyController::class)->index($request)->toResponse($request),
             HostZone::Tenant => Inertia::render('dashboard', [
                 'memberSince' => $context->membershipFor($request->user()->id)?->joined_at?->toDateString(),
+                ...app(AcademyDashboard::class)->for($context->membershipFor($request->user()->id), app()->getLocale()),
             ])->toResponse($request),
             HostZone::Admin => Inertia::render('admin/dashboard', [
                 'staffRole' => PlatformStaff::query()->find($request->user()->id)?->role,

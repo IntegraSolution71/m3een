@@ -7,8 +7,8 @@
 #      only place the migrator password is ever given
 #   3. make sure audit log partitions exist a year ahead and sync the
 #      permission catalogue (also migrator)
-#   4. restart web, app, worker, scheduler (and cloudflared on a shared
-#      server) on the new images
+#   4. restart web, app, worker, scheduler, ssr (and cloudflared on a
+#      shared server) on the new images
 #   5. check /up through nginx; on failure put the previous tag back
 #
 # Migrations are not rolled back automatically. Write them so the previous
@@ -29,7 +29,7 @@ ROOT_DOMAIN="$(grep -E '^M3EEN_ROOT_DOMAIN=' .env | cut -d= -f2-)"
 # listens on a local port only and Cloudflare Tunnel carries the traffic.
 HTTPS_PORT="$(grep -E '^M3EEN_LOCAL_HTTPS_PORT=' .env | cut -d= -f2- || true)"
 HTTPS_PORT="${HTTPS_PORT:-443}"
-SERVICES="web app worker scheduler"
+SERVICES="web app worker scheduler ssr"
 if grep -qE '^COMPOSE_FILE=.*docker-compose\.shared\.yml' .env; then
     [ -f docker-compose.shared.yml ] || { echo "docker-compose.shared.yml is missing in $(pwd)"; exit 1; }
     SERVICES="$SERVICES cloudflared"
@@ -38,7 +38,7 @@ PREVIOUS="$(cat .deployed-tag 2>/dev/null || true)"
 export M3EEN_IMAGE_TAG="$TAG"
 
 echo "==> Pulling $TAG"
-docker compose pull web app
+docker compose pull web app ssr
 
 echo "==> Starting the database"
 docker compose up -d --wait postgres
@@ -73,7 +73,10 @@ if [ "$ok" != 1 ]; then
     echo "!! Health check failed for $TAG"
     if [ -n "$PREVIOUS" ] && [ "$PREVIOUS" != "$TAG" ]; then
         echo "==> Rolling back to $PREVIOUS (database migrations stay applied)"
-        M3EEN_IMAGE_TAG="$PREVIOUS" docker compose up -d --remove-orphans $SERVICES
+        # A release from before SSR has no ssr image: stop SSR and let pages
+        # render in the browser, which every page supports.
+        docker compose stop ssr || true
+        M3EEN_IMAGE_TAG="$PREVIOUS" docker compose up -d --remove-orphans ${SERVICES/ ssr/}
     fi
     exit 1
 fi

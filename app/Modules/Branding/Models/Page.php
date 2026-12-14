@@ -3,6 +3,7 @@
 namespace App\Modules\Branding\Models;
 
 use App\Modules\Audit\Concerns\Auditable;
+use App\Modules\Branding\Services\PageBlocks;
 use App\Modules\Tenancy\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -26,9 +27,9 @@ class Page extends Model
 {
     use Auditable, BelongsToTenant, HasUuids;
 
-    public const array SYSTEM_SLUGS = ['home', 'about', 'contact'];
+    public const array SYSTEM_SLUGS = ['home', 'about', 'contact', 'terms', 'privacy'];
 
-    public const array BLOCK_TYPES = ['hero', 'text', 'features', 'cta'];
+    public const array BLOCK_TYPES = PageBlocks::TYPES;
 
     protected $fillable = ['slug', 'locale', 'title', 'blocks', 'status', 'published_at'];
 

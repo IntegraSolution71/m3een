@@ -38,7 +38,9 @@ class BrandingController extends Controller
                 ...$settings->only([
                     'tagline', 'description', 'primary_color', 'accent_color', 'heading_font', 'body_font',
                     'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'show_m3een_footer',
+                    'footer_about', 'show_in_showcase',
                 ]),
+                'secondary_color' => $settings->secondary_color ?? '#2563EB',
                 'social_links' => (object) ($settings->social_links ?? []),
             ],
             'preview' => $theme->forAcademy($context->require(), $settings),
@@ -48,6 +50,7 @@ class BrandingController extends Controller
             'limits' => [
                 'logoKb' => config('m3een.branding.logo_max_kb'),
                 'faviconKb' => config('m3een.branding.favicon_max_kb'),
+                'heroKb' => config('m3een.branding.hero_max_kb', 2048),
             ],
         ]);
     }
@@ -74,6 +77,9 @@ class BrandingController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'primary_color' => ['required', 'regex:'.self::HEX],
             'accent_color' => ['required', 'regex:'.self::HEX],
+            'secondary_color' => ['nullable', 'regex:'.self::HEX],
+            'footer_about' => ['nullable', 'string', 'max:500'],
+            'show_in_showcase' => ['boolean'],
             'heading_font' => ['required', Rule::in(array_keys(config('m3een.branding.fonts')))],
             'body_font' => ['required', Rule::in(array_keys(config('m3een.branding.fonts')))],
             'contact_email' => ['nullable', 'email:rfc', 'max:255'],
@@ -95,6 +101,8 @@ class BrandingController extends Controller
                 ...collect($data)->except(['name', 'social_links'])->all(),
                 'primary_color' => strtoupper($data['primary_color']),
                 'accent_color' => strtoupper($data['accent_color']),
+                'secondary_color' => strtoupper($data['secondary_color'] ?? '#2563EB'),
+                'show_in_showcase' => (bool) ($data['show_in_showcase'] ?? false),
                 'social_links' => array_filter($data['social_links'] ?? []),
                 'show_m3een_footer' => (bool) ($data['show_m3een_footer'] ?? true) || ! app(Entitlements::class)->allows('hide_powered_by'),
             ])->save();
@@ -103,24 +111,33 @@ class BrandingController extends Controller
         return back()->with('status', 'branding-saved');
     }
 
-    /** Uploads the logo or favicon, replacing the previous one. */
+    /** The settings column and relation for each uploadable kind. */
+    private const array ASSETS = [
+        'logo' => ['logo_file_id', 'logo', StoredFile::PURPOSE_LOGO],
+        'favicon' => ['favicon_file_id', 'favicon', StoredFile::PURPOSE_FAVICON],
+        'hero' => ['hero_image_file_id', 'heroImage', StoredFile::PURPOSE_PAGE_IMAGE],
+    ];
+
+    /** Uploads the logo, favicon or homepage cover image, replacing the previous one. */
     public function upload(Request $request, string $kind, TenantFileStore $files): RedirectResponse
     {
         $this->authorize('settings.manage');
 
         // SVG is refused on purpose: it can carry script.
-        $rules = $kind === StoredFile::PURPOSE_LOGO
-            ? ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:'.config('m3een.branding.logo_max_kb'), 'dimensions:min_width=32,min_height=32,max_width=4000,max_height=4000']
-            : ['required', 'file', 'mimes:png,ico', 'max:'.config('m3een.branding.favicon_max_kb')];
+        $rules = match ($kind) {
+            'logo' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:'.config('m3een.branding.logo_max_kb'), 'dimensions:min_width=32,min_height=32,max_width=4000,max_height=4000'],
+            'hero' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:'.config('m3een.branding.hero_max_kb', 2048), 'dimensions:min_width=800,min_height=300,max_width=6000,max_height=6000'],
+            default => ['required', 'file', 'mimes:png,ico', 'max:'.config('m3een.branding.favicon_max_kb')],
+        };
+        [$column, $relation, $purpose] = self::ASSETS[$kind];
 
         $upload = $request->validate(['file' => $rules])['file'];
 
-        DB::transaction(function () use ($kind, $upload, $files, $request) {
+        DB::transaction(function () use ($column, $relation, $purpose, $upload, $files, $request) {
             $settings = AcademySettings::current();
-            $column = $kind.'_file_id';
-            $previous = $settings->{$kind};
+            $previous = $settings->{$relation};
 
-            $file = $files->store($upload, $kind, $request->user()?->getAuthIdentifier());
+            $file = $files->store($upload, $purpose, $request->user()?->getAuthIdentifier());
             $settings->forceFill([$column => $file->id])->save();
 
             $files->delete($previous);
@@ -133,10 +150,12 @@ class BrandingController extends Controller
     {
         $this->authorize('settings.manage');
 
-        DB::transaction(function () use ($kind, $files) {
+        [$column, $relation] = self::ASSETS[$kind];
+
+        DB::transaction(function () use ($column, $relation, $files) {
             $settings = AcademySettings::current();
-            $previous = $settings->{$kind};
-            $settings->forceFill([$kind.'_file_id' => null])->save();
+            $previous = $settings->{$relation};
+            $settings->forceFill([$column => null])->save();
             $files->delete($previous);
         });
 

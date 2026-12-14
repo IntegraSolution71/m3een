@@ -16,7 +16,9 @@ use App\Modules\Branding\Http\Controllers\AssetController;
 use App\Modules\Branding\Http\Controllers\BrandingController;
 use App\Modules\Branding\Http\Controllers\EmailIdentityController;
 use App\Modules\Branding\Http\Controllers\PageController;
+use App\Modules\Branding\Http\Controllers\SeoController;
 use App\Modules\Branding\Http\Controllers\SiteController;
+use App\Modules\Branding\Models\Page;
 use App\Modules\Certificates\Http\Controllers\CertificateController;
 use App\Modules\Certificates\Http\Controllers\CertificateTemplateController;
 use App\Modules\Classes\Http\Controllers\AttendanceController;
@@ -67,6 +69,8 @@ use App\Modules\Platform\Http\Controllers\MonitoringController;
 use App\Modules\Platform\Http\Controllers\OversightController;
 use App\Modules\Platform\Http\Controllers\SupportViewerController;
 use App\Modules\Platform\Http\Controllers\TicketDeskController;
+use App\Modules\Platform\Http\Controllers\WelcomeController;
+use App\Modules\Platform\Services\PlatformSettings;
 use App\Modules\Support\Http\Controllers\SupportAccessController;
 use App\Modules\Support\Http\Controllers\TicketController;
 use App\Modules\Tenancy\HostZone;
@@ -75,16 +79,19 @@ use App\Modules\Tenancy\Http\Controllers\DomainController;
 use App\Modules\Tenancy\Http\Controllers\HandoffController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // On an academy's host "/" is the academy's own homepage.
 Route::get('/', fn () => match (HostZone::current()) {
     HostZone::Admin => redirect()->route('dashboard'),
     HostZone::Tenant => app(SiteController::class)->home(),
-    default => Inertia::render('welcome'),
+    default => app(WelcomeController::class)(app(PlatformSettings::class)),
 })->name('home');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
+
+// Search engines: per host (academy, M3een website, admin console).
+Route::get('robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 
 /*
 | /dashboard in every zone: "my academies" on app.m3een.io, the academy
@@ -210,10 +217,15 @@ Route::middleware('zone:tenant')->group(function () {
     // The public academy site.
     Route::get('about', [SiteController::class, 'about'])->name('site.about');
     Route::get('contact', [SiteController::class, 'contact'])->name('site.contact');
+    Route::get('terms', [SiteController::class, 'terms'])->name('site.terms');
+    Route::get('privacy', [SiteController::class, 'privacy'])->name('site.privacy');
     Route::get('courses', [CatalogController::class, 'index'])->name('site.courses');
     Route::get('courses/{slug}', [CatalogController::class, 'show'])->name('site.courses.show');
     Route::get('bundles/{slug}', [BundleSiteController::class, 'show'])->name('site.bundles.show');
     Route::get('teachers', [TeacherSiteController::class, 'index'])->name('site.teachers');
+    Route::get('teachers/{profile}', [TeacherSiteController::class, 'show'])
+        ->whereUuid('profile')
+        ->name('site.teachers.show');
     Route::get('teacher-photos/{profile}', [TeacherSiteController::class, 'photo'])
         ->whereUuid('profile')
         ->name('teacher.photo');
@@ -642,20 +654,20 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::get('branding', [BrandingController::class, 'edit'])->name('branding.edit');
                 Route::put('branding', [BrandingController::class, 'update'])->name('branding.update');
                 Route::post('branding/{kind}', [BrandingController::class, 'upload'])
-                    ->whereIn('kind', ['logo', 'favicon'])
+                    ->whereIn('kind', ['logo', 'favicon', 'hero'])
                     ->middleware('throttle:20,1')
                     ->name('branding.upload');
                 Route::delete('branding/{kind}', [BrandingController::class, 'removeAsset'])
-                    ->whereIn('kind', ['logo', 'favicon'])
+                    ->whereIn('kind', ['logo', 'favicon', 'hero'])
                     ->name('branding.remove');
 
                 Route::get('pages', [PageController::class, 'index'])->name('pages.index');
                 Route::get('pages/{slug}/{locale}', [PageController::class, 'edit'])
-                    ->whereIn('slug', ['home', 'about', 'contact'])
+                    ->whereIn('slug', Page::SYSTEM_SLUGS)
                     ->whereIn('locale', ['ar', 'en'])
                     ->name('pages.edit');
                 Route::put('pages/{slug}/{locale}', [PageController::class, 'update'])
-                    ->whereIn('slug', ['home', 'about', 'contact'])
+                    ->whereIn('slug', Page::SYSTEM_SLUGS)
                     ->whereIn('locale', ['ar', 'en'])
                     ->name('pages.update');
 

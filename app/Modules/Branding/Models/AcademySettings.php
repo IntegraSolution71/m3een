@@ -21,6 +21,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $favicon_file_id
  * @property string $primary_color
  * @property string $accent_color
+ * @property string $secondary_color
+ * @property string|null $hero_image_file_id
+ * @property string|null $footer_about
+ * @property bool $show_in_showcase
  * @property string $heading_font
  * @property string $body_font
  * @property string|null $contact_email
@@ -46,6 +50,7 @@ class AcademySettings extends Model
         'tagline', 'description', 'primary_color', 'accent_color', 'heading_font', 'body_font',
         'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
         'email_from_name', 'email_reply_to', 'show_m3een_footer', 'ga_measurement_id', 'meta_pixel_id',
+        'secondary_color', 'footer_about', 'show_in_showcase',
     ];
 
     protected $attributes = [
@@ -57,6 +62,7 @@ class AcademySettings extends Model
         return [
             'social_links' => 'array',
             'show_m3een_footer' => 'boolean',
+            'show_in_showcase' => 'boolean',
         ];
     }
 
@@ -70,6 +76,12 @@ class AcademySettings extends Model
     public function favicon(): BelongsTo
     {
         return $this->belongsTo(StoredFile::class, 'favicon_file_id');
+    }
+
+    /** @return BelongsTo<StoredFile, $this> */
+    public function heroImage(): BelongsTo
+    {
+        return $this->belongsTo(StoredFile::class, 'hero_image_file_id');
     }
 
     /** The settings row of the academy in scope, created with defaults if missing. */

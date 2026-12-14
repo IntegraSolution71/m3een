@@ -10,7 +10,13 @@ import SiteLayout from '@/layouts/site-layout';
 const appName = import.meta.env.VITE_APP_NAME || 'M3een';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // The site's own name: the academy's on its host (white-label), M3een elsewhere.
+    title: (title, page) => {
+        const site =
+            (page?.props as { name?: string } | undefined)?.name || appName;
+
+        return title && title !== site ? `${title} - ${site}` : site;
+    },
     layout: (name) => {
         switch (true) {
             case name === 'welcome':

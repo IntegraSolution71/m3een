@@ -52,7 +52,7 @@ class AcademySiteTest extends TestCase
                 'status' => 'published',
                 'blocks' => [
                     ['type' => 'hero', 'heading' => 'ابدأ اليوم', 'body' => 'نص', 'cta_label' => 'الدورات', 'cta_href' => '/courses', 'onclick' => 'alert(1)'],
-                    ['type' => 'features', 'heading' => 'لماذا نحن', 'items' => ['أ', '', 'ب'], 'body' => 'ignored'],
+                    ['type' => 'features', 'heading' => 'لماذا نحن', 'items' => ['أ', '', 'ب'], 'cta_href' => '/ignored'],
                 ],
             ])
             ->assertSessionHasNoErrors();

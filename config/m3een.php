@@ -34,6 +34,9 @@ return [
         'banner' => null,
         // The longest support access an academy can give in one go.
         'support_access_max_hours' => 72,
+        // Plan prices on the M3een website (app.m3een.io). Off until the
+        // draft prices are confirmed; plans and limits show either way.
+        'public_pricing' => false,
     ],
 
     'reserved_slugs' => [
@@ -62,6 +65,7 @@ return [
             'noto-kufi-arabic' => ['label' => 'Noto Kufi Arabic', 'family' => "'Noto Kufi Arabic', ui-sans-serif, system-ui, sans-serif"],
         ],
         'logo_max_kb' => 2048,
+        'hero_max_kb' => 2048,
         'favicon_max_kb' => 512,
     ],
 

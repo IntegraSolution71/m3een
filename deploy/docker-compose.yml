@@ -7,6 +7,7 @@
 #   app        PHP-FPM (the web app)
 #   worker     queue worker (mail, notifications, domain checks)
 #   scheduler  Laravel scheduler (billing, reconcile, reminders, domains)
+#   ssr        Node: server-side rendering of the first page view (SEO)
 #   postgres   PostgreSQL 16 + pgBackRest WAL archiving to off-site S3
 
 name: m3een
@@ -15,6 +16,9 @@ x-app: &app
     image: ghcr.io/integrasolution71/m3een-app:${M3EEN_IMAGE_TAG:?set M3EEN_IMAGE_TAG}
     restart: unless-stopped
     env_file: .env
+    environment:
+        # The ssr service below; pages fall back to client rendering if it is down.
+        INERTIA_SSR_URL: ${INERTIA_SSR_URL:-http://ssr:13714}
     depends_on:
         postgres:
             condition: service_healthy
@@ -81,6 +85,15 @@ services:
         deploy:
             resources:
                 limits: { cpus: '0.5', memory: 512m }
+
+    ssr:
+        image: ghcr.io/integrasolution71/m3een-ssr:${M3EEN_IMAGE_TAG:?set M3EEN_IMAGE_TAG}
+        restart: unless-stopped
+        networks: [backend]
+        logging: *logging
+        deploy:
+            resources:
+                limits: { cpus: '1', memory: '${SSR_MEMORY:-384m}' }
 
     postgres:
         image: ghcr.io/integrasolution71/m3een-postgres:${M3EEN_POSTGRES_TAG:-16}

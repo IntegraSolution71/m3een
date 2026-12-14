@@ -18,6 +18,7 @@ visitors ─▶ Cloudflare (DNS, TLS, WAF, Cloudflare for SaaS custom hostnames)
         │ web (nginx) ─▶ app (PHP-FPM)                              │
         │                worker   (queue:work)                      │
         │                scheduler (schedule:work)                  │
+        │                ssr      (Node, server-side rendering)    │
         │ postgres 16 ── pgBackRest ── WAL + backups ─▶ off-site S3 │
         └───────────────────────────────────────────────────────────┘
    academy files ─▶ S3-compatible bucket      lesson video ─▶ Bunny Stream
@@ -25,7 +26,7 @@ visitors ─▶ Cloudflare (DNS, TLS, WAF, Cloudflare for SaaS custom hostnames)
 
 | File                                  | What it is                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `Dockerfile`                          | One build, targets `app` (PHP 8.3 FPM) and `web` (nginx + built assets).                    |
+| `Dockerfile`                          | One build, targets `app` (PHP 8.3 FPM), `web` (nginx + built assets) and `ssr` (Node SSR).  |
 | `docker/php/*`                        | PHP and FPM settings (pool size from the environment), entrypoint that caches config.       |
 | `docker/nginx/*`                      | nginx: HTTPS origin, real visitor IP from Cloudflare only, only `index.php` runs.           |
 | `docker/postgres/Dockerfile`, `.conf` | PostgreSQL 16 with pgBackRest; creates the database roles on first start.                   |

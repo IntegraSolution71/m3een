@@ -120,12 +120,16 @@ class OversightController extends Controller
             'banner.ar' => ['nullable', 'string', 'max:300'],
             'banner.en' => ['nullable', 'string', 'max:300'],
             'support_access_max_hours' => ['required', 'integer', 'min:1', 'max:168'],
+            'public_pricing' => ['sometimes', 'boolean'],
         ]);
 
         $banner = array_filter($data['banner'] ?? [], fn ($v) => is_string($v) && trim($v) !== '');
         $data['banner'] = $banner === [] ? null : $banner;
         $data['signup_types'] = array_values(array_unique($data['signup_types'] ?? []));
         $data['support_access_max_hours'] = (int) $data['support_access_max_hours'];
+        if (array_key_exists('public_pricing', $data)) {
+            $data['public_pricing'] = (bool) $data['public_pricing'];
+        }
 
         $settings->save($data, $request->user()->id);
 
