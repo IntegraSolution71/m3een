@@ -181,6 +181,20 @@ class WebhookTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_changing_the_address_needs_a_recently_confirmed_password(): void
+    {
+        $owner = $this->ownerOf($this->a);
+        $this->addEndpoint($owner, ['order.paid']);
+        $endpoint = $this->inTenant($this->a, fn () => WebhookEndpoint::query()->sole());
+
+        // A stolen session alone cannot point signed events somewhere else.
+        $this->flushSession();
+        $this->actingAs($owner)
+            ->put($this->host($this->a, '/manage/webhooks/'.$endpoint->id), ['url' => 'https://93.184.216.35/x', 'events' => ['order.paid']])
+            ->assertRedirect();
+        $this->assertSame('https://hooks.example.com/m3een', $this->inTenant($this->a, fn () => $endpoint->fresh()?->url));
+    }
+
     public function test_teachers_cannot_manage_webhooks(): void
     {
         $teacher = $this->member($this->a, 'teacher');

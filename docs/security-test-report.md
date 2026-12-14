@@ -1,8 +1,8 @@
 # Security Test Report (phase 9)
 
 Cross-academy security review of M3een before commercial launch. Covers phases 2 to 7 as merged into `main` on
-2026-12-14 (merge `2dfbb0e`). Phase 8 (analytics, marketing, messaging) was being built in parallel and is **not**
-covered; its addresses are picked up automatically by the new sweep test once merged (see "How to keep this true").
+2026-12-14 (merge `2dfbb0e`), and phase 8 (analytics, marketing, SMS/WhatsApp, outgoing webhooks; merge `73980c1`)
+in a second pass the same day (see "Phase 8 review").
 
 Method: code review of every tenant boundary listed below, an automated sweep of every academy address with another
 academy's records, targeted tests for each finding, and the full suite. No server, domain or third-party account was
@@ -10,21 +10,22 @@ touched; nothing was deployed.
 
 ## Result
 
-| Area                       | Result                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| Academy web addresses      | No cross-academy access. 357 requests with another academy's records: all 403 or 404.       |
-| API (`/api/v1`)            | No cross-academy access (existing `CrossTenantApiTest`). Error message leak fixed (SEC-02). |
-| Row-level security         | Forced on every academy table; app role cannot bypass it (existing catalog tests).          |
-| File storage               | Isolated by key prefix and lookups in scope. Two hardening fixes (SEC-05, SEC-06).          |
-| Background jobs, scheduler | Every job and scheduled command runs inside one academy's scope. No issue.                  |
-| Exports and reports        | Scoped by academy (RLS) and by branch; money exports need academy-wide roles. No issue.     |
-| Webhooks                   | Signature checked with the academy's own secret before anything is stored. No issue.        |
-| Support access             | Needs the academy's in-force grant on every request; read-only; audited. No issue.          |
-| Institution roles          | No-escalation rules hold (phase 7 tests). No issue.                                         |
-| Accounts across academies  | **Fixed: password reset links could be sent to an academy-controlled domain (SEC-01).**     |
-| Deployment                 | S3 driver was missing (DEP-01); browser headers and proxy handling added (SEC-03, SEC-04).  |
+| Area                       | Result                                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Academy web addresses      | No cross-academy access. Every address called with another academy's records: all 403 or 404.        |
+| API (`/api/v1`)            | No cross-academy access (existing `CrossTenantApiTest`). Error message leak fixed (SEC-02).          |
+| Row-level security         | Forced on every academy table; app role cannot bypass it (existing catalog tests).                   |
+| File storage               | Isolated by key prefix and lookups in scope. Two hardening fixes (SEC-05, SEC-06).                   |
+| Background jobs, scheduler | Every job and scheduled command runs inside one academy's scope. No issue.                           |
+| Exports and reports        | Scoped by academy (RLS) and by branch; money exports need academy-wide roles. No issue.              |
+| Webhooks                   | Signature checked with the academy's own secret before anything is stored. No issue.                 |
+| Outgoing webhooks (P8)     | **Fixed: addresses could reach internal services (SEC-07); URL change needed no password (SEC-08).** |
+| Support access             | Needs the academy's in-force grant on every request; read-only; audited. No issue.                   |
+| Institution roles          | No-escalation rules hold (phase 7 tests). No issue.                                                  |
+| Accounts across academies  | **Fixed: password reset links could be sent to an academy-controlled domain (SEC-01).**              |
+| Deployment                 | S3 driver was missing (DEP-01); browser headers and proxy handling added (SEC-03, SEC-04).           |
 
-Tests: **415 pass** (402 before this phase + 13 new), Pint, PHPStan and the front-end checks clean.
+Tests: **481 pass** after phase 8 was merged in (444 on `main` + phase 9 tests), Pint, PHPStan and the front-end checks clean.
 
 ## Findings
 
@@ -88,6 +89,21 @@ Keys are built by the app from fixed parts, so this was not reachable from input
 Production stores academy files on S3-compatible storage, but `league/flysystem-aws-s3-v3` was not installed, so the
 `s3` disk could not be built. Added to `composer.json`. Test: `ProductionReadinessTest`.
 
+### SEC-07 Webhook addresses could reach internal services (Medium, fixed)
+
+Phase 8 lets an academy send signed events to an `https://` address of its choice. `SafeUrl` used PHP's private and
+reserved range flags, which let through IPv4 hidden in IPv6 (`::ffff:127.0.0.1`, `::ffff:169.254.169.254`, NAT64
+`64:ff9b::/96`, 6to4 `2002::/16`), carrier-grade NAT `100.64.0.0/10`, `192.0.0.0/24`, `198.18.0.0/15`, multicast and
+`240.0.0.0/4`. Also the address was checked, then curl resolved the name again, so a DNS answer that changed in between
+(DNS rebinding) could still point the request inside. Now `SafeUrl::isPublic()` unwraps embedded IPv4 and refuses those
+ranges, and `DeliverWebhook` pins the connection to the checked address (`CURLOPT_RESOLVE`). Test: `SafeUrlTest`.
+
+### SEC-08 Changing a webhook address needed no password (Low, fixed)
+
+Adding an endpoint asked for the password again, but changing an existing endpoint's address did not, so a stolen
+session could redirect signed order and enrollment events. `PUT /manage/webhooks/{endpoint}` now needs a recently
+confirmed password. Test: `WebhookTest::test_changing_the_address_needs_a_recently_confirmed_password`.
+
 ### Lower-risk observations (open, no change made)
 
 | Id     | Observation                                                                                                                                                                                                                                                        | Suggested next step                                                                     |
@@ -97,6 +113,8 @@ Production stores academy files on S3-compatible storage, but `league/flysystem-
 | OBS-03 | Any staff member with `platform.academy_data.access` can use an academy's grant, not only the requester.                                                                                                                                                           | Acceptable ("M3een support" is the grantee); revisit if the support team grows.         |
 | OBS-04 | The plain invitation link sits in the queued mail payload (`jobs` table) until sent.                                                                                                                                                                               | Accepted: the table is not readable by academies; links expire in 7 days and work once. |
 | OBS-05 | Gateways other than Paymob's HMAC and Stripe signature were tested only with fakes (Fawry, PayPal, Bedaya billing).                                                                                                                                                | Sandbox runs before taking real money (already listed in phase 5 and 6 notes).          |
+| OBS-07 | Twilio status callbacks carry no timestamp, so a captured callback can be replayed. Statuses only move forward, so a replay changes nothing.                                                                                                                       | Accepted.                                                                               |
+| OBS-08 | Visit counts can be inflated by anyone sending requests with a browser-like user agent.                                                                                                                                                                            | Accepted: counts are indicative and hold no personal data.                              |
 | OBS-06 | No error tracking service (Sentry or similar) is installed.                                                                                                                                                                                                        | Add once an account exists; logs go to Docker meanwhile.                                |
 
 ## What was checked, area by area
@@ -144,9 +162,25 @@ log; admin pages answer 404 for another academy's ids.
 signed hand-off links checked against the academy and membership, MFA for owners and staff (existing
 `TokensAndSessionsTest`, `HostResolutionTest`).
 
+## Phase 8 review
+
+- **Cross-academy access.** The sweep now covers every phase 8 academy address (coupons, tracking links, webhook
+  endpoints and deliveries, messaging, analytics) with another academy's records: all answer 403 or 404, and
+  `go/{slug}` with another academy's slug only sends the visitor to this academy's home page.
+- **Outgoing webhooks.** SSRF hardened (SEC-07); redirects not followed; secret encrypted and shown once; adding,
+  changing (SEC-08) and rotating need the password again; deliveries run in the academy's scope.
+- **Messaging callbacks.** Twilio (`X-Twilio-Signature`, HMAC-SHA1 over the configured URL) and Meta
+  (`X-Hub-Signature-256` over the raw body) are checked with the account's own secret inside the academy's scope, after
+  a SECURITY DEFINER lookup that returns only the academy id; unknown account and bad signature answer the same.
+- **Marketing.** Tracking links redirect only to the academy's own home, course or bundle (no open redirect); the
+  attribution cookie is encrypted and read in scope. Coupon uses are counted with the coupon row locked. Analytics and
+  pixel ids are validated (`G-…`, digits only) before they reach the page.
+- **Exports.** The analytics CSV holds only numbers and dates; it needs `exports.run` and the plan feature, is audited,
+  and money columns need report rights.
+
 ## How to keep this true
 
 - Run `php artisan test tests/Feature/Isolation tests/Feature/Security` on every change (CI runs the isolation suite).
 - A new academy route with a new parameter name fails `CrossTenantWebSweepTest` until it is mapped to its table; add
   a seeded row for new tables so the sweep sends real records.
-- Before launch, repeat this review including phase 8 and run an external scan of the staging deployment.
+- Before launch, run an external scan of the staging deployment and the sandbox runs in `docs/sandbox-runs.md`.
