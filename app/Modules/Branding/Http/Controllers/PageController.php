@@ -4,6 +4,12 @@ namespace App\Modules\Branding\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Branding\Models\Page;
+use App\Modules\Branding\Services\AcademyDefaults;
+use App\Modules\Branding\Services\PageBlocks;
+use App\Modules\Branding\Services\SiteSections;
+use App\Modules\Courses\Models\Course;
+use App\Modules\Learning\Services\CourseCards;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -29,7 +35,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function edit(string $slug, string $locale): Response
+    public function edit(string $slug, string $locale, TenantContext $context, SiteSections $sections, AcademyDefaults $defaults): Response
     {
         $this->authorize('settings.manage');
 
@@ -47,6 +53,15 @@ class PageController extends Controller
                 'blocks' => $template->blocks ?? [],
             ],
             'blockTypes' => Page::BLOCK_TYPES,
+            'stats' => PageBlocks::STATS,
+            // What the editor's live preview and pickers need, from this academy only.
+            'catalog' => [
+                'categories' => $sections->categories(12)['categories'],
+                'courses' => CourseCards::cards(CourseCards::withCardData(Course::query()->listed())->orderByDesc('published_at')->limit(60)->get()),
+                'teachers' => $sections->teachers(['limit' => 12])['teachers'],
+                'stats' => $sections->stats(PageBlocks::STATS)['stats'],
+            ],
+            'defaultHome' => $slug === 'home' ? $defaults->homeBlocks($context->require()->name, $locale) : null,
         ]);
     }
 
@@ -57,15 +72,7 @@ class PageController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'status' => ['required', Rule::in(['draft', 'published'])],
-            'blocks' => ['present', 'array', 'max:12'],
-            'blocks.*.type' => ['required', Rule::in(Page::BLOCK_TYPES)],
-            'blocks.*.heading' => ['nullable', 'string', 'max:160'],
-            'blocks.*.body' => ['nullable', 'string', 'max:5000'],
-            'blocks.*.cta_label' => ['nullable', 'string', 'max:60'],
-            // A path on the academy's own site or an https link; never javascript: or //host.
-            'blocks.*.cta_href' => ['nullable', 'string', 'max:255', 'regex:#^(/(?!/)[^\s]*|https://[^\s]+)$#'],
-            'blocks.*.items' => ['nullable', 'array', 'max:12'],
-            'blocks.*.items.*' => ['nullable', 'string', 'max:160'],
+            ...PageBlocks::rules(),
         ]);
 
         if ($slug === 'home' && $data['status'] === 'draft') {
@@ -76,35 +83,10 @@ class PageController extends Controller
         $page->fill([
             'title' => $data['title'],
             'status' => $data['status'],
-            'blocks' => array_map(self::cleanBlock(...), $data['blocks']),
+            'blocks' => array_map(PageBlocks::clean(...), $data['blocks']),
             'published_at' => $data['status'] === 'published' ? ($page->published_at ?? now()) : null,
         ])->save();
 
         return back()->with('status', 'page-saved');
-    }
-
-    /**
-     * Keeps only the fields a block type uses.
-     *
-     * @param  array<string, mixed>  $block
-     * @return array<string, mixed>
-     */
-    private static function cleanBlock(array $block): array
-    {
-        $fields = match ($block['type']) {
-            'hero', 'cta' => ['heading', 'body', 'cta_label', 'cta_href'],
-            'text' => ['heading', 'body'],
-            'features' => ['heading', 'items'],
-            default => [],
-        };
-
-        $clean = ['type' => $block['type']];
-
-        foreach ($fields as $field) {
-            $value = $block[$field] ?? null;
-            $clean[$field] = is_array($value) ? array_values(array_filter($value, fn ($v) => trim((string) $v) !== '')) : $value;
-        }
-
-        return $clean;
     }
 }

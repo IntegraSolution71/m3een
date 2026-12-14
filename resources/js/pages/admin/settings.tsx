@@ -12,6 +12,7 @@ type Settings = {
     support_email: string;
     banner: { ar?: string; en?: string } | null;
     support_access_max_hours: number;
+    public_pricing: boolean;
 };
 
 /** Platform configuration (platform.configure). */
@@ -55,6 +56,24 @@ export default function PlatformSettingsPage({
                                         />
                                         {t(
                                             'People can create academies on app.m3een.io',
+                                        )}
+                                    </label>
+                                    <input
+                                        type="hidden"
+                                        name="public_pricing"
+                                        value="0"
+                                    />
+                                    <label className="flex items-center gap-2 text-sm">
+                                        <input
+                                            type="checkbox"
+                                            name="public_pricing"
+                                            value="1"
+                                            defaultChecked={
+                                                settings.public_pricing
+                                            }
+                                        />
+                                        {t(
+                                            'Show plan prices on the M3een website',
                                         )}
                                     </label>
                                     {['individual', 'institution'].map(

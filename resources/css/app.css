@@ -7,9 +7,11 @@
 @import '@fontsource/instrument-sans/400.css';
 @import '@fontsource/instrument-sans/500.css';
 @import '@fontsource/instrument-sans/600.css';
+@import '@fontsource/instrument-sans/700.css';
 @import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
 @import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
 @import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
 /* Academy brand fonts (allow-list in config/m3een.php). @font-face is lazy:
    a browser downloads a font file only when a page uses it. */
 @import '@fontsource/cairo/arabic-400.css';
@@ -36,9 +38,31 @@
         sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 8px);
+    --radius-3xl: calc(var(--radius) + 12px);
+
+    --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+    --shadow-sm: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+    --shadow-md:
+        0 6px 16px -4px rgb(16 24 40 / 0.1), 0 2px 6px -2px rgb(16 24 40 / 0.05);
+    --shadow-lg:
+        0 16px 32px -8px rgb(16 24 40 / 0.14),
+        0 4px 10px -4px rgb(16 24 40 / 0.06);
+
+    --color-brand: var(--brand-primary);
+    --color-brand-foreground: var(--brand-primary-foreground);
+    --color-brand-secondary: var(--brand-secondary);
+    --color-brand-secondary-foreground: var(--brand-secondary-foreground);
+    --color-brand-accent: var(--brand-accent);
+    --color-brand-accent-foreground: var(--brand-accent-foreground);
+    --color-navy: var(--m3een-navy);
+    --color-blue: var(--m3een-blue);
+    --color-teal: var(--m3een-teal);
+    --color-teal-soft: var(--m3een-teal-soft);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -85,74 +109,89 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    /* M3een design system. Platform palette: deep navy, modern blue, teal on
+       a soft off-white. An academy's brand replaces --primary, --ring and the
+       --brand-* tokens at runtime (components/academy/brand-style.tsx). */
+    --background: #f7f8fb;
+    --foreground: #1f2937;
+    --card: #ffffff;
+    --card-foreground: #1f2937;
+    --popover: #ffffff;
+    --popover-foreground: #1f2937;
+    --primary: #14224a;
+    --primary-foreground: #ffffff;
+    --secondary: #eef2f7;
+    --secondary-foreground: #14224a;
+    --muted: #f1f4f8;
+    --muted-foreground: #64748b;
+    --accent: #eef2f7;
+    --accent-foreground: #14224a;
+    --destructive: #dc2626;
+    --destructive-foreground: #b91c1c;
+    --border: #e5e7eb;
+    --input: #e2e8f0;
+    --ring: #2563eb;
+    --chart-1: #2563eb;
+    --chart-2: #0f766e;
+    --chart-3: #14224a;
+    --chart-4: #f59e0b;
+    --chart-5: #94a3b8;
+    --radius: 0.75rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #1f2937;
+    --sidebar-primary: #14224a;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #eef2f7;
+    --sidebar-accent-foreground: #14224a;
+    --sidebar-border: #e5e7eb;
+    --sidebar-ring: #2563eb;
+
+    /* Brand tokens. Defaults are M3een's; an academy overrides them. */
+    --brand-primary: #14224a;
+    --brand-primary-foreground: #ffffff;
+    --brand-secondary: #2563eb;
+    --brand-secondary-foreground: #ffffff;
+    --brand-accent: #0f766e;
+    --brand-accent-foreground: #ffffff;
+    --m3een-navy: #14224a;
+    --m3een-blue: #2563eb;
+    --m3een-teal: #0f766e;
+    --m3een-teal-soft: #ccfbf1;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #0b1226;
+    --foreground: #e5e9f2;
+    --card: #111a33;
+    --card-foreground: #e5e9f2;
+    --popover: #111a33;
+    --popover-foreground: #e5e9f2;
+    --primary: #e5e9f2;
+    --primary-foreground: #14224a;
+    --secondary: #1c2747;
+    --secondary-foreground: #e5e9f2;
+    --muted: #1c2747;
+    --muted-foreground: #9aa6c4;
+    --accent: #1c2747;
+    --accent-foreground: #e5e9f2;
+    --destructive: #7f1d1d;
+    --destructive-foreground: #fca5a5;
+    --border: #24304f;
+    --input: #24304f;
+    --ring: #60a5fa;
+    --chart-1: #60a5fa;
+    --chart-2: #2dd4bf;
+    --chart-3: #c7d2fe;
+    --chart-4: #fbbf24;
+    --chart-5: #64748b;
+    --sidebar: #0e1730;
+    --sidebar-foreground: #e5e9f2;
+    --sidebar-primary: #60a5fa;
+    --sidebar-primary-foreground: #0b1226;
+    --sidebar-accent: #1c2747;
+    --sidebar-accent-foreground: #e5e9f2;
+    --sidebar-border: #24304f;
+    --sidebar-ring: #60a5fa;
 }
 
 @layer base {
@@ -162,5 +201,47 @@
 
     body {
         @apply bg-background text-foreground;
+        text-rendering: optimizeLegibility;
+    }
+
+    /* Arabic needs more line height than Latin. */
+    :lang(ar) body {
+        line-height: 1.7;
+    }
+
+    :lang(ar) :is(h1, h2, h3, h4) {
+        line-height: 1.35;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        text-wrap: balance;
+    }
+
+    :focus-visible {
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    /* The page container used by public sites (M3een and academies). */
+    .site-container {
+        @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6;
+    }
+
+    .site-section {
+        @apply py-10 md:py-16;
     }
 }

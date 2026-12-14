@@ -257,5 +257,16 @@
     "webhook.order.refunded": "Refund",
     "webhook.enrollment.created": "New enrollment",
     "webhook.student.joined": "New student",
-    "webhook.results.released": "Results released"
+    "webhook.results.released": "Results released",
+    "block.categories": "Categories",
+    "block.courses": "Courses",
+    "block.teachers": "Teachers",
+    "block.steps": "Learning journey",
+    "block.stats": "Figures",
+    "block.promo": "Promotion",
+    "block.testimonials": "Testimonials",
+    "block.faq": "FAQ",
+    "block.contact": "Contact",
+    "page.terms": "Terms and conditions",
+    "page.privacy": "Privacy policy"
 }

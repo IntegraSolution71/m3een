@@ -98,7 +98,8 @@ class CourseController extends Controller
                 ...$course->only([
                     'id', 'slug', 'title', 'subtitle', 'description', 'category_id', 'subject_id', 'branch_id',
                     'level', 'language', 'status', 'visibility', 'price_minor', 'currency', 'sequential', 'access_days',
-                    'certificate_enabled', 'certificate_template_id',
+                    'certificate_enabled', 'certificate_template_id', 'compare_price_minor', 'outcomes',
+                    'requirements', 'audience',
                 ]),
                 'cover_url' => $course->coverUrl(),
                 'public_url' => route('site.courses.show', $course->slug, false),
@@ -151,6 +152,15 @@ class CourseController extends Controller
             'price' => [Rule::requiredIf($canPublish), 'numeric', 'min:0', 'max:10000000'],
             'currency' => [Rule::requiredIf($canPublish), Rule::in(['EGP', 'SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'JOD', 'USD', 'EUR'])],
             'visibility' => [Rule::requiredIf($canPublish), Rule::in(Course::VISIBILITIES)],
+            // The earlier price shown struck through; only above the price.
+            'compare_price' => ['nullable', 'numeric', 'min:0', 'max:10000000', 'gt:price'],
+            // Course page lists: what students will learn, what they need, who it is for.
+            'outcomes' => ['array', 'max:12'],
+            'outcomes.*' => ['nullable', 'string', 'max:200'],
+            'requirements' => ['array', 'max:12'],
+            'requirements.*' => ['nullable', 'string', 'max:200'],
+            'audience' => ['array', 'max:12'],
+            'audience.*' => ['nullable', 'string', 'max:200'],
         ]);
 
         DB::transaction(function () use ($course, $data, $canPublish) {
@@ -161,11 +171,19 @@ class CourseController extends Controller
             $course->sequential = (bool) ($data['sequential'] ?? false);
             $course->certificate_enabled = (bool) ($data['certificate_enabled'] ?? false);
             $course->certificate_template_id = $data['certificate_template_id'] ?? null;
+            foreach (['outcomes', 'requirements', 'audience'] as $list) {
+                if (array_key_exists($list, $data)) {
+                    $course->{$list} = array_values(array_filter(array_map(fn ($v) => trim((string) $v), $data[$list]), fn (string $v) => $v !== ''));
+                }
+            }
 
             if ($canPublish) {
                 $course->price_minor = (int) round(((float) $data['price']) * 100);
                 $course->currency = $data['currency'];
                 $course->visibility = $data['visibility'];
+                $course->compare_price_minor = isset($data['compare_price']) && (float) $data['compare_price'] > 0
+                    ? (int) round(((float) $data['compare_price']) * 100)
+                    : null;
             }
 
             $course->save();

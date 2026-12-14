@@ -15,7 +15,7 @@ export function BrandStyle() {
         return null;
     }
 
-    const css = `:root{--brand-primary:${brand.colors.primary};--brand-primary-foreground:${brand.colors.primaryForeground};--brand-accent:${brand.colors.accent};--brand-accent-foreground:${brand.colors.accentForeground};--primary:${brand.colors.primary};--primary-foreground:${brand.colors.primaryForeground};--ring:${brand.colors.primary};--sidebar-primary:${brand.colors.primary};--sidebar-primary-foreground:${brand.colors.primaryForeground};--font-sans:${brand.fonts.body};--brand-font-heading:${brand.fonts.heading};}body{font-family:${brand.fonts.body};}h1,h2,h3,[data-brand-heading]{font-family:${brand.fonts.heading};}`;
+    const css = `:root{--brand-primary:${brand.colors.primary};--brand-primary-foreground:${brand.colors.primaryForeground};--brand-accent:${brand.colors.accent};--brand-accent-foreground:${brand.colors.accentForeground};--brand-secondary:${brand.colors.secondary};--brand-secondary-foreground:${brand.colors.secondaryForeground};--primary:${brand.colors.primary};--primary-foreground:${brand.colors.primaryForeground};--ring:${brand.colors.primary};--sidebar-primary:${brand.colors.primary};--sidebar-primary-foreground:${brand.colors.primaryForeground};--font-sans:${brand.fonts.body};--brand-font-heading:${brand.fonts.heading};}body{font-family:${brand.fonts.body};}h1,h2,h3,[data-brand-heading]{font-family:${brand.fonts.heading};}`;
 
     return (
         <>

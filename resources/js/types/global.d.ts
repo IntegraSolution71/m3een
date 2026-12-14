@@ -25,7 +25,12 @@ export type Brand = {
         primaryForeground: string;
         accent: string;
         accentForeground: string;
+        secondary: string;
+        secondaryForeground: string;
     };
+    heroImageUrl: string | null;
+    description: string | null;
+    footerAbout: string | null;
     fonts: { heading: string; body: string };
     contact: {
         email: string | null;
@@ -52,6 +57,14 @@ declare module '@inertiajs/core' {
             flash: { status?: string | null };
             sidebarOpen: boolean;
             platformBanner: string | null;
+            siteNav: {
+                categories: {
+                    name: string;
+                    slug: string;
+                    courses_count: number;
+                }[];
+                pages: string[];
+            } | null;
             unreadNotifications: number;
             [key: string]: unknown;
         };

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CourseInstructor;
 use App\Modules\Identity\Authorization\Authorizer;
+use App\Modules\Learning\Services\CourseCards;
 use App\Modules\People\Models\TeacherProfile;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
@@ -45,6 +46,27 @@ class TeacherSiteController extends Controller
                     ->map->only(['title', 'slug'])
                     ->values(),
             ])->values(),
+        ]);
+    }
+
+    /** One public teacher's page: profile and the courses they lead or teach. */
+    public function show(string $profile): Response
+    {
+        $record = TeacherProfile::query()
+            ->whereKey($profile)
+            ->where('is_public', true)
+            ->with('membership.user:id,name')
+            ->firstOrFail();
+        abort_unless($record->membership->isActive(), 404);
+
+        $courses = CourseCards::withCardData(Course::query()->listed())
+            ->whereIn('id', CourseInstructor::query()->where('membership_id', $record->membership_id)->select('course_id'))
+            ->orderByDesc('published_at')
+            ->get();
+
+        return Inertia::render('site/teacher', [
+            'teacher' => self::card($record),
+            'courses' => CourseCards::cards($courses),
         ]);
     }
 

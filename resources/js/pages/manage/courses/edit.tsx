@@ -69,6 +69,10 @@ type Props = {
         status: 'draft' | 'published' | 'archived';
         visibility: string;
         price_minor: number;
+        compare_price_minor: number | null;
+        outcomes: string[];
+        requirements: string[];
+        audience: string[];
         currency: string;
         sequential: boolean;
         access_days: number | null;
@@ -103,6 +107,49 @@ const currencies = [
     'USD',
     'EUR',
 ];
+
+/**
+ * A list typed one item per line; sent as name[] so the server gets an
+ * array. Blank lines are dropped on the server.
+ */
+function LinesField({
+    name,
+    label,
+    initial,
+    error,
+}: {
+    name: string;
+    label: string;
+    initial: string[];
+    error?: string;
+}) {
+    const { t } = useTrans();
+    const [text, setText] = useState(initial.join('\n'));
+    const lines = text.split('\n').slice(0, 12);
+
+    return (
+        <Field
+            id={name}
+            label={label}
+            error={error}
+            hint={t('One item per line, up to 12.')}
+        >
+            <textarea
+                id={name}
+                value={text}
+                onChange={(ev) => setText(ev.target.value)}
+                rows={4}
+                className={textareaClass}
+            />
+            {lines.map((line, i) => (
+                <input key={i} type="hidden" name={`${name}[]`} value={line} />
+            ))}
+            {lines.length === 0 && (
+                <input type="hidden" name={`${name}[]`} value="" />
+            )}
+        </Field>
+    );
+}
 
 /** Editing a course: details, price, publishing, curriculum, teachers. */
 export default function EditCourse(props: Props) {
@@ -727,6 +774,33 @@ export default function EditCourse(props: Props) {
                                                 )}
                                             </select>
                                         </Field>
+                                        <LinesField
+                                            name="outcomes"
+                                            label={t(
+                                                'What students will learn',
+                                            )}
+                                            initial={course.outcomes}
+                                            error={
+                                                e.outcomes ?? e['outcomes.0']
+                                            }
+                                        />
+                                        <LinesField
+                                            name="requirements"
+                                            label={t('Requirements')}
+                                            initial={course.requirements}
+                                            error={
+                                                e.requirements ??
+                                                e['requirements.0']
+                                            }
+                                        />
+                                        <LinesField
+                                            name="audience"
+                                            label={t('Who this course is for')}
+                                            initial={course.audience}
+                                            error={
+                                                e.audience ?? e['audience.0']
+                                            }
+                                        />
                                         <Field
                                             id="prerequisites"
                                             label={t(
@@ -757,7 +831,7 @@ export default function EditCourse(props: Props) {
                                             </select>
                                         </Field>
                                         {canPublish && (
-                                            <fieldset className="grid gap-4 rounded-lg border p-3 sm:grid-cols-3">
+                                            <fieldset className="grid gap-4 rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-4">
                                                 <legend className="px-1 text-sm font-medium">
                                                     {t('Price and visibility')}
                                                 </legend>
@@ -776,6 +850,31 @@ export default function EditCourse(props: Props) {
                                                         defaultValue={
                                                             course.price_minor /
                                                             100
+                                                        }
+                                                        dir="ltr"
+                                                    />
+                                                </Field>
+                                                <Field
+                                                    id="compare_price"
+                                                    label={t(
+                                                        'Price before discount',
+                                                    )}
+                                                    error={e.compare_price}
+                                                    hint={t(
+                                                        'Optional. Shown struck through.',
+                                                    )}
+                                                >
+                                                    <Input
+                                                        id="compare_price"
+                                                        name="compare_price"
+                                                        type="number"
+                                                        min={0}
+                                                        step="0.01"
+                                                        defaultValue={
+                                                            course.compare_price_minor
+                                                                ? course.compare_price_minor /
+                                                                  100
+                                                                : ''
                                                         }
                                                         dir="ltr"
                                                     />

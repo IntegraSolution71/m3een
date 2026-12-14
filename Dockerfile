@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1.7
 #
-# M3een production images (phase 9). One build, two images:
+# M3een production images (phase 9). One build, three images:
 #   --target app   PHP-FPM: the web app, the queue worker and the scheduler
 #   --target web   nginx with the built front-end assets
+#   --target ssr   Node: Inertia server-side rendering (bootstrap/ssr only)
 # See docs/deployment.md.
 
 ARG PHP_VERSION=8.3
@@ -43,7 +44,7 @@ COPY . .
 RUN cp .env.example .env \
     && composer dump-autoload --optimize --no-dev \
     && php artisan key:generate --force \
-    && npm run build \
+    && npm run build:ssr \
     && rm -rf node_modules .env /tmp/composer-cache
 
 # ---- app: PHP-FPM runtime ----
@@ -70,3 +71,17 @@ COPY docker/nginx/m3een.conf /etc/nginx/conf.d/default.conf
 COPY docker/nginx/cloudflare-real-ip.conf /etc/nginx/cloudflare-real-ip.conf
 COPY --from=build /var/www/html/public /var/www/html/public
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fsS -o /dev/null http://127.0.0.1/nginx-health || exit 1
+
+# ---- ssr: renders the first page view to HTML for search engines and
+# faster first paint. The bundle carries its own dependencies (vite.config.ts
+# ssr.noExternal), so this image holds only Node and bootstrap/ssr. It needs
+# no secrets: the app sends it page props and gets HTML back.
+FROM node:${NODE_VERSION}-bookworm-slim AS ssr
+WORKDIR /srv/ssr
+COPY --from=build --chown=node:node /var/www/html/bootstrap/ssr ./bootstrap/ssr
+USER node
+ENV NODE_ENV=production
+EXPOSE 13714
+CMD ["node", "bootstrap/ssr/app.js"]
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:13714/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

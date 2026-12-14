@@ -5,18 +5,19 @@ Deliverable 9. How each academy looks and is reached as its own brand. Built in 
 
 ## What an academy controls
 
-| Item                             | Where stored                                                         | Rules                                                                                                       |
-| -------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Name, tagline, description       | `academy_settings`                                                   | One row per academy                                                                                         |
-| Logo, favicon                    | `files` (purposes `logo`, `favicon`), linked from `academy_settings` | PNG/JPG/WebP ≤ 2 MB; PNG/ICO ≤ 512 KB; SVG refused (can carry script)                                       |
-| Main and button colours          | `academy_settings` typed columns, `CHECK` `#RRGGBB`                  | Text colour on them chosen by WCAG contrast (`Theme::readableTextOn`)                                       |
-| Heading and text fonts           | `academy_settings`                                                   | Allow-list of self-hosted Arabic fonts: IBM Plex Sans Arabic, Cairo, Tajawal, Noto Kufi Arabic; no font CDN |
-| Home, about, contact pages       | `pages` (`slug`, `locale`, typed `blocks` JSON)                      | Blocks: hero, text, features, call to action; text rendered as text, links local or `https://`              |
-| Contact details, social links    | `academy_settings`                                                   | Shown in the footer and contact page                                                                        |
-| "Powered by M3een" footer        | `academy_settings`                                                   | Can be hidden only with the plan feature `hide_powered_by`                                                  |
-| Certificates                     | `certificate_templates`                                              | Heading, body with `:student`, `:course`, `:academy`, `:date`, signer, colour                               |
-| E-mail identity                  | `academy_settings.email_from_name`, `email_reply_to`                 | See below                                                                                                   |
-| Google Analytics, Meta Pixel ids | `academy_settings`                                                   | Loaded on public site pages only, with the plan feature `marketing_tools`                                   |
+| Item                                               | Where stored                                                                                     | Rules                                                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Name, tagline, description                         | `academy_settings`                                                                               | One row per academy                                                                                         |
+| Logo, favicon                                      | `files` (purposes `logo`, `favicon`), linked from `academy_settings`                             | PNG/JPG/WebP ≤ 2 MB; PNG/ICO ≤ 512 KB; SVG refused (can carry script)                                       |
+| Main and button colours                            | `academy_settings` typed columns, `CHECK` `#RRGGBB`                                              | Text colour on them chosen by WCAG contrast (`Theme::readableTextOn`)                                       |
+| Heading and text fonts                             | `academy_settings`                                                                               | Allow-list of self-hosted Arabic fonts: IBM Plex Sans Arabic, Cairo, Tajawal, Noto Kufi Arabic; no font CDN |
+| Home, about, contact, terms, privacy pages         | `pages` (`slug`, `locale`, typed `blocks` JSON)                                                  | 13 section types, data sections filled from the academy's own records; see `docs/ui-redesign.md`            |
+| Link colour, homepage cover, footer text, showcase | `academy_settings` (`secondary_color`, `hero_image_file_id`, `footer_about`, `show_in_showcase`) | Cover PNG/JPG/WebP ≥ 800×300, ≤ 2 MB                                                                        |
+| Contact details, social links                      | `academy_settings`                                                                               | Shown in the footer and contact page                                                                        |
+| "Powered by M3een" footer                          | `academy_settings`                                                                               | Can be hidden only with the plan feature `hide_powered_by`                                                  |
+| Certificates                                       | `certificate_templates`                                                                          | Heading, body with `:student`, `:course`, `:academy`, `:date`, signer, colour                               |
+| E-mail identity                                    | `academy_settings.email_from_name`, `email_reply_to`                                             | See below                                                                                                   |
+| Google Analytics, Meta Pixel ids                   | `academy_settings`                                                                               | Loaded on public site pages only, with the plan feature `marketing_tools`                                   |
 
 ## How the brand reaches every screen
 

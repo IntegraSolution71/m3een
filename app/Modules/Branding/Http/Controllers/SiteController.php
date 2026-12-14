@@ -5,6 +5,8 @@ namespace App\Modules\Branding\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Analytics\Services\PageViews;
 use App\Modules\Branding\Models\Page;
+use App\Modules\Branding\Services\PageBlocks;
+use App\Modules\Branding\Services\SiteSections;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,19 +33,33 @@ class SiteController extends Controller
         return $this->page('contact');
     }
 
+    public function terms(): Response
+    {
+        return $this->page('terms');
+    }
+
+    public function privacy(): Response
+    {
+        return $this->page('privacy');
+    }
+
     private function page(string $slug): Response
     {
         $page = Page::findPublished($slug, app()->getLocale());
 
         abort_if($page === null && $slug !== 'home', 404);
 
+        $blocks = PageBlocks::visible($page->blocks ?? []);
+
         return Inertia::render('site/page', [
             'slug' => $slug,
             'page' => $page === null ? null : [
                 'title' => $page->title,
                 'locale' => $page->locale,
-                'blocks' => $page->blocks,
+                'blocks' => $blocks,
             ],
+            // What each data section shows, read now from the academy's records.
+            'sectionData' => app(SiteSections::class)->resolve($blocks),
         ]);
     }
 }

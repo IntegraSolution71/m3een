@@ -5,6 +5,8 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use App\Modules\Billing\Services\Entitlements;
 use App\Modules\Branding\Models\AcademySettings;
+use App\Modules\Branding\Models\Page;
+use App\Modules\Branding\Services\SiteSections;
 use App\Modules\Branding\Services\Theme;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Models\PlatformStaff;
@@ -105,11 +107,30 @@ class HandleInertiaRequests extends Middleware
             // A notice set by M3een staff (admin.m3een.io/settings/platform).
             // The academy's own analytics ids, on its public site pages only.
             'tracking' => fn () => $this->tracking($request),
+            // Header and footer links of the academy's public site.
+            'siteNav' => fn () => $this->context->tenant() !== null && $request->routeIs('home', 'site.*')
+                ? $this->siteNav()
+                : null,
             'platformBanner' => function () use ($locale) {
                 $banner = app(PlatformSettings::class)->get('banner');
 
                 return is_array($banner) ? ($banner[$locale] ?? $banner['en'] ?? $banner['ar'] ?? null) : null;
             },
+        ];
+    }
+
+    /** @return array{categories: list<array<string, mixed>>, pages: list<string>} */
+    private function siteNav(): array
+    {
+        return [
+            'categories' => app(SiteSections::class)->categories(6)['categories'],
+            // Optional pages the academy has published (terms, privacy, about).
+            'pages' => array_values(Page::query()
+                ->whereIn('slug', ['about', 'terms', 'privacy'])
+                ->where('status', 'published')
+                ->distinct()
+                ->pluck('slug')
+                ->all()),
         ];
     }
 

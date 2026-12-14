@@ -29,7 +29,12 @@ class Theme
                 'primaryForeground' => self::readableTextOn($settings->primary_color),
                 'accent' => $settings->accent_color,
                 'accentForeground' => self::readableTextOn($settings->accent_color),
+                'secondary' => $settings->secondary_color ?? '#2563EB',
+                'secondaryForeground' => self::readableTextOn($settings->secondary_color ?? '#2563EB'),
             ],
+            'heroImageUrl' => $this->assetUrl($settings->hero_image_file_id),
+            'description' => $settings->description,
+            'footerAbout' => $settings->footer_about,
             'fonts' => [
                 'heading' => $fonts[$settings->heading_font]['family'] ?? $fonts['ibm-plex-sans-arabic']['family'],
                 'body' => $fonts[$settings->body_font]['family'] ?? $fonts['ibm-plex-sans-arabic']['family'],
