@@ -127,7 +127,11 @@ time; the workflow copies the scripts on every deployment after that.
 ### Sharing a server with another site
 
 Staging runs on `srv2146438` (Hostinger KVM 2: 2 vCPU, 8 GB RAM, 100 GB), which also serves the live **3iada.net**.
-On 2026-12-14 hPanel showed that site using about 1% CPU, 12% memory and 10 GB of disk. Nothing below may interrupt it.
+On 2026-12-14 (read-only check) it ran: **Caddy** on ports 80/443 with its own certificates, proxying `www.3iada.net`
+to a Next.js service (`3iada.service`, port 3000, user `app3iada`, `/opt/3iada`); **MongoDB** on 127.0.0.1:27017; ufw
+allowing only SSH, 80 and 443. No Docker, no control panel. Memory used about 1 GB of 7.8 GB, disk 9.9 GB of 96 GB,
+load near zero. Port 8443 and `172.31.250.0/24` were free. Ubuntu reported "system restart required": plan any reboot
+with 3iada's owner, never as part of M3een work. Nothing below may interrupt 3iada.
 
 How M3een fits in (`deploy/docker-compose.shared.yml`, settings in `deploy/staging-shared.env.example`):
 
@@ -147,8 +151,9 @@ Differences from the fresh-server steps above:
 
 1. **Do not run the `ufw` line.** `ufw default deny incoming` would block 3iada's visitors. Leave the firewall as it
    is; M3een needs no inbound port.
-2. Install Docker only if it is missing (`docker --version`). If 3iada already runs on Docker, use the existing engine
-   and do not restart it.
+2. Install Docker Engine (it is not on this server yet). Installing it adds its own firewall chains but does not touch
+   Caddy, Node or MongoDB. M3een publishes only `127.0.0.1:8443`, so Docker's habit of bypassing ufw opens nothing.
+   Do not add `ufw allow` rules for M3een.
 3. Skip `cloudflare-ips.sh`: in tunnel mode nginx trusts only the tunnel container.
 4. Use `staging-shared.env.example` as `.env`; it sets `COMPOSE_FILE` so every `docker compose` command and
    `deploy.sh` include the shared file and start `cloudflared`.
@@ -157,6 +162,10 @@ Differences from the fresh-server steps above:
    "No TLS Verify" on (the hop stays inside the Docker network). Check in Cloudflare's current documentation that
    wildcard hostnames and Cloudflare for SaaS custom hostnames work through a tunnel on your plan; this was not checked
    against their site.
+
+Alternative without a tunnel: add a `staging-domain` site block to `/etc/caddy/Caddyfile` that proxies to
+`https://127.0.0.1:8443` and run `systemctl reload caddy` (a graceful reload, no downtime). This edits 3iada's web
+server config, so the tunnel is the default.
 
 Nothing in this setup restarts the server, changes its OS, or touches `/etc/nginx`, `/etc/apache2` or 3iada's files.
 Do not use hPanel's **Change OS** or **Reboot** on this server for M3een work.
