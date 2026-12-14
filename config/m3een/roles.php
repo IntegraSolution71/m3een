@@ -53,6 +53,8 @@ return [
                 'exports.run' => 'all',
                 'audit.view' => 'all',
                 'support_access.approve' => 'all',
+                'roles.manage' => 'all',
+                'support.tickets' => 'all',
             ],
         ],
 
@@ -60,6 +62,7 @@ return [
             'name' => ['en' => 'Academy admin', 'ar' => 'مدير الأكاديمية'],
             'for' => ['institution'],
             'permissions' => [
+                'support.tickets' => 'all',
                 'settings.manage' => 'all',
                 'domains.view' => 'all',
                 'subscription.view' => 'all',
@@ -83,6 +86,7 @@ return [
             'name' => ['en' => 'Branch manager', 'ar' => 'مدير الفرع'],
             'for' => ['institution'],
             'permissions' => [
+                'support.tickets' => 'own',
                 'staff.manage' => 'branch',
                 'branches.manage' => 'branch',
                 ...$teach('branch'),
@@ -101,6 +105,7 @@ return [
             'name' => ['en' => 'Teacher', 'ar' => 'المعلم'],
             'for' => ['institution'],
             'permissions' => [
+                'support.tickets' => 'own',
                 ...$teach('own'),
                 'students.view' => 'own',
                 'reports.view' => 'own',
@@ -111,6 +116,7 @@ return [
             'name' => ['en' => 'Teaching assistant', 'ar' => 'مساعد المعلم'],
             'for' => ['individual', 'institution'],
             'permissions' => [
+                'support.tickets' => 'own',
                 ...$teach('assigned'),
                 'students.view' => 'assigned',
             ],
@@ -120,6 +126,7 @@ return [
             'name' => ['en' => 'Accountant', 'ar' => 'المحاسب'],
             'for' => ['institution'],
             'permissions' => [
+                'support.tickets' => 'own',
                 'subscription.view' => 'all',
                 'gateways.view' => 'all',
                 'students.view' => 'all',
@@ -135,6 +142,7 @@ return [
             'name' => ['en' => 'Support staff', 'ar' => 'موظف الدعم'],
             'for' => ['institution'],
             'permissions' => [
+                'support.tickets' => 'own',
                 'students.manage' => 'all',
                 'guardians.manage' => 'all',
                 'attendance.view' => 'all',

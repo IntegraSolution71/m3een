@@ -4,6 +4,7 @@ namespace App\Modules\Tenancy\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Platform\Services\PlatformSettings;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\Services\TenantProvisioner;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -60,8 +61,16 @@ class AcademyController extends Controller
         return response()->json(['slug' => $slug, 'valid' => $valid, 'available' => $valid && ! $taken]);
     }
 
-    public function store(Request $request, TenantProvisioner $provisioner): HttpResponse
+    public function store(Request $request, TenantProvisioner $provisioner, PlatformSettings $settings): HttpResponse
     {
+        // Platform configuration (admin.m3een.io/settings/platform).
+        if (! $settings->get('signups_open')) {
+            throw ValidationException::withMessages(['name' => __('New academies cannot be created right now. Please contact M3een support.')]);
+        }
+        if (! in_array($request->input('type'), (array) $settings->get('signup_types'), true)) {
+            throw ValidationException::withMessages(['type' => __('This kind of academy is created by M3een on request. Please contact M3een support.')]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'slug' => [

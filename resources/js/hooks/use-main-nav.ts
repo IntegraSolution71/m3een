@@ -7,6 +7,16 @@ import {
     BookOpen,
     Building2,
     Coins,
+    Activity,
+    HardDrive,
+    KeyRound,
+    LifeBuoy,
+    Network,
+    Settings2,
+    ShieldAlert,
+    ShieldCheck,
+    UserCog,
+    Wallet,
     CreditCard,
     CalendarDays,
     FileText,
@@ -27,6 +37,23 @@ import {
     Users,
 } from 'lucide-react';
 import { dashboard, schedule } from '@/routes';
+import {
+    audit as platformAudit,
+    domains as platformDomains,
+    payments as platformPayments,
+    security as platformSecurity,
+    usage as platformUsage,
+} from '@/routes/admin';
+import { index as platformAcademies } from '@/routes/admin/academies';
+import { edit as platformSettings } from '@/routes/admin/settings';
+import { index as ticketDesk } from '@/routes/admin/tickets';
+import { index as finance } from '@/routes/manage/finance';
+import { index as organization } from '@/routes/manage/organization';
+import { index as institutionReports } from '@/routes/manage/reports';
+import { index as rolesPage } from '@/routes/manage/roles';
+import { index as staffPage } from '@/routes/manage/staff';
+import { index as support } from '@/routes/manage/support';
+import { index as supportAccess } from '@/routes/manage/support-access';
 import { revenue } from '@/routes/admin/billing';
 import { index as billingAcademies } from '@/routes/admin/billing/academies';
 import { index as plans } from '@/routes/admin/billing/plans';
@@ -62,7 +89,7 @@ import type { NavItem } from '@/types';
  * on the permissions of the person's membership in the academy.
  */
 export function useMainNav(): NavItem[] {
-    const { zone, auth, unreadNotifications } = usePage().props;
+    const { zone, auth, unreadNotifications, academy } = usePage().props;
     const permissions = auth.membership?.permissions ?? [];
     const everywhere = auth.membership?.everywhere ?? [];
     const roles = auth.membership?.roles ?? [];
@@ -229,7 +256,107 @@ export function useMainNav(): NavItem[] {
         items.push({ title: 'Plan and billing', href: billing(), icon: Gem });
     }
 
+    if (
+        tenant &&
+        academy?.type === 'institution' &&
+        permissions.includes('branches.manage')
+    ) {
+        items.push({
+            title: 'Branches and departments',
+            href: organization(),
+            icon: Network,
+        });
+    }
+
+    if (tenant && permissions.includes('staff.manage')) {
+        items.push({ title: 'Staff', href: staffPage(), icon: UserCog });
+    }
+
+    if (tenant && everywhere.includes('roles.manage')) {
+        items.push({
+            title: 'Roles and permissions',
+            href: rolesPage(),
+            icon: KeyRound,
+        });
+    }
+
+    if (
+        tenant &&
+        (everywhere.includes('reports.view') ||
+            roles.includes('branch_manager'))
+    ) {
+        items.push({
+            title: 'Reports',
+            href: institutionReports(),
+            icon: Activity,
+        });
+    }
+
+    if (
+        tenant &&
+        (everywhere.includes('reports.financial') ||
+            everywhere.includes('orders.manage'))
+    ) {
+        items.push({ title: 'Finance', href: finance(), icon: Wallet });
+    }
+
+    if (tenant && permissions.includes('support.tickets')) {
+        items.push({ title: 'M3een support', href: support(), icon: LifeBuoy });
+    }
+
+    if (tenant && everywhere.includes('support_access.approve')) {
+        items.push({
+            title: 'Support access',
+            href: supportAccess(),
+            icon: ShieldCheck,
+        });
+    }
+
     const platform = auth.platform ?? [];
+
+    if (zone === 'admin' && platform.length > 0) {
+        items.push({
+            title: 'Academies',
+            href: platformAcademies(),
+            icon: School,
+        });
+    }
+
+    if (zone === 'admin' && platform.includes('platform.tickets.manage')) {
+        items.push({
+            title: 'Support tickets',
+            href: ticketDesk(),
+            icon: LifeBuoy,
+        });
+    }
+
+    if (
+        zone === 'admin' &&
+        (platform.includes('platform.domains.manage') ||
+            platform.includes('platform.usage.view'))
+    ) {
+        items.push({ title: 'Domains', href: platformDomains(), icon: Globe });
+    }
+
+    if (zone === 'admin' && platform.includes('platform.usage.view')) {
+        items.push({
+            title: 'Usage and storage',
+            href: platformUsage(),
+            icon: HardDrive,
+        });
+    }
+
+    if (
+        zone === 'admin' &&
+        (platform.includes('platform.payments.monitor') ||
+            platform.includes('platform.payments.view'))
+    ) {
+        items.push({
+            title: 'Payment monitoring',
+            href: platformPayments(),
+            icon: CreditCard,
+        });
+    }
 
     if (
         zone === 'admin' &&
@@ -257,6 +384,31 @@ export function useMainNav(): NavItem[] {
             platform.includes('platform.billing.manage'))
     ) {
         items.push({ title: 'M3een revenue', href: revenue(), icon: Coins });
+    }
+
+    if (
+        zone === 'admin' &&
+        (platform.includes('platform.audit.view') ||
+            platform.includes('platform.audit.manage'))
+    ) {
+        items.push({
+            title: 'Platform audit log',
+            href: platformAudit(),
+            icon: ScrollText,
+        });
+        items.push({
+            title: 'Security monitoring',
+            href: platformSecurity(),
+            icon: ShieldAlert,
+        });
+    }
+
+    if (zone === 'admin' && platform.includes('platform.configure')) {
+        items.push({
+            title: 'Platform settings',
+            href: platformSettings(),
+            icon: Settings2,
+        });
     }
 
     if (zone === 'tenant' && permissions.includes('audit.view')) {

@@ -14,6 +14,7 @@ use App\Modules\Identity\Models\PersonalAccessToken;
 use App\Modules\Payments\Gateways\GatewayRegistry;
 use App\Modules\Payments\Services\CommissionPolicy;
 use App\Modules\Payments\Services\NoCommission;
+use App\Modules\Platform\Services\PlatformSettings;
 use App\Modules\Tenancy\DatabaseScope;
 use App\Modules\Tenancy\Domains\CloudflareSslProvider;
 use App\Modules\Tenancy\Domains\DnsResolver;
@@ -46,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SessionScope::class);
         $this->app->scoped(Authorizer::class);
         $this->app->scoped(AuditLogger::class);
+        $this->app->scoped(PlatformSettings::class);
 
         $this->app->bind(DnsResolver::class, NativeDnsResolver::class);
         $this->app->bind(VideoProvider::class, fn () => match (config('m3een.video.provider')) {

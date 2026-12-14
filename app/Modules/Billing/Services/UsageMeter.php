@@ -18,6 +18,9 @@ class UsageMeter
 {
     public const array STAFF_ROLES = ['academy_admin', 'branch_manager', 'teaching_assistant', 'accountant', 'support_staff'];
 
+    /** Roles that never take a staff seat. Every other role does, an academy's own custom roles included. */
+    public const array NOT_STAFF_SEATS = ['owner', 'teacher', 'student', 'parent'];
+
     public const int GB = 1024 * 1024 * 1024;
 
     public function usage(string $key): int
@@ -26,7 +29,7 @@ class UsageMeter
             'max_active_students' => $this->activeStudents(),
             'max_published_courses' => (int) DB::table('courses')->where('status', 'published')->count(),
             'max_teachers' => $this->withRoles(['teacher']),
-            'max_staff' => $this->withRoles(self::STAFF_ROLES),
+            'max_staff' => $this->withRoles(null, exceptRoles: self::NOT_STAFF_SEATS),
             'storage_gb' => $this->storageBytes(),
             'bandwidth_gb' => $this->counter('bandwidth_bytes', $this->month()),
             'live_sessions_per_month' => (int) DB::table('live_sessions')
@@ -62,14 +65,16 @@ class UsageMeter
     /**
      * People (other than the owner) who hold one of the roles.
      *
-     * @param  list<string>  $roles
+     * @param  list<string>|null  $roles  null: any role not in $exceptRoles
+     * @param  list<string>  $exceptRoles
      */
-    public function withRoles(array $roles, ?string $exceptMembershipId = null): int
+    public function withRoles(?array $roles, ?string $exceptMembershipId = null, array $exceptRoles = []): int
     {
         return (int) DB::table('membership_roles as mr')
             ->join('roles as r', 'r.id', '=', 'mr.role_id')
             ->join('memberships as m', 'm.id', '=', 'mr.membership_id')
-            ->whereIn('r.key', $roles)
+            ->when($roles !== null, fn ($q) => $q->whereIn('r.key', $roles))
+            ->when($exceptRoles !== [], fn ($q) => $q->whereNotIn('r.key', $exceptRoles))
             ->where('m.status', 'active')
             ->when($exceptMembershipId, fn ($q) => $q->where('m.id', '<>', $exceptMembershipId))
             ->whereNotExists(fn ($q) => $q->from('membership_roles as o')

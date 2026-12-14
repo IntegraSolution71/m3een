@@ -40,6 +40,11 @@ use App\Modules\Live\Http\Controllers\LiveSessionController;
 use App\Modules\Live\Http\Controllers\ZoomWebhookController;
 use App\Modules\Notifications\Http\Controllers\AnnouncementController;
 use App\Modules\Notifications\Http\Controllers\NotificationController;
+use App\Modules\Organization\Http\Controllers\InvitationController;
+use App\Modules\Organization\Http\Controllers\OrganizationController;
+use App\Modules\Organization\Http\Controllers\ReportsController;
+use App\Modules\Organization\Http\Controllers\RoleController;
+use App\Modules\Organization\Http\Controllers\StaffController;
 use App\Modules\Payments\Http\Controllers\CheckoutController;
 use App\Modules\Payments\Http\Controllers\GatewayAccountController;
 use App\Modules\Payments\Http\Controllers\ManageOrderController;
@@ -50,6 +55,13 @@ use App\Modules\People\Http\Controllers\ChildrenController;
 use App\Modules\People\Http\Controllers\StudentController;
 use App\Modules\People\Http\Controllers\TeacherController;
 use App\Modules\People\Http\Controllers\TeacherSiteController;
+use App\Modules\Platform\Http\Controllers\AcademyDirectoryController;
+use App\Modules\Platform\Http\Controllers\MonitoringController;
+use App\Modules\Platform\Http\Controllers\OversightController;
+use App\Modules\Platform\Http\Controllers\SupportViewerController;
+use App\Modules\Platform\Http\Controllers\TicketDeskController;
+use App\Modules\Support\Http\Controllers\SupportAccessController;
+use App\Modules\Support\Http\Controllers\TicketController;
 use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\Http\Controllers\AcademyController;
 use App\Modules\Tenancy\Http\Controllers\DomainController;
@@ -147,6 +159,35 @@ Route::middleware(['zone:admin', 'auth', 'verified', 'mfa', 'staff'])->prefix('b
     });
 });
 
+// admin.m3een.io: the Super Admin console (phase 7). Every page checks its
+// own staff permission; academy data is read only inside the academy's
+// scope, and only with the academy's support grant (SupportViewerController).
+Route::middleware(['zone:admin', 'auth', 'verified', 'mfa', 'staff'])->name('admin.')->group(function () {
+    // "tenants" in the address: app.m3een.io already uses /academies.
+    Route::get('tenants', [AcademyDirectoryController::class, 'index'])->name('academies.index');
+    Route::post('tenants', [AcademyDirectoryController::class, 'store'])->middleware('throttle:20,1')->name('academies.store');
+    Route::whereUuid(['tenantId', 'grant', 'domain', 'ticket'])->prefix('tenants/{tenantId}')->name('academies.')->group(function () {
+        Route::get('/', [AcademyDirectoryController::class, 'show'])->name('show');
+        Route::post('status', [AcademyDirectoryController::class, 'status'])->name('status');
+        Route::post('support-access', [SupportViewerController::class, 'request'])->middleware('throttle:10,1')->name('support-access.request');
+        Route::post('support-access/{grant}/withdraw', [SupportViewerController::class, 'withdraw'])->name('support-access.withdraw');
+        Route::get('support-view/{section}', [SupportViewerController::class, 'show'])->name('support-view');
+        Route::post('domains/{domain}/check', [MonitoringController::class, 'recheckDomain'])->middleware('throttle:20,1')->name('domains.check');
+        Route::get('tickets/{ticket}', [TicketDeskController::class, 'show'])->name('tickets.show');
+        Route::post('tickets/{ticket}/messages', [TicketDeskController::class, 'reply'])->middleware('throttle:60,1')->name('tickets.reply');
+        Route::put('tickets/{ticket}', [TicketDeskController::class, 'update'])->name('tickets.update');
+    });
+
+    Route::get('domains', [MonitoringController::class, 'domains'])->name('domains');
+    Route::get('usage', [MonitoringController::class, 'usage'])->name('usage');
+    Route::get('payments', [MonitoringController::class, 'payments'])->name('payments');
+    Route::get('tickets', [TicketDeskController::class, 'index'])->name('tickets.index');
+    Route::get('audit', [OversightController::class, 'audit'])->name('audit');
+    Route::get('security', [OversightController::class, 'security'])->name('security');
+    Route::get('settings/platform', [OversightController::class, 'settings'])->name('settings.edit');
+    Route::put('settings/platform', [OversightController::class, 'updateSettings'])->name('settings.update');
+});
+
 // An academy's own host
 Route::middleware('zone:tenant')->group(function () {
     // The public academy site.
@@ -188,6 +229,17 @@ Route::middleware('zone:tenant')->group(function () {
         ->name('academy.handoff');
 
     Route::middleware(['auth', 'verified'])->group(function () {
+        // A staff invitation, opened by the invited person (any account; the
+        // e-mail address must match to accept).
+        Route::get('invitations/{token}', [InvitationController::class, 'show'])
+            ->where('token', '[A-Za-z0-9]{48}')
+            ->middleware('throttle:30,1')
+            ->name('invitations.show');
+        Route::post('invitations/{token}', [InvitationController::class, 'accept'])
+            ->where('token', '[A-Za-z0-9]{48}')
+            ->middleware('throttle:10,1')
+            ->name('invitations.accept');
+
         Route::post('join', JoinAcademyController::class)->name('academy.join');
         Route::post('courses/{slug}/enroll', [CatalogController::class, 'enroll'])
             ->middleware('throttle:20,1')
@@ -482,6 +534,48 @@ Route::middleware('zone:tenant')->group(function () {
                     Route::get('classes/{class}/sessions/{session}', [AttendanceController::class, 'edit'])->name('classes.attendance.edit');
                     Route::put('classes/{class}/sessions/{session}', [AttendanceController::class, 'update'])->name('classes.attendance.update');
                 });
+            });
+
+            // M3een support: tickets and support access (open in every academy state).
+            Route::prefix('manage')->name('manage.')->whereUuid(['ticket', 'grant'])->group(function () {
+                Route::get('support', [TicketController::class, 'index'])->name('support.index');
+                Route::post('support', [TicketController::class, 'store'])->middleware('throttle:10,10')->name('support.store');
+                Route::get('support/{ticket}', [TicketController::class, 'show'])->name('support.show');
+                Route::post('support/{ticket}/messages', [TicketController::class, 'reply'])->middleware('throttle:30,1')->name('support.reply');
+                Route::post('support/{ticket}/close', [TicketController::class, 'close'])->name('support.close');
+
+                Route::get('support-access', [SupportAccessController::class, 'index'])->middleware('password.confirm')->name('support-access.index');
+                Route::post('support-access', [SupportAccessController::class, 'offer'])->middleware('password.confirm')->name('support-access.offer');
+                Route::post('support-access/{grant}/approve', [SupportAccessController::class, 'approve'])->middleware('password.confirm')->name('support-access.approve');
+                Route::post('support-access/{grant}/decline', [SupportAccessController::class, 'decline'])->name('support-access.decline');
+                Route::post('support-access/{grant}/revoke', [SupportAccessController::class, 'revoke'])->name('support-access.revoke');
+            });
+
+            // Institutions: branches, departments, staff, roles, reports, finance.
+            Route::prefix('manage')->name('manage.')->whereUuid(['branch', 'department', 'membership', 'assignment', 'invitation', 'role'])->group(function () {
+                Route::get('organization', [OrganizationController::class, 'index'])->name('organization.index');
+                Route::post('organization/branches', [OrganizationController::class, 'storeBranch'])->name('organization.branches.store');
+                Route::put('organization/branches/{branch}', [OrganizationController::class, 'updateBranch'])->name('organization.branches.update');
+                Route::delete('organization/branches/{branch}', [OrganizationController::class, 'destroyBranch'])->name('organization.branches.destroy');
+                Route::post('organization/branches/{branch}/departments', [OrganizationController::class, 'storeDepartment'])->name('organization.departments.store');
+                Route::put('organization/departments/{department}', [OrganizationController::class, 'updateDepartment'])->name('organization.departments.update');
+                Route::delete('organization/departments/{department}', [OrganizationController::class, 'destroyDepartment'])->name('organization.departments.destroy');
+
+                Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
+                Route::post('staff/invitations', [StaffController::class, 'invite'])->middleware('throttle:30,10')->name('staff.invite');
+                Route::delete('staff/invitations/{invitation}', [StaffController::class, 'revokeInvitation'])->name('staff.invitations.destroy');
+                Route::post('staff/{membership}/roles', [StaffController::class, 'assign'])->name('staff.roles.store');
+                Route::delete('staff/{membership}/roles/{assignment}', [StaffController::class, 'remove'])->name('staff.roles.destroy');
+                Route::put('staff/{membership}/status', [StaffController::class, 'status'])->name('staff.status');
+
+                Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+                Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
+                Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+                Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
+                Route::get('reports', [ReportsController::class, 'index'])->name('reports.index');
+                Route::get('finance', [ReportsController::class, 'finance'])->name('finance.index');
+                Route::get('finance/export', [ReportsController::class, 'export'])->middleware('throttle:10,1')->name('finance.export');
             });
 
             // Academy setup: branding, pages, domains, email identity.

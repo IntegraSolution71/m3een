@@ -35,6 +35,12 @@ class Role extends Model
         return $this->hasMany(RolePermission::class);
     }
 
+    /** @return HasMany<MembershipRole, $this> */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(MembershipRole::class);
+    }
+
     public function label(?string $locale = null): string
     {
         $locale ??= app()->getLocale();

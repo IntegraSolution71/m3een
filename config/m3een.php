@@ -19,6 +19,23 @@ return [
     'admin_subdomain' => env('M3EEN_ADMIN_SUBDOMAIN', 'admin'),
 
     // Slugs an academy may not take.
+    /*
+    | Platform configuration defaults (phase 7). Staff change these on
+    | admin.m3een.io/settings; a saved value replaces the default here.
+    */
+    'platform_settings' => [
+        // New academies may be created on app.m3een.io.
+        'signups_open' => true,
+        // Which kinds of academy people may create themselves.
+        'signup_types' => ['individual', 'institution'],
+        // Shown to academies on their support page.
+        'support_email' => env('M3EEN_SUPPORT_EMAIL', 'support@m3een.io'),
+        // A notice shown at the top of every M3een page (null = none).
+        'banner' => null,
+        // The longest support access an academy can give in one go.
+        'support_access_max_hours' => 72,
+    ],
+
     'reserved_slugs' => [
         'app', 'admin', 'api', 'www', 'mail', 'smtp', 'imap', 'pop', 'ftp', 'cdn',
         'static', 'assets', 'media', 'files', 'help', 'support', 'docs', 'status',
