@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { CreditCard } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useTrans } from '@/lib/i18n';
 
 export type OrderStatus =
@@ -105,12 +107,16 @@ export function BuyButtons({
     url,
     options,
     error,
+    couponError,
 }: {
     url: string;
     options: string[];
     error?: string;
+    couponError?: string;
 }) {
     const { t } = useTrans();
+    const [coupon, setCoupon] = useState('');
+    const [showCoupon, setShowCoupon] = useState(Boolean(couponError));
 
     if (options.length === 0) {
         return (
@@ -133,7 +139,9 @@ export function BuyButtons({
                         onClick={() =>
                             router.post(
                                 url,
-                                { provider },
+                                coupon.trim() !== ''
+                                    ? { provider, coupon: coupon.trim() }
+                                    : { provider },
                                 { preserveScroll: true },
                             )
                         }
@@ -147,6 +155,31 @@ export function BuyButtons({
                     </Button>
                 ))}
             </div>
+            {showCoupon ? (
+                <div className="grid max-w-xs gap-1">
+                    <Input
+                        aria-label={t('Coupon code')}
+                        placeholder={t('Coupon code')}
+                        dir="ltr"
+                        value={coupon}
+                        maxLength={32}
+                        onChange={(e) => setCoupon(e.target.value)}
+                        className="uppercase"
+                    />
+                    <span className="text-xs text-muted-foreground">
+                        {t('The discount is applied on the next step.')}
+                    </span>
+                    <InputError message={couponError} />
+                </div>
+            ) : (
+                <button
+                    type="button"
+                    className="justify-self-start text-sm underline-offset-4 hover:underline"
+                    onClick={() => setShowCoupon(true)}
+                >
+                    {t('Have a coupon?')}
+                </button>
+            )}
             <p className="text-xs text-muted-foreground">
                 {t(
                     'You pay the academy directly on the payment provider’s secure page. Your card details never reach this site.',

@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $email_from_name
  * @property string|null $email_reply_to
  * @property bool $show_m3een_footer
+ * @property string|null $ga_measurement_id
+ * @property string|null $meta_pixel_id
  */
 class AcademySettings extends Model
 {
@@ -43,7 +45,7 @@ class AcademySettings extends Model
     protected $fillable = [
         'tagline', 'description', 'primary_color', 'accent_color', 'heading_font', 'body_font',
         'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
-        'email_from_name', 'email_reply_to', 'show_m3een_footer',
+        'email_from_name', 'email_reply_to', 'show_m3een_footer', 'ga_measurement_id', 'meta_pixel_id',
     ];
 
     protected $attributes = [

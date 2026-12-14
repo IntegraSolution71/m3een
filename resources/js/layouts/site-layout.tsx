@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BrandMark, BrandStyle } from '@/components/academy/brand-style';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { SiteTracking } from '@/components/marketing/site-tracking';
 import { Button } from '@/components/ui/button';
 import { useTrans } from '@/lib/i18n';
 import { dashboard, home, login, register } from '@/routes';
@@ -30,6 +31,7 @@ export default function SiteLayout({
     return (
         <div className="flex min-h-screen flex-col bg-background text-foreground">
             <BrandStyle />
+            <SiteTracking />
             <header className="border-b">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
                     <Link href={home()} className="flex items-center gap-3">

@@ -243,5 +243,19 @@
     "notification.support_reply.kind": "Support replies",
     "notification.support_access_requested.title": "M3een support asks for access",
     "notification.support_access_requested.body": "For :hours hours: :reason",
-    "notification.support_access_requested.kind": "Support access requests"
+    "notification.support_access_requested.kind": "Support access requests",
+    "message.queued": "Waiting",
+    "message.sent": "Sent",
+    "message.delivered": "Delivered",
+    "message.read": "Read",
+    "message.failed": "Failed",
+    "message.skipped": "Not sent",
+    "delivery.pending": "Sending",
+    "delivery.delivered": "Delivered",
+    "delivery.failed": "Failed",
+    "webhook.order.paid": "Order paid",
+    "webhook.order.refunded": "Refund",
+    "webhook.enrollment.created": "New enrollment",
+    "webhook.student.joined": "New student",
+    "webhook.results.released": "Results released"
 }

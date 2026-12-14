@@ -4,6 +4,8 @@ namespace App\Modules\Payments\Services;
 
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Identity\Models\Membership;
+use App\Modules\Integrations\Services\WebhookPayloads;
+use App\Modules\Integrations\Services\Webhooks;
 use App\Modules\Notifications\Services\Notifier;
 use App\Modules\Payments\Gateways\GatewayException;
 use App\Modules\Payments\Gateways\GatewayRegistry;
@@ -181,6 +183,8 @@ class RefundService
                 'number' => $order->number,
                 'amount' => number_format($locked->amount_minor / 100, 2).' '.$locked->currency,
             ], '/orders/'.$order->id);
+
+            app(Webhooks::class)->emit('order.refunded', [...WebhookPayloads::order($order->refresh()), 'refund_minor' => $locked->amount_minor]);
 
             return $locked;
         });

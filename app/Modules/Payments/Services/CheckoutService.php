@@ -8,7 +8,11 @@ use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Learning\Models\Enrollment;
+use App\Modules\Learning\Services\BundleEnrollment;
 use App\Modules\Learning\Services\EnrollmentService;
+use App\Modules\Marketing\Models\Coupon;
+use App\Modules\Marketing\Models\MarketingLink;
+use App\Modules\Marketing\Services\Coupons;
 use App\Modules\Payments\Gateways\CheckoutRequest;
 use App\Modules\Payments\Gateways\GatewayException;
 use App\Modules\Payments\Gateways\GatewayRegistry;
@@ -24,6 +28,10 @@ use Illuminate\Validation\ValidationException;
  * creates the order at today's price, and opens a hosted checkout on the
  * academy's own gateway account. The order stays pending until the
  * gateway confirms the payment (PaymentRecorder).
+ *
+ * A coupon (phase 8) lowers the price; one that makes it free enrolls the
+ * student at once, with no order and no gateway. The tracking link that
+ * brought the buyer, if any, is kept on the order.
  */
 class CheckoutService
 {
@@ -33,6 +41,7 @@ class CheckoutService
         private readonly GatewayRegistry $gateways,
         private readonly EnrollmentService $enrollments,
         private readonly TenantContext $context,
+        private readonly Coupons $coupons,
     ) {}
 
     /**
@@ -52,29 +61,55 @@ class CheckoutService
             ->values();
     }
 
-    public function start(Membership $student, Course|Bundle $item, ?string $provider, string $locale): Order
+    /**
+     * @return Order|null null when a coupon made the item free and the
+     *                    student is already enrolled
+     */
+    public function start(Membership $student, Course|Bundle $item, ?string $provider, string $locale, ?string $couponCode = null, ?string $linkId = null): ?Order
     {
         $this->assertPurchasable($student, $item);
         if (! app(UsageMeter::class)->isActiveStudent($student->id)) {
             app(Entitlements::class)->ensureRoom('max_active_students');
         }
+
+        $coupon = $couponCode !== null && $couponCode !== '' ? $this->coupons->find($couponCode) : null;
+        if ($coupon !== null) {
+            $discount = $this->coupons->discountFor($coupon, $student, $item);
+            if ($discount >= $item->price_minor) {
+                $this->enrollFree($coupon, $student, $item);
+
+                return null;
+            }
+        }
+
         $account = $this->chooseAccount($item->currency, $provider);
+        $link = $linkId !== null ? MarketingLink::query()->whereKey($linkId)->first() : null;
 
         // The same checkout is reused while it is open, so two clicks never
         // create two payable orders for the same thing.
-        $open = $this->openOrder($student, $item, $account);
+        $open = $this->openOrder($student, $item, $account, $coupon);
         if ($open !== null) {
             return $open;
         }
 
-        $order = DB::transaction(function () use ($student, $item, $account, $locale) {
+        $order = DB::transaction(function () use ($student, $item, $account, $locale, $coupon, $link) {
+            $discount = 0;
+            if ($coupon !== null) {
+                // Checked again with the coupon locked: the last use cannot
+                // go to two buyers.
+                $discount = $this->coupons->discountFor($this->coupons->lock($coupon), $student, $item);
+            }
+
             $order = Order::query()->create([
                 'number' => $this->newNumber(),
                 'student_membership_id' => $student->id,
                 'branch_id' => $item instanceof Course ? $item->branch_id : null,
                 'subtotal_minor' => $item->price_minor,
-                'total_minor' => $item->price_minor,
+                'discount_minor' => $discount,
+                'total_minor' => $item->price_minor - $discount,
                 'currency' => $item->currency,
+                'coupon_id' => $coupon?->id,
+                'marketing_link_id' => $link?->id,
                 'gateway_account_id' => $account->id,
                 'provider' => $account->provider,
                 'mode' => $account->mode,
@@ -192,13 +227,14 @@ class CheckoutService
         return $account;
     }
 
-    private function openOrder(Membership $student, Course|Bundle $item, GatewayAccount $account): ?Order
+    private function openOrder(Membership $student, Course|Bundle $item, GatewayAccount $account, ?Coupon $coupon): ?Order
     {
         return Order::query()
             ->where('student_membership_id', $student->id)
             ->where('status', Order::PENDING)
             ->where('gateway_account_id', $account->id)
-            ->where('total_minor', $item->price_minor)
+            ->where('subtotal_minor', $item->price_minor)
+            ->where('coupon_id', $coupon?->id)
             ->where('currency', $item->currency)
             ->where('expires_at', '>', now()->addMinutes(30))
             // Some hosted checkouts (Stripe) close within a day.
@@ -207,6 +243,20 @@ class CheckoutService
             ->whereHas('items', fn ($q) => $item instanceof Course ? $q->where('course_id', $item->id) : $q->where('bundle_id', $item->id))
             ->latest()
             ->first();
+    }
+
+    /** A coupon that covers the whole price: enroll now, no order. */
+    private function enrollFree(Coupon $coupon, Membership $student, Course|Bundle $item): void
+    {
+        DB::transaction(function () use ($coupon, $student, $item) {
+            $discount = $this->coupons->discountFor($this->coupons->lock($coupon), $student, $item);
+            if ($item instanceof Course) {
+                $this->enrollments->enroll($item, $student, 'coupon');
+            } else {
+                app(BundleEnrollment::class)->enroll($item, $student, 'coupon');
+            }
+            $this->coupons->recordFree($coupon, $student, $discount, $item->currency);
+        });
     }
 
     private function newNumber(): string

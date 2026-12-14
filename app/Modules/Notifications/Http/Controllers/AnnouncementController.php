@@ -53,6 +53,7 @@ class AnnouncementController extends Controller
                 'target' => $a->course->title ?? $a->classGroup?->name,
                 'include_parents' => $a->include_parents,
                 'send_email' => $a->send_email,
+                'send_messages' => $a->send_messages,
                 'recipients_count' => $a->recipients_count,
                 'author' => $a->author?->user?->name,
                 'published_at' => $a->published_at?->toIso8601String(),
@@ -76,6 +77,7 @@ class AnnouncementController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'body' => ['required', 'string', 'max:10000'],
             'send_email' => ['boolean'],
+            'send_messages' => ['boolean'],
         ]);
 
         $course = $data['audience'] === 'course'
@@ -96,6 +98,7 @@ class AnnouncementController extends Controller
             'title' => trim($data['title']),
             'body' => trim($data['body']),
             'send_email' => $data['send_email'] ?? false,
+            'send_messages' => $data['send_messages'] ?? false,
         ]);
         $this->announcements->publish($announcement);
 

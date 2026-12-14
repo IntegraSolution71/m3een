@@ -7,6 +7,8 @@ use App\Modules\Billing\Services\UsageMeter;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CoursePrerequisite;
 use App\Modules\Identity\Models\Membership;
+use App\Modules\Integrations\Services\WebhookPayloads;
+use App\Modules\Integrations\Services\Webhooks;
 use App\Modules\Learning\Models\Enrollment;
 use Carbon\CarbonInterface;
 use Illuminate\Validation\ValidationException;
@@ -91,6 +93,19 @@ class EnrollmentService
             'starts_at' => $hadAccess ? $enrollment->starts_at : $startsAt,
             'expires_at' => $expiresAt,
         ])->save();
+
+        if (! $hadAccess) {
+            app(Webhooks::class)->emit('enrollment.created', [
+                'enrollment_id' => $enrollment->id,
+                'course_id' => $course->id,
+                'course_title' => $course->title,
+                'source' => $source,
+                'order_id' => $enrollment->order_id,
+                'bundle_id' => $enrollment->bundle_id,
+                'expires_at' => $enrollment->expires_at?->toIso8601String(),
+                'student' => WebhookPayloads::member($student),
+            ]);
+        }
 
         return $enrollment;
     }

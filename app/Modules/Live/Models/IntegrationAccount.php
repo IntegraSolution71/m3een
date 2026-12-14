@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * An academy's connection to an outside service it owns (Zoom for now).
+ * An academy's connection to an outside service it owns: Zoom, and (phase
+ * 8) Twilio for SMS and the WhatsApp Cloud API.
  * Credentials and the webhook secret are encrypted with the app key and
  * never sent to the browser or the audit log.
  *
@@ -17,7 +18,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $tenant_id
  * @property string $provider
  * @property string $status
- * @property array{account_id: string, client_id: string, client_secret: string} $credentials_enc
+ * @property array<string, string> $credentials_enc
+ * @property array<string, string|null> $settings
+ * @property bool $is_enabled
  * @property string|null $webhook_secret_enc
  * @property string|null $external_account_email
  * @property string|null $last_error
@@ -28,11 +31,11 @@ class IntegrationAccount extends Model
 {
     use Auditable, BelongsToTenant, HasUuids;
 
-    protected $fillable = ['provider', 'status', 'credentials_enc', 'webhook_secret_enc', 'external_account_email', 'last_error', 'verified_at', 'connected_by'];
+    protected $fillable = ['provider', 'status', 'credentials_enc', 'webhook_secret_enc', 'external_account_email', 'last_error', 'verified_at', 'connected_by', 'settings', 'is_enabled'];
 
     protected $hidden = ['credentials_enc', 'webhook_secret_enc'];
 
-    protected $attributes = ['status' => 'pending'];
+    protected $attributes = ['status' => 'pending', 'settings' => '{}', 'is_enabled' => true];
 
     protected function casts(): array
     {
@@ -40,12 +43,19 @@ class IntegrationAccount extends Model
             'credentials_enc' => 'encrypted:array',
             'webhook_secret_enc' => 'encrypted',
             'verified_at' => 'datetime',
+            'settings' => 'array',
+            'is_enabled' => 'boolean',
         ];
     }
 
     public static function zoom(): ?self
     {
         return self::query()->where('provider', 'zoom')->first();
+    }
+
+    public static function forProvider(string $provider): ?self
+    {
+        return self::query()->where('provider', $provider)->first();
     }
 
     public function isActive(): bool
@@ -57,5 +67,11 @@ class IntegrationAccount extends Model
     public function webhookUrl(): string
     {
         return rtrim((string) config('app.url'), '/').'/webhooks/zoom/'.$this->id;
+    }
+
+    /** Where Twilio or Meta send delivery statuses for this account. */
+    public function messagingWebhookUrl(): string
+    {
+        return rtrim((string) config('app.url'), '/').'/webhooks/messaging/'.$this->provider.'/'.$this->id;
     }
 }

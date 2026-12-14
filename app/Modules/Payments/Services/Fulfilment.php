@@ -7,6 +7,7 @@ use App\Modules\Courses\Models\Course;
 use App\Modules\Learning\Models\Enrollment;
 use App\Modules\Learning\Services\BundleEnrollment;
 use App\Modules\Learning\Services\EnrollmentService;
+use App\Modules\Marketing\Services\Coupons;
 use App\Modules\Payments\Models\Order;
 use App\Modules\Payments\Models\OrderItem;
 
@@ -36,6 +37,9 @@ class Fulfilment
                 $this->bundles->enroll($bundle, $student, 'order', orderId: $order->id);
             }
         }
+
+        // A coupon counts as used once its order is paid.
+        app(Coupons::class)->recordPaid($order);
 
         $order->forceFill(['fulfilled_at' => now()])->save();
     }
