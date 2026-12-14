@@ -1,6 +1,7 @@
 import { AcademyFooter } from '@/components/academy/site/footer';
 import { AcademyHeader } from '@/components/academy/site/header';
 import { BrandStyle } from '@/components/academy/brand-style';
+import { useSiteTemplate } from '@/hooks/use-site-template';
 import { SiteTracking } from '@/components/marketing/site-tracking';
 import { useTrans } from '@/lib/i18n';
 
@@ -15,9 +16,13 @@ export default function SiteLayout({
     children: React.ReactNode;
 }) {
     const { t } = useTrans();
+    const template = useSiteTemplate();
 
     return (
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <div
+            data-site-template={template}
+            className="flex min-h-screen flex-col bg-background text-foreground"
+        >
             <BrandStyle />
             <SiteTracking />
             <a

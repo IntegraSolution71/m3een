@@ -653,6 +653,7 @@ Route::middleware('zone:tenant')->group(function () {
             Route::prefix('manage')->name('manage.')->group(function () {
                 Route::get('branding', [BrandingController::class, 'edit'])->name('branding.edit');
                 Route::put('branding', [BrandingController::class, 'update'])->name('branding.update');
+                Route::put('branding/template', [BrandingController::class, 'template'])->name('branding.template');
                 Route::post('branding/{kind}', [BrandingController::class, 'upload'])
                     ->whereIn('kind', ['logo', 'favicon', 'hero'])
                     ->middleware('throttle:20,1')

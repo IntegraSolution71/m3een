@@ -19,6 +19,13 @@ Deliverable 9. How each academy looks and is reached as its own brand. Built in 
 | E-mail identity                                    | `academy_settings.email_from_name`, `email_reply_to`                                             | See below                                                                                                   |
 | Google Analytics, Meta Pixel ids                   | `academy_settings`                                                                               | Loaded on public site pages only, with the plan feature `marketing_tools`                                   |
 
+## Website templates
+
+Besides colours, fonts and images, the academy chooses one of five ready-made
+website designs (Classic, Bold, Minimal, School for institutions, Creator for
+individual teachers). It applies to every public page and the sign-in screens
+and keeps all content. Details in [ui-redesign.md](ui-redesign.md#ready-made-website-templates).
+
 ## How the brand reaches every screen
 
 The academy host shares the brand as the `brand` Inertia prop. `BrandStyle` turns it into CSS variables, so the public

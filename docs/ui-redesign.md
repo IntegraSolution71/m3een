@@ -53,6 +53,37 @@ New branding fields: link colour (`secondary_color`), homepage cover image, foot
 Editor: collapsible sections, show/hide, move, delete, add; live preview with desktop and mobile widths using the
 academy's real courses, teachers and brand.
 
+## Ready-made website templates
+
+The owner picks one of five designs under **Branding → Website template**
+(`PUT /manage/branding/template`, permission `settings.manage`). The choice is
+stored in `academy_settings.site_template` (a CHECK constraint lists the five
+keys) and reaches every page as `brand.template`. Templates are part of M3een,
+free on all plans; no per-academy code.
+
+| Key     | For                 | Look                                                                                           |
+| ------- | ------------------- | ---------------------------------------------------------------------------------------------- |
+| classic | everyone            | the original design: rounded cover box, white cards, dark footer                               |
+| bold    | everyone            | full-width cover, big centred headline, tinted section bands, brand-coloured header and footer |
+| minimal | everyone            | white page, thin lines, no shadows, text beside the cover image, light footer                  |
+| school  | institutions        | top bar with phone and e-mail, full-width band with a figures strip, courses as list rows      |
+| creator | individual teachers | lead teacher's photo and name in the hero, two big course cards per row                        |
+
+- What changes: header, hero, course cards and catalogue, footer, sign-in and
+  sign-up screens, corner rounding and shadows (CSS under
+  `[data-site-template]` in `resources/css/app.css`; layout switches through
+  `useSiteTemplate()`). The page editor's live preview follows the template.
+- Content is never touched. Two optional checkboxes: take the template's
+  colours and fonts (`style` in `config/m3een.php` → `site_templates`), and put
+  the homepage sections in the template's suggested `order` in every language
+  (`PageBlocks::arrange`: nothing added or removed; types not in the order keep
+  their relative order at the end).
+- Hero data (`SiteSections::hero`): Creator gets the first public teacher
+  profile, School gets the live figures. School hides a separate stats section
+  because the hero already shows the figures.
+- Tests: `tests/Feature/Academy/SiteTemplatesTest.php`.
+- Screenshots: `/mnt/project-files/m3een-redesign/templates/`.
+
 ## Dashboard
 
 Each member sees their own learning (up to 4 courses with progress, upcoming live sessions, latest notifications,

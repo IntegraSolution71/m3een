@@ -1,3 +1,4 @@
+import { useSiteTemplate } from '@/hooks/use-site-template';
 import { AcademyBenefits } from './benefits';
 import { AcademyCategoryGrid } from './category-grid';
 import { AcademyContactSection } from './contact-section';
@@ -26,6 +27,7 @@ export function AcademySections({
     blocks: PageBlock[];
     data: SectionData[];
 }) {
+    const template = useSiteTemplate();
     const items = blocks.map((block, i) => ({
         block,
         data: data[i] ?? null,
@@ -34,8 +36,17 @@ export function AcademySections({
     const bars = items.filter(
         (x) => x.block.type === 'promo' && x.block.placement === 'bar',
     );
+    // School's hero already carries the figures strip; a stats section
+    // after it would repeat the same numbers.
+    const heroHasStats =
+        template === 'school' &&
+        items.some(
+            (x) => x.block.type === 'hero' && x.data && 'stats' in x.data,
+        );
     const rest = items.filter(
-        (x) => !(x.block.type === 'promo' && x.block.placement === 'bar'),
+        (x) =>
+            !(x.block.type === 'promo' && x.block.placement === 'bar') &&
+            !(heroHasStats && x.block.type === 'stats'),
     );
 
     return (
@@ -66,7 +77,13 @@ function Section({
 }) {
     switch (block.type) {
         case 'hero':
-            return <AcademyHero block={block} as={first ? 'h1' : 'h2'} />;
+            return (
+                <AcademyHero
+                    block={block}
+                    as={first ? 'h1' : 'h2'}
+                    data={data}
+                />
+            );
         case 'categories':
             return (
                 <AcademyCategoryGrid

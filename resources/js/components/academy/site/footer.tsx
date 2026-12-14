@@ -23,18 +23,19 @@ export function AcademyFooter() {
         return null;
     }
 
-    const heading = 'mb-3 text-sm font-semibold text-white';
-    const link = 'text-sm text-white/70 transition-colors hover:text-white';
+    const heading = 'mb-3 text-sm font-semibold text-[var(--f-fg)]';
+    const link =
+        'text-sm text-[var(--f-muted)] transition-colors hover:text-[var(--f-fg)]';
 
     return (
-        <footer className="mt-auto bg-[#0e1733] text-white/80">
+        <footer className="site-footer mt-auto bg-[var(--f-bg)] text-[var(--f-muted)]">
             <div className="site-container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="grid content-start gap-3">
                     <span className="inline-flex w-fit rounded-lg bg-white px-2 py-1">
                         <BrandMark />
                     </span>
                     {(brand.footerAbout || brand.tagline) && (
-                        <p className="text-sm text-white/70">
+                        <p className="text-sm text-[var(--f-muted)]">
                             {brand.footerAbout || brand.tagline}
                         </p>
                     )}
@@ -47,7 +48,7 @@ export function AcademyFooter() {
                                             href={url}
                                             rel="noopener noreferrer"
                                             target="_blank"
-                                            className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs text-white/80 hover:bg-white/20"
+                                            className="inline-flex rounded-full bg-[var(--f-chip)] px-3 py-1 text-xs text-[var(--f-muted)] hover:bg-[var(--f-chip-hover)]"
                                         >
                                             {t(`social.${network}`)}
                                         </a>
@@ -110,7 +111,7 @@ export function AcademyFooter() {
                 )}
                 <div>
                     <h2 className={heading}>{t('Contact us')}</h2>
-                    <ul className="grid gap-2 text-sm text-white/70">
+                    <ul className="grid gap-2 text-sm text-[var(--f-muted)]">
                         {brand.contact.email && (
                             <li className="flex items-center gap-2">
                                 <Mail
@@ -118,7 +119,7 @@ export function AcademyFooter() {
                                     aria-hidden="true"
                                 />
                                 <a
-                                    className="hover:text-white"
+                                    className="hover:text-[var(--f-fg)]"
                                     href={`mailto:${brand.contact.email}`}
                                     dir="ltr"
                                 >
@@ -133,7 +134,7 @@ export function AcademyFooter() {
                                     aria-hidden="true"
                                 />
                                 <a
-                                    className="hover:text-white"
+                                    className="hover:text-[var(--f-fg)]"
                                     href={`tel:${brand.contact.phone}`}
                                     dir="ltr"
                                 >
@@ -148,7 +149,7 @@ export function AcademyFooter() {
                                     aria-hidden="true"
                                 />
                                 <a
-                                    className="hover:text-white"
+                                    className="hover:text-[var(--f-fg)]"
                                     href={`https://wa.me/${brand.contact.whatsapp.replace(/[^0-9]/g, '')}`}
                                     dir="ltr"
                                     rel="noopener noreferrer"
@@ -170,19 +171,25 @@ export function AcademyFooter() {
                     </ul>
                 </div>
             </div>
-            <div className="border-t border-white/10">
-                <div className="site-container flex flex-wrap items-center justify-between gap-3 py-4 text-xs text-white/60">
+            <div className="border-t border-[var(--f-line)]">
+                <div className="site-container flex flex-wrap items-center justify-between gap-3 py-4 text-xs text-[var(--f-muted)]">
                     <span>
                         © {year} {brand.name}
                     </span>
                     <span className="flex flex-wrap items-center gap-4">
                         {pages.includes('terms') && (
-                            <Link className="hover:text-white" href={terms()}>
+                            <Link
+                                className="hover:text-[var(--f-fg)]"
+                                href={terms()}
+                            >
                                 {t('Terms')}
                             </Link>
                         )}
                         {pages.includes('privacy') && (
-                            <Link className="hover:text-white" href={privacy()}>
+                            <Link
+                                className="hover:text-[var(--f-fg)]"
+                                href={privacy()}
+                            >
                                 {t('Privacy')}
                             </Link>
                         )}

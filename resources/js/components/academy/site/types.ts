@@ -85,4 +85,13 @@ export type SectionData =
     | { courses: CourseCardData[] }
     | { teachers: TeacherCardData[] }
     | { stats: Partial<Record<StatKey, number>> }
+    | { lead: TeacherCardData | null }
     | null;
+
+/** The ready-made website designs (config m3een.site_templates). */
+export type SiteTemplate =
+    | 'classic'
+    | 'bold'
+    | 'minimal'
+    | 'school'
+    | 'creator';

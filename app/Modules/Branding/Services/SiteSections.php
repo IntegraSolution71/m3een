@@ -24,18 +24,32 @@ class SiteSections
      * One entry per block, in the same order: the data a data section
      * shows, or null for a content section.
      *
+     * The hero gets data only where the website template shows it: the
+     * lead teacher for Creator, the figures strip for School.
+     *
      * @param  list<array<string, mixed>>  $blocks
      * @return list<array<string, mixed>|null>
      */
-    public function resolve(array $blocks): array
+    public function resolve(array $blocks, string $template = 'classic'): array
     {
         return array_map(fn (array $block) => match ($block['type'] ?? null) {
+            'hero' => $this->hero($template),
             'categories' => $this->categories((int) ($block['limit'] ?? 8)),
             'courses' => $this->courses($block),
             'teachers' => $this->teachers($block),
             'stats' => $this->stats($block['show'] ?? PageBlocks::STATS),
             default => null,
         }, $blocks);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function hero(string $template): ?array
+    {
+        return match ($template) {
+            'creator' => ['lead' => $this->teachers(['limit' => 1])['teachers'][0] ?? null],
+            'school' => $this->stats(PageBlocks::STATS),
+            default => null,
+        };
     }
 
     /** @return array{categories: list<array<string, mixed>>} */

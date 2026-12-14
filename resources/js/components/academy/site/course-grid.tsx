@@ -1,9 +1,10 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { useSiteTemplate } from '@/hooks/use-site-template';
 import { useTrans } from '@/lib/i18n';
 import { courses as coursesRoute } from '@/routes/site';
-import { AcademyCourseCard } from './course-card';
+import { AcademyCourseCard, AcademyCourseRow } from './course-card';
 import type { CourseCardData, PageBlock } from './types';
 
 /** A responsive grid of course cards: 1, 2, 3 then 4 columns (3 at most beside a sidebar). */
@@ -14,17 +15,36 @@ export function CourseGrid({
     courses: CourseCardData[];
     narrow?: boolean;
 }) {
+    const template = useSiteTemplate();
+
+    // School lists courses as rows; Creator shows fewer, bigger cards.
+    if (template === 'school') {
+        return (
+            <ul className="grid gap-3">
+                {courses.map((course) => (
+                    <li key={course.id}>
+                        <AcademyCourseRow course={course} />
+                    </li>
+                ))}
+            </ul>
+        );
+    }
+
+    const large = template === 'creator';
+
     return (
         <ul
             className={
-                narrow
-                    ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
-                    : 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                large
+                    ? 'grid gap-6 md:grid-cols-2'
+                    : narrow
+                      ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'
+                      : 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
             }
         >
             {courses.map((course) => (
                 <li key={course.id}>
-                    <AcademyCourseCard course={course} />
+                    <AcademyCourseCard course={course} large={large} />
                 </li>
             ))}
         </ul>

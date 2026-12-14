@@ -4,6 +4,7 @@ namespace App\Modules\Branding\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Analytics\Services\PageViews;
+use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Branding\Models\Page;
 use App\Modules\Branding\Services\PageBlocks;
 use App\Modules\Branding\Services\SiteSections;
@@ -59,7 +60,7 @@ class SiteController extends Controller
                 'blocks' => $blocks,
             ],
             // What each data section shows, read now from the academy's records.
-            'sectionData' => app(SiteSections::class)->resolve($blocks),
+            'sectionData' => app(SiteSections::class)->resolve($blocks, AcademySettings::current()->site_template),
         ]);
     }
 }
