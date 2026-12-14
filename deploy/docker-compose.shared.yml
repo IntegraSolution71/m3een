@@ -1,0 +1,60 @@
+# M3een on a server that already runs another live site (e.g. 3iada.net on
+# srv2146438). Layered on docker-compose.yml; turn it on in /opt/m3een/.env:
+#
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml
+#
+# What changes, so the other site is never touched:
+#   - M3een publishes no public port. Ports 80/443 stay with the other site.
+#     nginx listens on 127.0.0.1:${M3EEN_LOCAL_HTTPS_PORT} only (for the
+#     deploy health check and debugging).
+#   - Traffic arrives through Cloudflare Tunnel (cloudflared), an outbound
+#     connection from this server: no firewall or web server change.
+#   - nginx believes CF-Connecting-IP only from the backend network, where
+#     cloudflared is the only sender.
+#   - Smaller memory limits so the other site keeps its headroom. Sizes are
+#     in deploy/staging-shared.env.example.
+# See docs/deployment.md, "Sharing a server with another site".
+
+services:
+    web:
+        ports: !override
+            - '127.0.0.1:${M3EEN_LOCAL_HTTPS_PORT:-8443}:443'
+        volumes: !override
+            - ./tls:/etc/nginx/tls:ro
+        configs:
+            - source: tunnel_real_ip
+              target: /etc/nginx/cloudflare-real-ip.conf
+
+    cloudflared:
+        image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-2026.12.0}
+        restart: unless-stopped
+        command: ['tunnel', '--no-autoupdate', 'run']
+        environment:
+            TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN}
+        depends_on:
+            web:
+                condition: service_healthy
+        networks: [backend]
+        logging:
+            driver: json-file
+            options: { max-size: '20m', max-file: '5' }
+        deploy:
+            resources:
+                limits: { cpus: '0.5', memory: 128m }
+
+    postgres:
+        shm_size: 256m
+        deploy:
+            resources:
+                limits: { memory: '${PG_MEMORY:-1536m}' }
+
+configs:
+    tunnel_real_ip:
+        content: |
+            set_real_ip_from ${M3EEN_BACKEND_SUBNET:-172.31.250.0/24};
+
+networks:
+    backend:
+        ipam:
+            config:
+                - subnet: ${M3EEN_BACKEND_SUBNET:-172.31.250.0/24}

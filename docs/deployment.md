@@ -111,7 +111,7 @@ chmod 600 .env
 The first `deploy.sh` run creates the database and the three roles (`docker/postgres/init-roles.sh`). Then create the
 backup stanza once: `./backup.sh stanza`.
 
-Copy `docker-compose.yml`, `deploy.sh`, `backup.sh`, `cloudflare-ips.sh` and the env example from `deploy/` the first
+Copy `docker-compose.yml` (and `docker-compose.shared.yml` on a shared server), `deploy.sh`, `backup.sh`, `cloudflare-ips.sh` and the env example from `deploy/` the first
 time; the workflow copies the scripts on every deployment after that.
 
 ### 4. GitHub (you)
@@ -124,8 +124,51 @@ time; the workflow copies the scripts on every deployment after that.
    (a token with `read:packages`, so the server can pull the private images).
 3. Until `DEPLOY_HOST` is set, the workflow builds the images and stops with a notice: nothing is deployed.
 
-Also switch the repository's **default branch to `main`** (Settings → General). It is still
-`claude/project-thread-m4atga`, so new pull requests and Dependabot target the wrong branch.
+### Sharing a server with another site
+
+Staging runs on `srv2146438` (Hostinger KVM 2: 2 vCPU, 8 GB RAM, 100 GB), which also serves the live **3iada.net**.
+On 2026-12-14 (read-only check) it ran: **Caddy** on ports 80/443 with its own certificates, proxying `www.3iada.net`
+to a Next.js service (`3iada.service`, port 3000, user `app3iada`, `/opt/3iada`); **MongoDB** on 127.0.0.1:27017; ufw
+allowing only SSH, 80 and 443. No Docker, no control panel. Memory used about 1 GB of 7.8 GB, disk 9.9 GB of 96 GB,
+load near zero. Port 8443 and `172.31.250.0/24` were free. Ubuntu reported "system restart required": plan any reboot
+with 3iada's owner, never as part of M3een work. Nothing below may interrupt 3iada.
+
+How M3een fits in (`deploy/docker-compose.shared.yml`, settings in `deploy/staging-shared.env.example`):
+
+- **No public ports.** Ports 80 and 443 stay with 3iada's web server. M3een's nginx listens on `127.0.0.1:8443` only,
+  for the deploy health check. Visitors reach M3een through **Cloudflare Tunnel**: the `cloudflared` container makes an
+  outbound connection to Cloudflare, so no firewall rule and no change to 3iada's web server is needed.
+- **Own Docker network** on a fixed subnet (`M3EEN_BACKEND_SUBNET`, default `172.31.250.0/24`) that must not overlap
+  3iada's networks. PostgreSQL is not published, so it cannot clash with another database on port 5432.
+- **Memory caps** add up to about 4.5 GB at most (app 1.5 GB, worker 512 MB, scheduler 512 MB, web 256 MB,
+  cloudflared 128 MB, PostgreSQL 1.5 GB). The other site keeps at least 3.5 GB.
+
+Before the first deployment, run the read-only `vps-check.sh` (in the project files) and confirm that: port 8443 is
+free, the subnet is unused, there is no control panel managing Docker or the firewall, and the server has enough free
+memory.
+
+Differences from the fresh-server steps above:
+
+1. **Do not run the `ufw` line.** `ufw default deny incoming` would block 3iada's visitors. Leave the firewall as it
+   is; M3een needs no inbound port.
+2. Install Docker Engine (it is not on this server yet). Installing it adds its own firewall chains but does not touch
+   Caddy, Node or MongoDB. M3een publishes only `127.0.0.1:8443`, so Docker's habit of bypassing ufw opens nothing.
+   Do not add `ufw allow` rules for M3een.
+3. Skip `cloudflare-ips.sh`: in tunnel mode nginx trusts only the tunnel container.
+4. Use `staging-shared.env.example` as `.env`; it sets `COMPOSE_FILE` so every `docker compose` command and
+   `deploy.sh` include the shared file and start `cloudflared`.
+5. In Cloudflare (Zero Trust → Networks → Tunnels), create a tunnel, put its token in `CLOUDFLARE_TUNNEL_TOKEN`, and add
+   public hostnames for `app.`, `admin.` and `*.` of the staging domain, each pointing to `https://web:443` with
+   "No TLS Verify" on (the hop stays inside the Docker network). Check in Cloudflare's current documentation that
+   wildcard hostnames and Cloudflare for SaaS custom hostnames work through a tunnel on your plan; this was not checked
+   against their site.
+
+Alternative without a tunnel: add a `staging-domain` site block to `/etc/caddy/Caddyfile` that proxies to
+`https://127.0.0.1:8443` and run `systemctl reload caddy` (a graceful reload, no downtime). This edits 3iada's web
+server config, so the tunnel is the default.
+
+Nothing in this setup restarts the server, changes its OS, or touches `/etc/nginx`, `/etc/apache2` or 3iada's files.
+Do not use hPanel's **Change OS** or **Reboot** on this server for M3een work.
 
 ## Deploying
 

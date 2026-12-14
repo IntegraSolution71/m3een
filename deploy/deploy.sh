@@ -6,7 +6,8 @@
 #   2. run migrations as m3een_migrator, in a one-off container that is the
 #      only place the migrator password is ever given
 #   3. make sure audit log partitions exist a year ahead (also migrator)
-#   4. restart web, app, worker, scheduler on the new images
+#   4. restart web, app, worker, scheduler (and cloudflared on a shared
+#      server) on the new images
 #   5. check /up through nginx; on failure put the previous tag back
 #
 # Migrations are not rolled back automatically. Write them so the previous
@@ -23,6 +24,15 @@ if grep -q '^DB_MIGRATOR_PASSWORD=..*' .env; then
 fi
 
 ROOT_DOMAIN="$(grep -E '^M3EEN_ROOT_DOMAIN=' .env | cut -d= -f2-)"
+# On a server shared with another site (docker-compose.shared.yml), nginx
+# listens on a local port only and Cloudflare Tunnel carries the traffic.
+HTTPS_PORT="$(grep -E '^M3EEN_LOCAL_HTTPS_PORT=' .env | cut -d= -f2- || true)"
+HTTPS_PORT="${HTTPS_PORT:-443}"
+SERVICES="web app worker scheduler"
+if grep -qE '^COMPOSE_FILE=.*docker-compose\.shared\.yml' .env; then
+    [ -f docker-compose.shared.yml ] || { echo "docker-compose.shared.yml is missing in $(pwd)"; exit 1; }
+    SERVICES="$SERVICES cloudflared"
+fi
 PREVIOUS="$(cat .deployed-tag 2>/dev/null || true)"
 export M3EEN_IMAGE_TAG="$TAG"
 
@@ -44,12 +54,12 @@ migrate php artisan migrate --database=migrator --force
 migrate php artisan m3een:audit-partitions --months=12 --database=migrator
 
 echo "==> Restarting the app"
-docker compose up -d --remove-orphans web app worker scheduler
+docker compose up -d --remove-orphans $SERVICES
 
 echo "==> Checking https://app.${ROOT_DOMAIN}/up through nginx"
 ok=0
 for _ in $(seq 1 30); do
-    if curl -fsSk -o /dev/null --resolve "app.${ROOT_DOMAIN}:443:127.0.0.1" "https://app.${ROOT_DOMAIN}/up"; then
+    if curl -fsSk -o /dev/null --resolve "app.${ROOT_DOMAIN}:${HTTPS_PORT}:127.0.0.1" "https://app.${ROOT_DOMAIN}:${HTTPS_PORT}/up"; then
         ok=1; break
     fi
     sleep 2
@@ -59,7 +69,7 @@ if [ "$ok" != 1 ]; then
     echo "!! Health check failed for $TAG"
     if [ -n "$PREVIOUS" ] && [ "$PREVIOUS" != "$TAG" ]; then
         echo "==> Rolling back to $PREVIOUS (database migrations stay applied)"
-        M3EEN_IMAGE_TAG="$PREVIOUS" docker compose up -d --remove-orphans web app worker scheduler
+        M3EEN_IMAGE_TAG="$PREVIOUS" docker compose up -d --remove-orphans $SERVICES
     fi
     exit 1
 fi
