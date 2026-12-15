@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/card';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
-import { formatPrice } from '@/lib/course';
+import { formatDate, formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { destroy, index, status, update } from '@/routes/manage/bundles';
 import { revoke, store as enroll } from '@/routes/manage/bundles/students';
@@ -30,6 +30,7 @@ type Props = {
         price_minor: number;
         currency: string;
         access_days: number | null;
+        renews: boolean;
         public_url: string;
     };
     courseIds: string[];
@@ -47,6 +48,7 @@ type Props = {
         email: string;
         active: boolean;
         courses: number;
+        until: string | null;
     }[];
 };
 
@@ -280,6 +282,36 @@ export default function BundleEdit({
                                             }
                                         />
                                     </Field>
+                                    <div className="grid gap-1 sm:col-span-2">
+                                        <input
+                                            type="hidden"
+                                            name="renews"
+                                            value="0"
+                                        />
+                                        <label className="flex items-start gap-2 text-sm">
+                                            <input
+                                                type="checkbox"
+                                                name="renews"
+                                                value="1"
+                                                className="mt-0.5 size-4"
+                                                data-test="bundle-renews"
+                                                defaultChecked={bundle.renews}
+                                            />
+                                            <span>
+                                                <span className="font-medium">
+                                                    {t(
+                                                        'Sell as a monthly membership',
+                                                    )}
+                                                </span>
+                                                <span className="block text-muted-foreground">
+                                                    {t(
+                                                        'Students pay the price for each access period above (for example 30 days). They can renew in the last week of a period, and the new period starts when the current one ends. They get a reminder three days before the end.',
+                                                    )}
+                                                </span>
+                                            </span>
+                                        </label>
+                                        <InputError message={errors.renews} />
+                                    </div>
                                     <fieldset className="grid gap-2 sm:col-span-2">
                                         <legend className="mb-2 text-sm font-medium">
                                             {t('Courses in this bundle')}
@@ -461,6 +493,16 @@ export default function BundleEdit({
                                             >
                                                 {s.email}
                                             </span>
+                                            {s.active && s.until && (
+                                                <span className="ms-2 text-xs text-muted-foreground">
+                                                    {t('Until :date', {
+                                                        date: formatDate(
+                                                            s.until,
+                                                            locale,
+                                                        ),
+                                                    })}
+                                                </span>
+                                            )}
                                             {!s.active && (
                                                 <Badge
                                                     variant="outline"

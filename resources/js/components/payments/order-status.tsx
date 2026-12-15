@@ -137,6 +137,7 @@ export function BuyButtons({
     error,
     couponError,
     buyFor = [],
+    buyLabel,
 }: {
     url: string;
     options: string[];
@@ -144,6 +145,8 @@ export function BuyButtons({
     couponError?: string;
     /** The parent's linked children: they can buy for one of them. */
     buyFor?: { id: string; name: string }[];
+    /** Replaces "Buy now", e.g. "Renew now" for a membership. */
+    buyLabel?: string;
 }) {
     const { t } = useTrans();
     const [coupon, setCoupon] = useState('');
@@ -208,7 +211,7 @@ export function BuyButtons({
                         {provider === 'manual'
                             ? t('Pay by transfer (InstaPay, wallet)')
                             : options.length === 1
-                              ? t('Buy now')
+                              ? (buyLabel ?? t('Buy now'))
                               : t('Pay with :provider', {
                                     provider: t(
                                         providerNames[provider] ?? provider,

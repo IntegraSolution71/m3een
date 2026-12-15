@@ -303,5 +303,8 @@
     "notification.lesson_question.kind": "Student questions",
     "notification.lesson_answer.title": "Your question on “:lesson” was answered",
     "notification.lesson_answer.body": ":name replied in :course.",
-    "notification.lesson_answer.kind": "Answers to my questions"
+    "notification.lesson_answer.kind": "Answers to my questions",
+    "notification.membership_ending.title": "Your “:bundle” membership ends on :date",
+    "notification.membership_ending.body": "Renew now to keep your access without a break.",
+    "notification.membership_ending.kind": "Membership renewal reminders"
 }

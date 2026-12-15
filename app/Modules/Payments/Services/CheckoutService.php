@@ -190,13 +190,23 @@ class CheckoutService
                 throw ValidationException::withMessages(['payment' => __('This bundle is not open for enrollment.')]);
             }
 
-            $owned = Enrollment::query()
-                ->where('bundle_id', $item->id)
-                ->where('student_membership_id', $student->id)
-                ->whereIn('status', [Enrollment::STATUS_ACTIVE, Enrollment::STATUS_COMPLETED])
-                ->exists();
-            if ($owned) {
-                throw ValidationException::withMessages(['payment' => __('You already have this bundle.')]);
+            if ($item->renews) {
+                // A membership is renewed by paying for the next period,
+                // in the last days of the current one.
+                $memberships = app(BundleEnrollment::class);
+                $until = $memberships->paidUntil($item, $student);
+                if ($until !== null && ! $memberships->canRenew($item, $student)) {
+                    throw ValidationException::withMessages(['payment' => __('Your membership is already paid until :date.', ['date' => $until->toDateString()])]);
+                }
+            } else {
+                $owned = Enrollment::query()
+                    ->where('bundle_id', $item->id)
+                    ->where('student_membership_id', $student->id)
+                    ->whereIn('status', [Enrollment::STATUS_ACTIVE, Enrollment::STATUS_COMPLETED])
+                    ->exists();
+                if ($owned) {
+                    throw ValidationException::withMessages(['payment' => __('You already have this bundle.')]);
+                }
             }
         }
 

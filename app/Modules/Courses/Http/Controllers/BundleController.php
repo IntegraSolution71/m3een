@@ -19,6 +19,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -80,7 +81,7 @@ class BundleController extends Controller
 
         return Inertia::render('manage/bundles/edit', [
             'bundle' => [
-                ...$bundle->only(['id', 'slug', 'title', 'description', 'status', 'price_minor', 'currency', 'access_days']),
+                ...$bundle->only(['id', 'slug', 'title', 'description', 'status', 'price_minor', 'currency', 'access_days', 'renews']),
                 'public_url' => route('site.bundles.show', $bundle->slug, false),
             ],
             'courseIds' => $bundle->courses()->pluck('courses.id'),
@@ -96,6 +97,7 @@ class BundleController extends Controller
                     'email' => $first->student->user->email,
                     'active' => $rows->contains(fn (Enrollment $e) => $e->grantsAccess()),
                     'courses' => $rows->count(),
+                    'until' => $rows->max('expires_at')?->toIso8601String(),
                 ];
             })->values(),
         ]);
@@ -111,13 +113,19 @@ class BundleController extends Controller
             'description' => ['nullable', 'string', 'max:20000'],
             'price' => ['required', 'numeric', 'min:0', 'max:10000000'],
             'currency' => ['required', Rule::in(['EGP', 'SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'JOD', 'USD', 'EUR'])],
-            'access_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'access_days' => ['nullable', 'required_if_accepted:renews', 'integer', 'min:1', 'max:3650'],
+            'renews' => ['boolean'],
             'course_ids' => ['array', 'max:50'],
             'course_ids.*' => ['uuid', 'distinct', Rule::exists('courses', 'id')->where('tenant_id', $bundle->tenant_id)->whereNull('deleted_at')],
         ]);
 
+        if (($data['renews'] ?? false) && (float) $data['price'] <= 0) {
+            throw ValidationException::withMessages(['renews' => __('A monthly membership needs a price.')]);
+        }
+
         DB::transaction(function () use ($bundle, $data) {
             $bundle->fill(Arr::only($data, ['title', 'slug', 'description', 'currency', 'access_days']));
+            $bundle->renews = (bool) ($data['renews'] ?? false);
             $bundle->price_minor = (int) round(((float) $data['price']) * 100);
             $bundle->save();
 
