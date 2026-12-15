@@ -5,6 +5,7 @@ namespace App\Modules\Courses\Models;
 use App\Modules\Audit\Concerns\Auditable;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Identity\Authorization\ResourceScope;
+use App\Modules\Learning\Models\CourseReview;
 use App\Modules\Learning\Models\Enrollment;
 use App\Modules\Tenancy\Concerns\BelongsToTenant;
 use Carbon\CarbonImmutable;
@@ -96,6 +97,12 @@ class Course extends Model
             'requirements' => 'array',
             'audience' => 'array',
         ];
+    }
+
+    /** @return HasMany<CourseReview, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(CourseReview::class);
     }
 
     /** @return HasMany<CourseSection, $this> */

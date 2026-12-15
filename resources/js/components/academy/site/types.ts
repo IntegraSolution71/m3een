@@ -63,6 +63,8 @@ export type CourseCardData = {
     duration_seconds?: number;
     category: { name: string; slug: string } | null;
     teachers?: string[];
+    /** Average stars and number of visible reviews; null when none. */
+    rating?: { average: number; count: number } | null;
 };
 
 export type CategoryData = {
