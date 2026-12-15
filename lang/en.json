@@ -296,5 +296,6 @@
     "notification.receipt_rejected.kind": "Rejected transfer receipts",
     "notification.parent_linked.title": "A parent was linked to your account",
     "notification.parent_linked.body": ":name is now linked to your account as a parent. If you do not know them, remove them on the Family page.",
-    "notification.parent_linked.kind": "Parent links"
+    "notification.parent_linked.kind": "Parent links",
+    "assessment_type.placement": "Placement test"
 }

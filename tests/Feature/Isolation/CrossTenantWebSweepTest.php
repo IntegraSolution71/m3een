@@ -3,8 +3,12 @@
 namespace Tests\Feature\Isolation;
 
 use App\Models\User;
+use App\Modules\Assessments\Models\Assessment;
+use App\Modules\Assessments\Models\AssessmentQuestion;
 use App\Modules\Assessments\Models\Attempt;
 use App\Modules\Assessments\Models\AttemptAnswer;
+use App\Modules\Assessments\Models\PlacementBand;
+use App\Modules\Assessments\Models\PlacementResult;
 use App\Modules\Assessments\Models\Question;
 use App\Modules\Certificates\Models\Certificate;
 use App\Modules\Certificates\Models\CertificateTemplate;
@@ -109,6 +113,7 @@ class CrossTenantWebSweepTest extends TestCase
         'question' => ['questions'],
         'receipt' => ['payment_receipts'],
         'refund' => ['refunds'],
+        'result' => ['placement_results'],
         'resource' => ['lesson_resources'],
         'role' => ['roles'],
         'section' => ['course_sections'],
@@ -127,6 +132,7 @@ class CrossTenantWebSweepTest extends TestCase
         'token' => null,     // random
         'serial' => null,    // B's certificate serial, else random
         'slug' => null,      // B's course and bundle slugs
+        'code' => null,      // B's placement test code
         'addon' => null,     // M3een's add-on catalogue (not academy data)
     ];
 
@@ -290,6 +296,7 @@ class CrossTenantWebSweepTest extends TestCase
             'provider' => is_string($where) ? explode('|', trim($where, '()'))[0] : 'paymob',
             'slug' => $route->uri() === 'go/{slug}' ? ($bIds['@go'][0] ?? 'no-such-link') : ($bIds['@slug'][0] ?? 'no-such-slug'),
             'serial' => $bIds['@serial'][0] ?? Str::upper(Str::random(12)),
+            'code' => $bIds['@code'][0] ?? 'nosuchcode',
             'addon' => (string) (DB::table('addons')->value('id') ?? Str::uuid()),
             default => Str::random(48),
         };
@@ -333,6 +340,7 @@ class CrossTenantWebSweepTest extends TestCase
             $ids['@slug'] = [...DB::table('courses')->pluck('slug')->all(), ...DB::table('bundles')->pluck('slug')->all()];
             $ids['@serial'] = DB::table('certificates')->pluck('serial')->all();
             $ids['@go'] = DB::table('marketing_links')->pluck('slug')->all();
+            $ids['@code'] = DB::table('assessments')->whereNotNull('public_code')->pluck('public_code')->all();
 
             return $ids;
         });
@@ -397,6 +405,13 @@ class CrossTenantWebSweepTest extends TestCase
             $attempt = Attempt::query()->create(['assessment_id' => $exam->id, 'student_membership_id' => $member, 'number' => 1, 'started_at' => now(), 'layout' => [], 'status' => 'graded', 'score' => 1, 'max_score' => 1]);
             $file = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/answer_file/x.pdf", 'purpose' => 'answer_file', 'mime' => 'application/pdf', 'size_bytes' => 1]);
             AttemptAnswer::query()->create(['attempt_id' => $attempt->id, 'question_id' => $fileQuestion->id, 'points' => 3, 'file_id' => $file->id]);
+
+            // Phase 2: an open placement test with a band and a result.
+            $placement = Assessment::query()->create(['course_id' => $course->id, 'title' => 'Placement', 'type' => 'placement', 'status' => 'published']);
+            $placement->forceFill(['public_code' => substr(str_pad($tenant->slug, 6, 'x'), 0, 6).'code'])->save();
+            AssessmentQuestion::query()->create(['course_id' => $course->id, 'assessment_id' => $placement->id, 'question_id' => $exam->items()->value('question_id'), 'position' => 0]);
+            $band = PlacementBand::query()->create(['assessment_id' => $placement->id, 'min_percent' => 0, 'label' => 'All']);
+            PlacementResult::query()->create(['assessment_id' => $placement->id, 'membership_id' => $member, 'band_id' => $band->id, 'score' => 1, 'max_score' => 1, 'percent' => 100, 'answers' => []]);
 
             $receiptFile = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/payment_receipt/x.png", 'purpose' => 'payment_receipt', 'mime' => 'image/png', 'size_bytes' => 1]);
             PaymentReceipt::query()->create(['order_id' => $paid->id, 'file_id' => $receiptFile->id, 'method' => 'wallet', 'status' => PaymentReceipt::REJECTED, 'rejection_reason' => 'Unreadable']);

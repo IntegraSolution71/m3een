@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Modules\Assessments\Models\Assessment;
 use App\Modules\Assessments\Models\AssessmentQuestion;
 use App\Modules\Assessments\Models\Attempt;
+use App\Modules\Assessments\Models\PlacementBand;
+use App\Modules\Assessments\Models\PlacementBandCourse;
+use App\Modules\Assessments\Models\PlacementResult;
 use App\Modules\Assessments\Models\Question;
 use App\Modules\Assessments\Models\QuestionBank;
 use App\Modules\Assessments\Services\AssessmentAccess;
 use App\Modules\Assessments\Services\Grader;
+use App\Modules\Assessments\Services\PlacementService;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\Lesson;
 use App\Modules\Tenancy\TenantContext;
@@ -32,6 +36,7 @@ class AssessmentController extends Controller
     public function __construct(
         private readonly TenantContext $context,
         private readonly AssessmentAccess $access,
+        private readonly PlacementService $placement,
     ) {}
 
     public function index(Request $request, Course $course): Response
@@ -84,6 +89,10 @@ class AssessmentController extends Controller
             'attempts_allowed' => 1,
         ]);
 
+        if ($assessment->isPlacement()) {
+            $this->placement->ensureCode($assessment);
+        }
+
         return to_route('manage.assessments.edit', [$course, $assessment])->with('status', 'assessment-created');
     }
 
@@ -108,7 +117,7 @@ class AssessmentController extends Controller
                 'opens_at' => $assessment->opens_at?->toIso8601String(),
                 'closes_at' => $assessment->closes_at?->toIso8601String(),
                 'results_published_at' => $assessment->results_published_at?->toIso8601String(),
-                'has_attempts' => $assessment->attempts()->exists(),
+                'has_attempts' => $assessment->hasBeenTaken(),
                 'total_points' => $items->sum(fn (AssessmentQuestion $i) => $i->effectivePoints()),
             ],
             'items' => $items->map(fn (AssessmentQuestion $i) => [
@@ -124,6 +133,7 @@ class AssessmentController extends Controller
                 ])->values(),
             'lessons' => Lesson::query()->where('course_id', $course->id)->where('type', 'quiz')->orderBy('position')->get(['id', 'title']),
             'types' => Assessment::TYPES,
+            'placement' => $assessment->isPlacement() ? $this->placementProps($assessment) : null,
         ]);
     }
 
@@ -151,6 +161,18 @@ class AssessmentController extends Controller
             throw ValidationException::withMessages(['status' => __('Add questions before publishing.')]);
         }
 
+        if ($data['type'] === 'placement') {
+            // Visitors get their result at once: nothing to grade by hand,
+            // no quiz lesson, no held results.
+            if ($data['status'] === 'published' && $this->placement->hasManualQuestions($assessment)) {
+                throw ValidationException::withMessages(['status' => __('A placement test can only hold questions that are marked automatically. Remove essay and file questions first.')]);
+            }
+            $data['lesson_id'] = null;
+            $data['results_release'] = 'immediate';
+        } elseif ($assessment->isPlacement() && $assessment->placementResults()->exists()) {
+            throw ValidationException::withMessages(['type' => __('Visitors have taken this placement test; it cannot become another type.')]);
+        }
+
         if (($data['lesson_id'] ?? null) !== null && Assessment::query()->where('lesson_id', $data['lesson_id'])->whereKeyNot($assessment->id)->exists()) {
             throw ValidationException::withMessages(['lesson_id' => __('Another exam already uses this lesson.')]);
         }
@@ -160,6 +182,10 @@ class AssessmentController extends Controller
             'opens_at' => isset($data['opens_at']) ? CarbonImmutable::parse($data['opens_at']) : null,
             'closes_at' => isset($data['closes_at']) ? CarbonImmutable::parse($data['closes_at']) : null,
         ]);
+
+        if ($assessment->isPlacement()) {
+            $this->placement->ensureCode($assessment);
+        }
 
         return back()->with('status', 'assessment-saved');
     }
@@ -171,7 +197,7 @@ class AssessmentController extends Controller
     public function questions(Request $request, Course $course, Assessment $assessment): RedirectResponse
     {
         $this->authorizeManage($request, $course, $assessment);
-        abort_if($assessment->attempts()->exists(), 422, __('Students have started this exam; its questions can no longer change.'));
+        abort_if($assessment->hasBeenTaken(), 422, __('Students have started this exam; its questions can no longer change.'));
 
         $data = $request->validate([
             'items' => ['present', 'array', 'max:300'],
@@ -203,7 +229,7 @@ class AssessmentController extends Controller
     {
         $this->authorizeManage($request, $course, $assessment);
 
-        if ($assessment->attempts()->exists()) {
+        if ($assessment->hasBeenTaken()) {
             // Keep attempts and results; the exam just disappears from lists.
             $assessment->delete();
         } else {
@@ -224,6 +250,70 @@ class AssessmentController extends Controller
         $request->boolean('withdraw') ? $grader->withdraw($assessment) : $grader->release($assessment);
 
         return back()->with('status', $request->boolean('withdraw') ? 'results-withdrawn' : 'results-released');
+    }
+
+    /**
+     * Replaces a placement test's score bands and the courses each suggests.
+     */
+    public function bands(Request $request, Course $course, Assessment $assessment): RedirectResponse
+    {
+        $this->authorizeManage($request, $course, $assessment);
+        abort_unless($assessment->isPlacement(), 404);
+
+        $data = $request->validate([
+            'bands' => ['present', 'array', 'max:10'],
+            'bands.*.min_percent' => ['required', 'integer', 'min:0', 'max:100', 'distinct'],
+            'bands.*.label' => ['required', 'string', 'max:120'],
+            'bands.*.message' => ['nullable', 'string', 'max:2000'],
+            'bands.*.course_ids' => ['present', 'array', 'max:12'],
+            'bands.*.course_ids.*' => ['uuid', Rule::exists('courses', 'id')->where('status', 'published')->whereNull('deleted_at')],
+        ]);
+
+        DB::transaction(function () use ($assessment, $data) {
+            $assessment->bands()->delete();
+            $rows = $data['bands'];
+            usort($rows, fn (array $x, array $y) => $x['min_percent'] <=> $y['min_percent']);
+            foreach ($rows as $row) {
+                $band = PlacementBand::query()->create([
+                    'assessment_id' => $assessment->id,
+                    'min_percent' => $row['min_percent'],
+                    'label' => $row['label'],
+                    'message' => $row['message'] ?? null,
+                ]);
+                foreach (array_values(array_unique($row['course_ids'])) as $i => $courseId) {
+                    PlacementBandCourse::query()->create(['band_id' => $band->id, 'course_id' => $courseId, 'position' => $i]);
+                }
+            }
+        });
+
+        return back()->with('status', 'bands-saved');
+    }
+
+    /** @return array<string, mixed> */
+    private function placementProps(Assessment $assessment): array
+    {
+        $code = $this->placement->ensureCode($assessment);
+
+        return [
+            'url' => route('placement.show', $code),
+            'bands' => $assessment->bands()->get()->map(fn (PlacementBand $b) => [
+                'min_percent' => $b->min_percent,
+                'label' => $b->label,
+                'message' => $b->message,
+                'course_ids' => PlacementBandCourse::query()->where('band_id', $b->id)->orderBy('position')->pluck('course_id')->values(),
+            ])->values(),
+            'courses' => Course::query()->where('status', 'published')->orderBy('title')->get(['id', 'title']),
+            'results' => $assessment->placementResults()->with(['membership.user:id,name,email', 'band:id,label'])->latest()->limit(50)->get()
+                ->map(fn (PlacementResult $r) => [
+                    'id' => $r->id,
+                    'percent' => $r->percent,
+                    'band' => $r->band?->label,
+                    'name' => $r->membership?->user?->name,
+                    'email' => $r->membership?->user?->email,
+                    'taken_at' => $r->created_at->toIso8601String(),
+                ])->values(),
+            'results_count' => $assessment->placementResults()->count(),
+        ];
     }
 
     private function authorizeManage(Request $request, Course $course, ?Assessment $assessment = null): ?string

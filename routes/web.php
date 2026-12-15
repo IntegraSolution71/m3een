@@ -5,6 +5,7 @@ use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Assessments\Http\Controllers\AssessmentController;
 use App\Modules\Assessments\Http\Controllers\ExamController;
 use App\Modules\Assessments\Http\Controllers\GradingController;
+use App\Modules\Assessments\Http\Controllers\PlacementController;
 use App\Modules\Assessments\Http\Controllers\QuestionBankController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Billing\Http\Controllers\Admin\AcademyBillingController;
@@ -241,6 +242,17 @@ Route::middleware('zone:tenant')->group(function () {
     Route::post('certificates/verify', [CertificateController::class, 'verify'])
         ->middleware('throttle:30,1')
         ->name('certificates.verify');
+    // Placement test (Phase 2): public, results kept in the session.
+    Route::get('placement/{code}', [PlacementController::class, 'show'])
+        ->where('code', '[a-z0-9]{10}')
+        ->name('placement.show');
+    Route::post('placement/{code}', [PlacementController::class, 'submit'])
+        ->where('code', '[a-z0-9]{10}')
+        ->middleware('throttle:10,10')
+        ->name('placement.submit');
+    Route::get('placement/results/{result}', [PlacementController::class, 'result'])
+        ->whereUuid('result')
+        ->name('placement.result');
     Route::get('course-covers/{course}', [CatalogController::class, 'cover'])
         ->whereUuid('course')
         ->name('course.cover');
@@ -533,6 +545,7 @@ Route::middleware('zone:tenant')->group(function () {
                         Route::delete('courses/{course}/assessments/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
                         Route::put('courses/{course}/assessments/{assessment}/questions', [AssessmentController::class, 'questions'])->name('assessments.questions');
                         Route::post('courses/{course}/assessments/{assessment}/release', [AssessmentController::class, 'release'])->name('assessments.release');
+                        Route::put('courses/{course}/assessments/{assessment}/bands', [AssessmentController::class, 'bands'])->name('assessments.bands');
                         Route::get('courses/{course}/assessments/{assessment}/attempts', [GradingController::class, 'index'])->name('assessments.attempts');
                         Route::get('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'show'])->name('assessments.attempts.show');
                         Route::put('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'grade'])->name('assessments.attempts.grade');

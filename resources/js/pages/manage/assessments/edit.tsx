@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Field, selectClass, textareaClass } from '@/components/academy/field';
 import InputError from '@/components/input-error';
 import { OptionText } from '@/components/exams/option-text';
+import type { PlacementProps } from '@/components/exams/placement-panel';
+import { PlacementPanel } from '@/components/exams/placement-panel';
 import type { AssessmentType, BankQuestion } from '@/components/exams/types';
 import { StatusNote } from '@/components/people/status-note';
 import { Badge } from '@/components/ui/badge';
@@ -62,6 +64,8 @@ type Props = {
     banks: { id: string; title: string; questions: BankQuestion[] }[];
     lessons: { id: string; title: string }[];
     types: AssessmentType[];
+    /** Only for placement tests. */
+    placement: PlacementProps | null;
 };
 
 /** An exam's settings and its questions. */
@@ -74,6 +78,7 @@ export default function EditAssessment({
     banks,
     lessons,
     types,
+    placement,
 }: Props) {
     const { t } = useTrans();
     const a = assessment;
@@ -119,17 +124,19 @@ export default function EditAssessment({
                         {t(`assessment_status.${a.status}`)}
                     </Badge>
                     <div className="ms-auto flex flex-wrap gap-2">
-                        <Button asChild variant="outline" size="sm">
-                            <Link
-                                href={attempts({
-                                    course: course.id,
-                                    assessment: a.id,
-                                })}
-                            >
-                                <Users className="size-4" />
-                                {t('Attempts and grading')}
-                            </Link>
-                        </Button>
+                        {!placement && (
+                            <Button asChild variant="outline" size="sm">
+                                <Link
+                                    href={attempts({
+                                        course: course.id,
+                                        assessment: a.id,
+                                    })}
+                                >
+                                    <Users className="size-4" />
+                                    {t('Attempts and grading')}
+                                </Link>
+                            </Button>
+                        )}
                         {canManage && (
                             <Button
                                 variant="ghost"
@@ -166,8 +173,19 @@ export default function EditAssessment({
                         'results-released':
                             'Results released to students and parents.',
                         'results-withdrawn': 'Results hidden again.',
+                        'bands-saved': 'Score bands saved.',
                     }}
                 />
+
+                {placement && (
+                    <PlacementPanel
+                        courseId={course.id}
+                        assessmentId={a.id}
+                        published={a.status === 'published'}
+                        canManage={canManage}
+                        placement={placement}
+                    />
+                )}
 
                 {canGrade && a.results_release === 'manual' && (
                     <Card>
@@ -584,59 +602,72 @@ export default function EditAssessment({
                                             maxLength={10000}
                                         />
                                     </Field>
-                                    <div className="grid gap-4 sm:grid-cols-3">
-                                        <Field
-                                            id="time_limit_minutes"
-                                            label={t('Time limit (minutes)')}
-                                            hint={t('Empty: no time limit.')}
-                                            error={e.time_limit_minutes}
-                                        >
-                                            <Input
+                                    {placement ? (
+                                        <input
+                                            type="hidden"
+                                            name="results_release"
+                                            value="immediate"
+                                        />
+                                    ) : (
+                                        <div className="grid gap-4 sm:grid-cols-3">
+                                            <Field
                                                 id="time_limit_minutes"
-                                                name="time_limit_minutes"
-                                                type="number"
-                                                min={1}
-                                                max={1440}
-                                                defaultValue={
-                                                    a.time_limit_minutes ?? ''
-                                                }
-                                            />
-                                        </Field>
-                                        <Field
-                                            id="attempts_allowed"
-                                            label={t('Attempts allowed')}
-                                            hint={t('Empty: unlimited.')}
-                                            error={e.attempts_allowed}
-                                        >
-                                            <Input
+                                                label={t(
+                                                    'Time limit (minutes)',
+                                                )}
+                                                hint={t(
+                                                    'Empty: no time limit.',
+                                                )}
+                                                error={e.time_limit_minutes}
+                                            >
+                                                <Input
+                                                    id="time_limit_minutes"
+                                                    name="time_limit_minutes"
+                                                    type="number"
+                                                    min={1}
+                                                    max={1440}
+                                                    defaultValue={
+                                                        a.time_limit_minutes ??
+                                                        ''
+                                                    }
+                                                />
+                                            </Field>
+                                            <Field
                                                 id="attempts_allowed"
-                                                name="attempts_allowed"
-                                                type="number"
-                                                min={1}
-                                                max={100}
-                                                defaultValue={
-                                                    a.attempts_allowed ?? ''
-                                                }
-                                            />
-                                        </Field>
-                                        <Field
-                                            id="pass_percent"
-                                            label={t('Pass mark (%)')}
-                                            hint={t('Empty: no pass mark.')}
-                                            error={e.pass_percent}
-                                        >
-                                            <Input
+                                                label={t('Attempts allowed')}
+                                                hint={t('Empty: unlimited.')}
+                                                error={e.attempts_allowed}
+                                            >
+                                                <Input
+                                                    id="attempts_allowed"
+                                                    name="attempts_allowed"
+                                                    type="number"
+                                                    min={1}
+                                                    max={100}
+                                                    defaultValue={
+                                                        a.attempts_allowed ?? ''
+                                                    }
+                                                />
+                                            </Field>
+                                            <Field
                                                 id="pass_percent"
-                                                name="pass_percent"
-                                                type="number"
-                                                min={0}
-                                                max={100}
-                                                defaultValue={
-                                                    a.pass_percent ?? ''
-                                                }
-                                            />
-                                        </Field>
-                                    </div>
+                                                label={t('Pass mark (%)')}
+                                                hint={t('Empty: no pass mark.')}
+                                                error={e.pass_percent}
+                                            >
+                                                <Input
+                                                    id="pass_percent"
+                                                    name="pass_percent"
+                                                    type="number"
+                                                    min={0}
+                                                    max={100}
+                                                    defaultValue={
+                                                        a.pass_percent ?? ''
+                                                    }
+                                                />
+                                            </Field>
+                                        </div>
+                                    )}
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <Field
                                             id="opens_at"
@@ -667,58 +698,66 @@ export default function EditAssessment({
                                             />
                                         </Field>
                                     </div>
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <Field
-                                            id="results_release"
-                                            label={t('Results')}
-                                            error={e.results_release}
-                                        >
-                                            <select
+                                    {!placement && (
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <Field
                                                 id="results_release"
-                                                name="results_release"
-                                                defaultValue={a.results_release}
-                                                className={selectClass}
+                                                label={t('Results')}
+                                                error={e.results_release}
                                             >
-                                                <option value="immediate">
-                                                    {t(
-                                                        'Show each score once it is graded',
-                                                    )}
-                                                </option>
-                                                <option value="manual">
-                                                    {t(
-                                                        'Hold scores until I release them',
-                                                    )}
-                                                </option>
-                                            </select>
-                                        </Field>
-                                        <Field
-                                            id="lesson_id"
-                                            label={t('Quiz lesson (optional)')}
-                                            hint={t(
-                                                'Passing the exam completes this lesson.',
-                                            )}
-                                            error={e.lesson_id}
-                                        >
-                                            <select
-                                                id="lesson_id"
-                                                name="lesson_id"
-                                                defaultValue={a.lesson_id ?? ''}
-                                                className={selectClass}
-                                            >
-                                                <option value="">
-                                                    {t('None')}
-                                                </option>
-                                                {lessons.map((l) => (
-                                                    <option
-                                                        key={l.id}
-                                                        value={l.id}
-                                                    >
-                                                        {l.title}
+                                                <select
+                                                    id="results_release"
+                                                    name="results_release"
+                                                    defaultValue={
+                                                        a.results_release
+                                                    }
+                                                    className={selectClass}
+                                                >
+                                                    <option value="immediate">
+                                                        {t(
+                                                            'Show each score once it is graded',
+                                                        )}
                                                     </option>
-                                                ))}
-                                            </select>
-                                        </Field>
-                                    </div>
+                                                    <option value="manual">
+                                                        {t(
+                                                            'Hold scores until I release them',
+                                                        )}
+                                                    </option>
+                                                </select>
+                                            </Field>
+                                            <Field
+                                                id="lesson_id"
+                                                label={t(
+                                                    'Quiz lesson (optional)',
+                                                )}
+                                                hint={t(
+                                                    'Passing the exam completes this lesson.',
+                                                )}
+                                                error={e.lesson_id}
+                                            >
+                                                <select
+                                                    id="lesson_id"
+                                                    name="lesson_id"
+                                                    defaultValue={
+                                                        a.lesson_id ?? ''
+                                                    }
+                                                    className={selectClass}
+                                                >
+                                                    <option value="">
+                                                        {t('None')}
+                                                    </option>
+                                                    {lessons.map((l) => (
+                                                        <option
+                                                            key={l.id}
+                                                            value={l.id}
+                                                        >
+                                                            {l.title}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </Field>
+                                        </div>
+                                    )}
                                     <div className="grid gap-2">
                                         {(
                                             [
