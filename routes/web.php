@@ -39,6 +39,7 @@ use App\Modules\Integrations\Http\Controllers\WebhookController;
 use App\Modules\Learning\Http\Controllers\BundleSiteController;
 use App\Modules\Learning\Http\Controllers\CatalogController;
 use App\Modules\Learning\Http\Controllers\LearnController;
+use App\Modules\Learning\Http\Controllers\LessonQuestionController;
 use App\Modules\Learning\Http\Controllers\ReviewController;
 use App\Modules\Live\Http\Controllers\IntegrationController;
 use App\Modules\Live\Http\Controllers\LiveController;
@@ -314,6 +315,9 @@ Route::middleware('zone:tenant')->group(function () {
                 ->name('api-tokens.store');
 
             Route::get('learn', [LearnController::class, 'index'])->name('learn.index');
+            Route::post('learn/{course}/lessons/{lesson}/questions', [LessonQuestionController::class, 'store'])->whereUuid('lesson')->middleware('throttle:10,1')->name('lesson-questions.store');
+            Route::post('lesson-questions/{question}/answers', [LessonQuestionController::class, 'answer'])->whereUuid('question')->middleware('throttle:20,1')->name('lesson-questions.answers.store');
+            Route::delete('lesson-questions/{question}', [LessonQuestionController::class, 'destroy'])->whereUuid('question')->name('lesson-questions.destroy');
             Route::put('courses/{slug}/review', [ReviewController::class, 'save'])->middleware('throttle:10,1')->name('site.courses.review');
             Route::delete('courses/{slug}/review', [ReviewController::class, 'destroy'])->name('site.courses.review.destroy');
             Route::put('my-grade', [CatalogController::class, 'saveGrade'])->middleware('throttle:20,1')->name('my-grade.update');
@@ -486,6 +490,8 @@ Route::middleware('zone:tenant')->group(function () {
             Route::prefix('manage')->name('manage.')->group(function () {
                 Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
                 Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
+                Route::get('student-questions', [LessonQuestionController::class, 'index'])->name('lesson-questions.index');
+                Route::put('student-questions/{question}/visibility', [LessonQuestionController::class, 'visibility'])->whereUuid('question')->name('lesson-questions.visibility');
                 Route::put('reviews/settings', [ReviewController::class, 'settings'])->name('reviews.settings');
                 Route::put('reviews/{review}/visibility', [ReviewController::class, 'visibility'])->whereUuid('review')->name('reviews.visibility');
                 Route::post('courses', [CourseController::class, 'store'])->name('courses.store');

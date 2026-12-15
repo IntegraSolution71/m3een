@@ -8,6 +8,8 @@ import {
     Loader2,
 } from 'lucide-react';
 import { CourseOutline } from '@/components/courses/course-outline';
+import type { LessonQuestionData } from '@/components/courses/lesson-questions';
+import { LessonQuestions } from '@/components/courses/lesson-questions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { OutlineLesson, OutlineSection } from '@/lib/course';
@@ -52,6 +54,8 @@ type Props = {
         type: string;
         status: string;
     } | null;
+    /** Null for visitors on a preview lesson. */
+    questions: LessonQuestionData[] | null;
 };
 
 /** The lesson player with the course outline beside it. */
@@ -64,6 +68,7 @@ export default function LessonPlayer({
     enrollment,
     isStaff,
     assessment,
+    questions,
 }: Props) {
     const { t, isRtl } = useTrans();
     const { flash } = usePage().props;
@@ -252,6 +257,14 @@ export default function LessonPlayer({
                             )}
                         </div>
                     </div>
+                    {questions && (
+                        <LessonQuestions
+                            courseSlug={course.slug}
+                            lessonId={lesson.id}
+                            questions={questions}
+                            isStaff={isStaff}
+                        />
+                    )}
                 </article>
 
                 <aside className="grid content-start gap-3 rounded-xl border p-4">
