@@ -198,7 +198,10 @@ export default function PaymentReports(props: Props) {
                                 >
                                     <span>
                                         {r.provider
-                                            ? providerNames[r.provider]
+                                            ? t(
+                                                  providerNames[r.provider] ??
+                                                      r.provider,
+                                              )
                                             : '—'}
                                     </span>
                                     <span dir="ltr">

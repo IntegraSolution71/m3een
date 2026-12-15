@@ -210,8 +210,9 @@ export function BuyButtons({
                             : options.length === 1
                               ? t('Buy now')
                               : t('Pay with :provider', {
-                                    provider:
+                                    provider: t(
                                         providerNames[provider] ?? provider,
+                                    ),
                                 })}
                     </Button>
                 ))}

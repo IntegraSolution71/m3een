@@ -166,7 +166,10 @@ export default function ManageOrder({
                             </dt>
                             <dd>
                                 {order.provider
-                                    ? providerNames[order.provider]
+                                    ? t(
+                                          providerNames[order.provider] ??
+                                              order.provider,
+                                      )
                                     : '—'}
                                 {order.mode === 'test' && ` (${t('test')})`}
                             </dd>

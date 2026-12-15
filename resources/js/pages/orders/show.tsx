@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { formatDate, formatPrice } from '@/lib/course';
+import { FilePicker } from '@/components/file-picker';
 import { useTrans } from '@/lib/i18n';
 import { index as learn } from '@/routes/learn';
 import { cancel, index, pay, receipt, refresh, refund } from '@/routes/orders';
@@ -141,8 +142,10 @@ export default function OrderShow({
                                         {t('Paid with')}
                                     </dt>
                                     <dd>
-                                        {providerNames[order.provider] ??
-                                            order.provider}
+                                        {t(
+                                            providerNames[order.provider] ??
+                                                order.provider,
+                                        )}
                                     </dd>
                                 </>
                             )}
@@ -474,10 +477,9 @@ function TransferPanel({
                                     label={t('Receipt (screenshot or PDF)')}
                                     error={errors.receipt}
                                 >
-                                    <Input
+                                    <FilePicker
                                         id="receipt"
                                         name="receipt"
-                                        type="file"
                                         accept="image/jpeg,image/png,image/webp,application/pdf"
                                         required
                                     />

@@ -165,7 +165,10 @@ export default function Orders({
                                     </td>
                                     <td className="p-2">
                                         {o.provider
-                                            ? providerNames[o.provider]
+                                            ? t(
+                                                  providerNames[o.provider] ??
+                                                      o.provider,
+                                              )
                                             : '—'}
                                         {o.mode === 'test' && ` (${t('test')})`}
                                     </td>

@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { formatDate } from '@/lib/course';
 import { formatDateTime } from '@/lib/datetime';
 import { useTrans } from '@/lib/i18n';
 import { dashboard } from '@/routes';
@@ -485,7 +486,10 @@ export default function Dashboard({
                                 {memberSince && (
                                     <span>
                                         {t('Member since :date', {
-                                            date: memberSince,
+                                            date: formatDate(
+                                                memberSince,
+                                                locale,
+                                            ),
                                         })}
                                     </span>
                                 )}

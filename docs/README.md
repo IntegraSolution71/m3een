@@ -36,7 +36,7 @@ Detailed design notes, decisions and deviations, written as each phase was built
 [phase 2](phase-2-foundation.md), [phase 3](phase-3-academy.md), phase 4 ([courses](phase-4-courses.md),
 [people and classes](phase-4-people-classes.md), [exams](phase-4-exams.md),
 [live and notifications](phase-4-live-notifications.md)), [phase 5](phase-5-payments.md), [phase 6](phase-6-billing.md),
-[phase 7](phase-7-admin-institutions.md), [phase 8](phase-8-growth.md). Post-launch: [manual transfers](manual-transfers.md), [device limit](device-limit.md), [parents](parents.md), [grades](grades.md).
+[phase 7](phase-7-admin-institutions.md), [phase 8](phase-8-growth.md). Post-launch: [manual transfers](manual-transfers.md), [device limit](device-limit.md), [parents](parents.md), [grades](grades.md), [phone and Arabic review](phone-rtl-review.md).
 
 ## Keeping documents current
 
