@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Search, Users } from 'lucide-react';
 import { useState } from 'react';
+import { DeviceLimitSetting } from '@/components/people/devices';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/course';
@@ -19,10 +20,17 @@ type Props = {
         joined_at: string | null;
     }[];
     filters: { q?: string };
+    deviceLimit: number | null;
+    canSetDeviceLimit: boolean;
 };
 
 /** The academy's students, as far as the viewer may see them. */
-export default function Students({ students, filters }: Props) {
+export default function Students({
+    students,
+    filters,
+    deviceLimit,
+    canSetDeviceLimit,
+}: Props) {
     const { t, locale } = useTrans();
     const [q, setQ] = useState(filters.q ?? '');
 
@@ -53,6 +61,10 @@ export default function Students({ students, filters }: Props) {
                         />
                     </form>
                 </div>
+
+                {canSetDeviceLimit && (
+                    <DeviceLimitSetting limit={deviceLimit} />
+                )}
 
                 {students.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-12 text-center text-muted-foreground">

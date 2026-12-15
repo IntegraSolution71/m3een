@@ -73,5 +73,5 @@ Also: `enrollments.bundle_id` (the bundle that opened the enrollment), `courses.
    shape Arabic poorly, and the browser's print output is exact. A server PDF can be added later if needed.
 3. Parents cannot yet request a link themselves (`guardians.request`); staff link them. Self-requests with staff
    approval can follow with notifications in part 4.
-4. `student_devices` (device limits) is not built yet; it belongs with video security hardening.
+4. `student_devices` (device limits) was added later: see [device-limit.md](device-limit.md).
 5. Branch managers do not manage bundles or certificate templates (both need academy-wide grants).

@@ -2042,5 +2042,20 @@
     "notification.receipt_submitted.kind": "إيصالات التحويل",
     "notification.receipt_rejected.title": "تم رفض إيصال الطلب :number",
     "notification.receipt_rejected.body": "السبب: :reason. يمكنك رفع إيصال جديد من صفحة الطلب.",
-    "notification.receipt_rejected.kind": "إيصالات التحويل المرفوضة"
+    "notification.receipt_rejected.kind": "إيصالات التحويل المرفوضة",
+    ":used of :limit devices used.": "تم استخدام :used من :limit أجهزة.",
+    "Clearing your browser data or using a private window counts as a new device.": "مسح بيانات المتصفح أو استخدام نافذة خاصة يُحسب جهازًا جديدًا.",
+    "Device limit reached": "تم الوصول إلى الحد الأقصى للأجهزة",
+    "Devices": "الأجهزة",
+    "Devices per student": "عدد الأجهزة لكل طالب",
+    "First used :first · last used :last": "أول استخدام :first · آخر استخدام :last",
+    "How many phones or computers each student may use for lessons. Staff can free a device from the student’s page.": "عدد الهواتف أو أجهزة الكمبيوتر التي يمكن لكل طالب استخدامها لمشاهدة الدروس. يمكن للفريق تحرير جهاز من صفحة الطالب.",
+    "Last used :date": "آخر استخدام :date",
+    "No devices recorded yet.": "لم يُسجَّل أي جهاز بعد.",
+    "No limit": "بلا حد",
+    "Remove device": "إزالة الجهاز",
+    "This academy allows :limit devices per student, and your account already uses them. To watch :course here, ask the academy to remove one of your devices.": "تسمح هذه الأكاديمية بـ :limit أجهزة لكل طالب، وحسابك يستخدمها بالفعل. لمشاهدة :course على هذا الجهاز، اطلب من الأكاديمية إزالة أحد أجهزتك.",
+    "This academy has no device limit.": "لا يوجد حد للأجهزة في هذه الأكاديمية.",
+    "You have reached the number of devices this academy allows.": "لقد وصلت إلى عدد الأجهزة الذي تسمح به هذه الأكاديمية.",
+    "Your devices": "أجهزتك"
 }

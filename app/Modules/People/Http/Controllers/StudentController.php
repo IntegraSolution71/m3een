@@ -13,6 +13,7 @@ use App\Modules\Identity\Models\GuardianLink;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Services\MembershipService;
 use App\Modules\Learning\Models\Enrollment;
+use App\Modules\Learning\Services\DeviceGuard;
 use App\Modules\People\Models\StudentProfile;
 use App\Modules\People\Services\StudentDirectory;
 use App\Modules\Tenancy\TenantContext;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,6 +36,7 @@ class StudentController extends Controller
         private readonly TenantContext $context,
         private readonly StudentDirectory $directory,
         private readonly Authorizer $authorizer,
+        private readonly DeviceGuard $devices,
     ) {}
 
     public function index(Request $request): Response
@@ -68,6 +71,8 @@ class StudentController extends Controller
                 'joined_at' => $m->joined_at?->toIso8601String(),
             ])->values(),
             'filters' => (object) array_filter($filters),
+            'deviceLimit' => $this->devices->limit(),
+            'canSetDeviceLimit' => Gate::allows('settings.manage'),
         ]);
     }
 
@@ -114,6 +119,8 @@ class StudentController extends Controller
             'canManage' => $canManage,
             'canLinkParents' => $canLinkParents,
             'parents' => $parents,
+            'deviceLimit' => $this->devices->limit(),
+            'devices' => $this->devices->devicesOf($student),
             ...self::record($student),
         ]);
     }

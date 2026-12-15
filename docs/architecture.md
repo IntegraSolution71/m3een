@@ -124,14 +124,14 @@ Branding, pages, subdomains, custom domains and e-mail identity: `docs/white-lab
 
 ## Differences from the phase 1 design
 
-| Design                                                                                   | Built                                                                                 |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| AWS Frankfurt, managed RDS and Redis                                                     | Hostinger VPS, PostgreSQL in Docker, no Redis                                         |
-| `m3een_platform` database role for the console                                           | Staff use the app role; cross-academy reads only through `SECURITY DEFINER` functions |
-| Read-write support access (24 h)                                                         | Read-only support access only, up to 168 h (default 72), no impersonation             |
-| Translatable `jsonb` text columns                                                        | One language per row (pages per locale), UI strings in `lang/ar.json`                 |
-| Global `UNIQUE(host)` for domains                                                        | Pending claims per academy plus a partial unique index on verified hosts              |
-| Envelope encryption with a cloud key service                                             | Laravel encrypted casts keyed by `APP_KEY` (no key rotation procedure yet)            |
-| `manual_payment_receipts`, `student_devices`, `report_exports`, `notification_templates` | Not built yet                                                                         |
-| Card-on-file renewal                                                                     | Invoices paid by the owner or recorded by staff                                       |
-| Academy e-mail from its own domain                                                       | Sent from M3een's address with the academy's name and reply-to                        |
+| Design                                                                             | Built                                                                                 |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| AWS Frankfurt, managed RDS and Redis                                               | Hostinger VPS, PostgreSQL in Docker, no Redis                                         |
+| `m3een_platform` database role for the console                                     | Staff use the app role; cross-academy reads only through `SECURITY DEFINER` functions |
+| Read-write support access (24 h)                                                   | Read-only support access only, up to 168 h (default 72), no impersonation             |
+| Translatable `jsonb` text columns                                                  | One language per row (pages per locale), UI strings in `lang/ar.json`                 |
+| Global `UNIQUE(host)` for domains                                                  | Pending claims per academy plus a partial unique index on verified hosts              |
+| Envelope encryption with a cloud key service                                       | Laravel encrypted casts keyed by `APP_KEY` (no key rotation procedure yet)            |
+| `report_exports`, `notification_templates` (receipts and devices built in phase 1) | Not built yet                                                                         |
+| Card-on-file renewal                                                               | Invoices paid by the owner or recorded by staff                                       |
+| Academy e-mail from its own domain                                                 | Sent from M3een's address with the academy's name and reply-to                        |

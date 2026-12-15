@@ -87,7 +87,7 @@ Full matrix: `docs/roles-and-permissions.md`.
 | Certificates with templates and public verification                        | Built (browser print to PDF)                        |
 | Student profiles, parents and guardians, enrollment, progress              | Built                                               |
 | Attendance (manual and from Zoom)                                          | Built                                               |
-| Device limits                                                              | Not built                                           |
+| Device limits                                                              | Built                                               |
 | Teacher profiles, course assignments, schedules, classes                   | Built                                               |
 | Question banks; single, multiple, true/false, short, essay, file questions | Built                                               |
 | Quizzes, exams, assignments; time limits, attempts, windows, shuffling     | Built                                               |
