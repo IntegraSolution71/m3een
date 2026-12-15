@@ -17,7 +17,10 @@ import { useLength } from '@/components/academy/site/course-card';
 import { CourseGrid } from '@/components/academy/site/course-grid';
 import { SiteMeta } from '@/components/academy/site/site-meta';
 import type { CourseCardData } from '@/components/academy/site/types';
+import { RatingSummary } from '@/components/academy/site/stars';
 import { CourseOutline } from '@/components/courses/course-outline';
+import type { CourseReviewsData } from '@/components/courses/course-reviews';
+import { CourseReviews } from '@/components/courses/course-reviews';
 import InputError from '@/components/input-error';
 import { TeacherCard } from '@/components/people/teacher-card';
 import type { TeacherCardData } from '@/components/people/teacher-card';
@@ -70,6 +73,8 @@ type Props = {
         price_minor: number;
         currency: string;
     }[];
+    /** Null when the academy turned reviews off. */
+    reviews: CourseReviewsData | null;
 };
 
 /** A course's public page: description, outline and how to join. */
@@ -86,6 +91,7 @@ export default function SiteCourse({
     paymentOptions,
     buyFor,
     related,
+    reviews,
 }: Props) {
     const { t, locale } = useTrans();
     const { auth, brand, errors } = usePage<{
@@ -372,6 +378,7 @@ export default function SiteCourse({
                                 {course.subtitle}
                             </p>
                         )}
+                        <RatingSummary rating={course.rating} />
                         {instructors.length > 0 && (
                             <p className="flex items-center gap-2 text-sm opacity-90">
                                 <UserRound
@@ -489,6 +496,13 @@ export default function SiteCourse({
                                 </TeacherCard>
                             ))}
                         </div>
+                    )}
+                    {reviews && (
+                        <CourseReviews
+                            slug={course.slug}
+                            rating={course.rating ?? null}
+                            data={reviews}
+                        />
                     )}
                     {bundles.length > 0 && (
                         <div className="grid gap-3 rounded-2xl border bg-card p-5">

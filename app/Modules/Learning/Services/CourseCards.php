@@ -2,6 +2,7 @@
 
 namespace App\Modules\Learning\Services;
 
+use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CourseInstructor;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,7 +27,9 @@ class CourseCards
         return $query
             ->with('category:id,name,slug')
             ->withCount(['lessons' => fn ($q) => $q->where('status', 'published')])
-            ->withSum(['lessons as duration_seconds_sum' => fn ($q) => $q->where('status', 'published')], 'duration_seconds');
+            ->withSum(['lessons as duration_seconds_sum' => fn ($q) => $q->where('status', 'published')], 'duration_seconds')
+            ->withAvg(['reviews as rating_avg' => fn ($q) => $q->whereNull('hidden_at')], 'rating')
+            ->withCount(['reviews as rating_count' => fn ($q) => $q->whereNull('hidden_at')]);
     }
 
     /**
@@ -42,16 +45,18 @@ class CourseCards
             ->get()
             ->groupBy('course_id');
 
+        $reviews = $courses->isEmpty() ? false : AcademySettings::current()->reviews_enabled;
+
         return array_values($courses->map(fn (Course $c) => self::card($c, array_values($leads->get($c->id, collect())
             ->map(fn (CourseInstructor $i) => $i->membership->user->name)
-            ->all())))->all());
+            ->all()), $reviews))->all());
     }
 
     /**
      * @param  list<string>  $teachers
      * @return array<string, mixed>
      */
-    public static function card(Course $course, array $teachers = []): array
+    public static function card(Course $course, array $teachers = [], ?bool $reviewsEnabled = null): array
     {
         return [
             'id' => $course->id,
@@ -69,6 +74,30 @@ class CourseCards
             'duration_seconds' => (int) ($course->getAttribute('duration_seconds_sum') ?? 0),
             'category' => $course->relationLoaded('category') ? $course->category?->only(['name', 'slug']) : null,
             'teachers' => $teachers,
+            'rating' => self::rating($course, $reviewsEnabled),
         ];
+    }
+
+    /**
+     * Average stars (one decimal) and number of visible reviews, or null
+     * when there are none or the academy turned reviews off.
+     *
+     * @return array{average: float, count: int}|null
+     */
+    public static function rating(Course $course, ?bool $enabled = null): ?array
+    {
+        if (! ($enabled ?? AcademySettings::current()->reviews_enabled)) {
+            return null;
+        }
+
+        $count = $course->getAttribute('rating_count');
+        $avg = $course->getAttribute('rating_avg');
+        if ($count === null) {
+            $visible = $course->reviews()->whereNull('hidden_at');
+            $count = $visible->count();
+            $avg = $count > 0 ? $course->reviews()->whereNull('hidden_at')->avg('rating') : null;
+        }
+
+        return (int) $count === 0 ? null : ['average' => round((float) $avg, 1), 'count' => (int) $count];
     }
 }

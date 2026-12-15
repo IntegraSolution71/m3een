@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { BookOpen, Clock, PlayCircle } from 'lucide-react';
 import { discountPercent, PriceTag } from '@/components/ui/price-tag';
+import { RatingSummary } from '@/components/academy/site/stars';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/site/courses';
@@ -109,6 +110,7 @@ export function AcademyCourseCard({
                         </span>
                     </p>
                 )}
+                <RatingSummary rating={course.rating} />
                 <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                         <PlayCircle className="size-4" aria-hidden="true" />

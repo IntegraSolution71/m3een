@@ -23,6 +23,7 @@ use App\Modules\Identity\Models\GuardianLink;
 use App\Modules\Identity\Models\Role;
 use App\Modules\Integrations\Models\WebhookDelivery;
 use App\Modules\Integrations\Models\WebhookEndpoint;
+use App\Modules\Learning\Models\CourseReview;
 use App\Modules\Learning\Models\StudentDevice;
 use App\Modules\Live\Models\LiveSession;
 use App\Modules\Marketing\Models\Coupon;
@@ -115,6 +116,7 @@ class CrossTenantWebSweepTest extends TestCase
         'refund' => ['refunds'],
         'result' => ['placement_results'],
         'resource' => ['lesson_resources'],
+        'review' => ['course_reviews'],
         'role' => ['roles'],
         'section' => ['course_sections'],
         'session' => ['live_sessions', 'class_sessions'],
@@ -412,6 +414,7 @@ class CrossTenantWebSweepTest extends TestCase
             AssessmentQuestion::query()->create(['course_id' => $course->id, 'assessment_id' => $placement->id, 'question_id' => $exam->items()->value('question_id'), 'position' => 0]);
             $band = PlacementBand::query()->create(['assessment_id' => $placement->id, 'min_percent' => 0, 'label' => 'All']);
             PlacementResult::query()->create(['assessment_id' => $placement->id, 'membership_id' => $member, 'band_id' => $band->id, 'score' => 1, 'max_score' => 1, 'percent' => 100, 'answers' => []]);
+            CourseReview::query()->create(['course_id' => $course->id, 'student_membership_id' => $member, 'rating' => 4, 'body' => 'Good']);
 
             $receiptFile = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/payment_receipt/x.png", 'purpose' => 'payment_receipt', 'mime' => 'image/png', 'size_bytes' => 1]);
             PaymentReceipt::query()->create(['order_id' => $paid->id, 'file_id' => $receiptFile->id, 'method' => 'wallet', 'status' => PaymentReceipt::REJECTED, 'rejection_reason' => 'Unreadable']);
