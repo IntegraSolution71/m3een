@@ -1,6 +1,8 @@
 import { Form, Head, router } from '@inertiajs/react';
 import { Link2, Trash2 } from 'lucide-react';
 import { Field, selectClass, textareaClass } from '@/components/academy/field';
+import { StudentDevices } from '@/components/people/devices';
+import type { Device } from '@/components/people/devices';
 import { StatusNote } from '@/components/people/status-note';
 import { StudentRecord } from '@/components/people/student-record';
 import type { StudentRecordData } from '@/components/people/student-record';
@@ -40,6 +42,8 @@ type Props = StudentRecordData & {
     };
     canManage: boolean;
     canLinkParents: boolean;
+    deviceLimit: number | null;
+    devices: Device[];
     parents: {
         id: string;
         name: string | null;
@@ -324,6 +328,20 @@ export default function StudentShow(props: Props) {
                         </CardContent>
                     </Card>
                 </div>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('Devices')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <StudentDevices
+                            studentId={student.id}
+                            devices={props.devices}
+                            limit={props.deviceLimit}
+                            canManage={canManage}
+                        />
+                    </CardContent>
+                </Card>
 
                 <StudentRecord record={props} />
             </div>

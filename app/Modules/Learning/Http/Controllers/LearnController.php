@@ -12,6 +12,7 @@ use App\Modules\Courses\Services\CourseAccess;
 use App\Modules\Courses\Services\MediaService;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Learning\Models\Enrollment;
+use App\Modules\Learning\Services\DeviceGuard;
 use App\Modules\Learning\Services\Progression;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class LearnController extends Controller
     public function __construct(
         private readonly CourseAccess $access,
         private readonly Progression $progression,
+        private readonly DeviceGuard $devices,
     ) {}
 
     public function index(Request $request): Response
@@ -80,6 +82,15 @@ class LearnController extends Controller
     public function lesson(Request $request, string $course, string $lesson, MediaService $media): Response
     {
         [$courseModel, $lessonModel, $enrollment, $staff] = $this->resolve($request, $course, $lesson);
+
+        if ($enrollment !== null && ! $staff && ! $this->devices->admits($request, $enrollment->student)) {
+            return Inertia::render('learn/device-limit', [
+                'course' => $courseModel->only(['id', 'title', 'slug']),
+                'limit' => $this->devices->limit(),
+                'devices' => $this->devices->devicesOf($enrollment->student),
+            ]);
+        }
+
         $lessonModel->load(['media', 'file', 'resources.file']);
 
         $outline = $this->progression->outline($courseModel, $enrollment, $staff);
@@ -167,7 +178,9 @@ class LearnController extends Controller
         $course = $lesson->course ?? abort(404);
         $me = $this->access->membership($request->user()?->id);
         $staff = $this->access->canEdit($me, $course);
-        abort_unless($this->progression->canOpen($course, $lesson, $this->access->enrollmentOf($me, $course), $staff), 403);
+        $enrollment = $this->access->enrollmentOf($me, $course);
+        abort_unless($this->progression->canOpen($course, $lesson, $enrollment, $staff), 403);
+        abort_if($enrollment !== null && ! $staff && ! $this->devices->admits($request, $enrollment->student), 403, __('You have reached the number of devices this academy allows.'));
 
         $disk = Storage::disk($stored->disk);
         abort_unless($disk->exists($stored->storage_key), 404);

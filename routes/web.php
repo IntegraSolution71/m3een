@@ -63,6 +63,7 @@ use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
 use App\Modules\Payments\Http\Controllers\ReceiptReviewController;
 use App\Modules\People\Http\Controllers\ChildrenController;
 use App\Modules\People\Http\Controllers\StudentController;
+use App\Modules\People\Http\Controllers\StudentDeviceController;
 use App\Modules\People\Http\Controllers\TeacherController;
 use App\Modules\People\Http\Controllers\TeacherSiteController;
 use App\Modules\Platform\Http\Controllers\AcademyDirectoryController;
@@ -542,6 +543,7 @@ Route::middleware('zone:tenant')->group(function () {
             // People, bundles, certificates, classes and attendance.
             Route::prefix('manage')->name('manage.')->group(function () {
                 Route::get('students', [StudentController::class, 'index'])->name('students.index');
+                Route::put('students/device-limit', [StudentDeviceController::class, 'updateLimit'])->name('students.device-limit.update');
                 Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
                 Route::get('teacher-profile', [TeacherController::class, 'edit'])->name('teacher-profile.edit');
                 Route::put('teacher-profile', [TeacherController::class, 'update'])->name('teacher-profile.update');
@@ -562,6 +564,9 @@ Route::middleware('zone:tenant')->group(function () {
                     Route::put('students/{student}/profile', [StudentController::class, 'updateProfile'])->name('students.profile.update');
                     Route::post('students/{student}/parents', [StudentController::class, 'linkParent'])->name('students.parents.store');
                     Route::delete('students/{student}/parents/{link}', [StudentController::class, 'unlinkParent'])->name('students.parents.destroy');
+                    Route::delete('students/{student}/devices/{device}', [StudentDeviceController::class, 'destroy'])
+                        ->whereUuid('device')
+                        ->name('students.devices.destroy');
 
                     Route::get('teachers/{teacher}', [TeacherController::class, 'edit'])->name('teachers.edit');
                     Route::put('teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');

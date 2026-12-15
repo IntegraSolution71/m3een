@@ -19,6 +19,7 @@ use App\Modules\Identity\Models\GuardianLink;
 use App\Modules\Identity\Models\Role;
 use App\Modules\Integrations\Models\WebhookDelivery;
 use App\Modules\Integrations\Models\WebhookEndpoint;
+use App\Modules\Learning\Models\StudentDevice;
 use App\Modules\Live\Models\LiveSession;
 use App\Modules\Marketing\Models\Coupon;
 use App\Modules\Marketing\Models\MarketingLink;
@@ -87,6 +88,7 @@ class CrossTenantWebSweepTest extends TestCase
         'course' => ['courses'],
         'delivery' => ['webhook_deliveries'],
         'department' => ['departments'],
+        'device' => ['student_devices'],
         'domain' => ['tenant_domains'],
         'endpoint' => ['webhook_endpoints'],
         'enrollment' => ['enrollments'],
@@ -402,6 +404,7 @@ class CrossTenantWebSweepTest extends TestCase
             $photo = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/teacher_photo/x.png", 'purpose' => 'teacher_photo', 'mime' => 'image/png', 'size_bytes' => 1]);
             TeacherProfile::query()->create(['membership_id' => $ownerId, 'headline' => 'Teacher', 'is_public' => true, 'photo_file_id' => $photo->id]);
             StudentProfile::query()->create(['membership_id' => $member, 'grade' => '5']);
+            StudentDevice::query()->create(['membership_id' => $member, 'token_hash' => hash('sha256', $tenant->id), 'label' => 'Chrome · Android', 'first_seen_at' => now(), 'last_seen_at' => now()]);
             $bundle = Bundle::query()->create(['title' => 'Pack', 'slug' => 'pack-'.$tenant->slug, 'status' => 'published', 'published_at' => now()]);
             BundleItem::query()->create(['bundle_id' => $bundle->id, 'course_id' => $course->id]);
             $template = CertificateTemplate::query()->create(['name' => 'T', 'heading' => 'T', 'body' => 'T', 'is_default' => true]);
