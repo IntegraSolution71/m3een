@@ -6,7 +6,7 @@ export type QuestionType =
     | 'essay'
     | 'file';
 
-export type AssessmentType = 'quiz' | 'exam' | 'assignment';
+export type AssessmentType = 'quiz' | 'exam' | 'assignment' | 'placement';
 
 export type BankQuestion = {
     id: string;

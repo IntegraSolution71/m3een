@@ -46,6 +46,7 @@ class ExamController extends Controller
         $assessments = Assessment::query()
             ->where('course_id', $courseModel->id)
             ->whereIn('status', ['published', 'closed'])
+            ->where('type', '<>', 'placement')
             ->orderBy('created_at')
             ->get();
 
@@ -239,7 +240,7 @@ class ExamController extends Controller
     private function resolve(Request $request, string $course, Assessment $assessment): array
     {
         $courseModel = Course::query()->where('slug', $course)->firstOrFail();
-        abort_unless($assessment->course_id === $courseModel->id, 404);
+        abort_unless($assessment->course_id === $courseModel->id && ! $assessment->isPlacement(), 404);
         $me = $this->me($request);
         $staff = $this->access->isStaff($me, $courseModel);
         $enrollment = $this->access->enrollmentOf($me, $courseModel);

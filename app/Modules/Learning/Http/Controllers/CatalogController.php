@@ -4,6 +4,7 @@ namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Analytics\Services\PageViews;
+use App\Modules\Assessments\Models\Assessment;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\BundleItem;
@@ -96,10 +97,24 @@ class CatalogController extends Controller
             'grades' => $grades,
             'grade' => $grade,
             'myGrade' => $myGrade,
+            'placement' => $this->placementTest(),
         ]);
     }
 
     /** A student sets their own school grade from the catalogue. */
+    /**
+     * The academy's open placement test, offered above the catalogue.
+     *
+     * @return array{title: string, url: string}|null
+     */
+    private function placementTest(): ?array
+    {
+        $test = Assessment::query()->where('type', 'placement')->where('status', 'published')->whereNotNull('public_code')->latest()->get()
+            ->first(fn (Assessment $a) => $a->isOpen());
+
+        return $test === null ? null : ['title' => $test->title, 'url' => route('placement.show', $test->public_code)];
+    }
+
     public function saveGrade(Request $request): RedirectResponse
     {
         $data = $request->validate(['grade' => ['required', 'string', Rule::in(AcademySettings::grades())]]);

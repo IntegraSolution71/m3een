@@ -1,5 +1,12 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { BookOpen, Package, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+    BookOpen,
+    ClipboardCheck,
+    Package,
+    Search,
+    SlidersHorizontal,
+    X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { CourseGrid } from '@/components/academy/site/course-grid';
 import { SiteMeta } from '@/components/academy/site/site-meta';
@@ -42,6 +49,8 @@ type Props = {
     /** The grade shown: the chosen one, else the student's own. */
     grade: string | null;
     myGrade: string | null;
+    /** The academy's open placement test, if any. */
+    placement: { title: string; url: string } | null;
     bundles: {
         slug: string;
         title: string;
@@ -63,6 +72,7 @@ export default function SiteCourses({
     grades,
     grade,
     myGrade,
+    placement,
 }: Props) {
     const { t, locale, isRtl } = useTrans();
     const { auth } = usePage().props;
@@ -264,6 +274,29 @@ export default function SiteCourses({
                 </aside>
 
                 <div className="grid content-start gap-6">
+                    {placement && (
+                        <div
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
+                            data-test="placement-offer"
+                        >
+                            <div className="grid gap-1">
+                                <p className="font-semibold">
+                                    {t('Not sure where to start?')}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    {t(
+                                        'Take our free placement test and get the courses that fit your level.',
+                                    )}
+                                </p>
+                            </div>
+                            <Button asChild variant="outline">
+                                <a href={placement.url}>
+                                    <ClipboardCheck />
+                                    {placement.title}
+                                </a>
+                            </Button>
+                        </div>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p
                             className="text-sm text-muted-foreground"

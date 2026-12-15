@@ -14,7 +14,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * A quiz, exam or assignment in a course, built from bank questions.
+ * A quiz, exam or assignment in a course, built from bank questions. A
+ * "placement" test is taken from a public link instead (see
+ * PlacementService) and never shows in the course's exam list.
  *
  * @property string $id
  * @property string $tenant_id
@@ -35,6 +37,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property bool $show_answers
  * @property CarbonImmutable|null $results_published_at
  * @property string|null $created_by
+ * @property string|null $public_code
  * @property int|null $questions_count
  * @property int|null $attempts_count
  */
@@ -42,7 +45,7 @@ class Assessment extends Model
 {
     use Auditable, BelongsToTenant, HasUuids, SoftDeletes;
 
-    public const array TYPES = ['quiz', 'exam', 'assignment'];
+    public const array TYPES = ['quiz', 'exam', 'assignment', 'placement'];
 
     public const array STATUSES = ['draft', 'published', 'closed'];
 
@@ -95,6 +98,29 @@ class Assessment extends Model
     public function items(): HasMany
     {
         return $this->hasMany(AssessmentQuestion::class)->orderBy('position');
+    }
+
+    /** @return HasMany<PlacementBand, $this> */
+    public function bands(): HasMany
+    {
+        return $this->hasMany(PlacementBand::class)->orderBy('min_percent');
+    }
+
+    /** @return HasMany<PlacementResult, $this> */
+    public function placementResults(): HasMany
+    {
+        return $this->hasMany(PlacementResult::class);
+    }
+
+    public function isPlacement(): bool
+    {
+        return $this->type === 'placement';
+    }
+
+    /** Has anyone answered it, so its questions must stay as they are? */
+    public function hasBeenTaken(): bool
+    {
+        return $this->attempts()->exists() || $this->placementResults()->exists();
     }
 
     /** @return HasMany<Attempt, $this> */

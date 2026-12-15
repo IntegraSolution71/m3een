@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
+use App\Modules\Assessments\Services\PlacementService;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Identity\Services\MembershipService;
 use App\Modules\People\Models\StudentProfile;
@@ -52,6 +53,12 @@ class CreateNewUser implements CreatesNewUsers
 
             if ($grades !== []) {
                 StudentProfile::query()->updateOrCreate(['membership_id' => $student->id], ['grade' => $input['grade']]);
+            }
+
+            // A placement test taken before signing up becomes theirs.
+            if (app()->bound('session') && session()->has(PlacementService::SESSION_KEY)) {
+                $ids = array_values(array_filter((array) session()->get(PlacementService::SESSION_KEY), 'is_string'));
+                app(PlacementService::class)->claim($ids, $student);
             }
         }
 
