@@ -5,9 +5,12 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
+use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Identity\Services\MembershipService;
+use App\Modules\People\Models\StudentProfile;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -27,9 +30,12 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        $grades = $this->context->check() ? AcademySettings::grades() : [];
+
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+            'grade' => $grades === [] ? ['prohibited'] : ['required', 'string', Rule::in($grades)],
         ], [
             'email.unique' => __('You already have an M3een account with this e-mail. Log in with it instead.'),
         ])->validate();
@@ -42,7 +48,11 @@ class CreateNewUser implements CreatesNewUsers
         ]);
 
         if ($this->context->check()) {
-            $this->memberships->joinAsStudent($user);
+            $student = $this->memberships->joinAsStudent($user);
+
+            if ($grades !== []) {
+                StudentProfile::query()->updateOrCreate(['membership_id' => $student->id], ['grade' => $input['grade']]);
+            }
         }
 
         return $user;

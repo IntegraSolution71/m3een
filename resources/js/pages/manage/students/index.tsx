@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Search, Users } from 'lucide-react';
 import { useState } from 'react';
 import { DeviceLimitSetting } from '@/components/people/devices';
+import { GradesSetting } from '@/components/people/grades';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/course';
@@ -22,6 +23,7 @@ type Props = {
     filters: { q?: string };
     deviceLimit: number | null;
     canSetDeviceLimit: boolean;
+    grades: string[];
 };
 
 /** The academy's students, as far as the viewer may see them. */
@@ -30,6 +32,7 @@ export default function Students({
     filters,
     deviceLimit,
     canSetDeviceLimit,
+    grades,
 }: Props) {
     const { t, locale } = useTrans();
     const [q, setQ] = useState(filters.q ?? '');
@@ -63,7 +66,10 @@ export default function Students({
                 </div>
 
                 {canSetDeviceLimit && (
-                    <DeviceLimitSetting limit={deviceLimit} />
+                    <div className="grid gap-3 lg:grid-cols-2">
+                        <DeviceLimitSetting limit={deviceLimit} />
+                        <GradesSetting grades={grades} />
+                    </div>
                 )}
 
                 {students.length === 0 ? (

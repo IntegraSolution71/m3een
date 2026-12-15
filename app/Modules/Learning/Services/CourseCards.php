@@ -59,6 +59,7 @@ class CourseCards
             'title' => $course->title,
             'subtitle' => $course->subtitle,
             'level' => $course->level,
+            'grade' => $course->grade,
             'price_minor' => $course->price_minor,
             'compare_price_minor' => $course->compare_price_minor,
             'currency' => $course->currency,

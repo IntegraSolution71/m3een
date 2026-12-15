@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { selectClass } from '@/components/academy/field';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -12,9 +13,11 @@ import { useTrans } from '@/lib/i18n';
 
 type Props = {
     passwordRules: string;
+    /** The academy's school grades: when there are any, sign-up asks. */
+    grades?: string[];
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, grades = [] }: Props) {
     const { t } = useTrans();
     return (
         <>
@@ -61,6 +64,29 @@ export default function Register({ passwordRules }: Props) {
                                 />
                                 <InputError message={errors.email} />
                             </div>
+
+                            {grades.length > 0 && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="grade">{t('Grade')}</Label>
+                                    <select
+                                        id="grade"
+                                        name="grade"
+                                        required
+                                        defaultValue=""
+                                        className={selectClass}
+                                    >
+                                        <option value="" disabled>
+                                            {t('Choose your grade')}
+                                        </option>
+                                        {grades.map((g) => (
+                                            <option key={g} value={g}>
+                                                {g}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <InputError message={errors.grade} />
+                                </div>
+                            )}
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password">
