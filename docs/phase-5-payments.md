@@ -120,7 +120,7 @@ recorded (order field and a negative ledger row). M3een does not collect it.
 - Webhooks are applied inline in the request, not on a queue. The event is stored first; if applying it fails, it is
   marked `failed`, and the scheduled command retries it. This keeps payments working without a queue worker.
 - Coupons and discounts: `discount_minor` exists, but there are no coupon screens yet (P8 marketing).
-- Manual and offline payments (bank transfer receipts) are not built yet.
+- Manual transfer payments (InstaPay, wallets, bank) were added later: see [manual-transfers.md](manual-transfers.md).
 - Parents buying for a child, and seeing a child's orders, are not built yet.
 
 ## Before production

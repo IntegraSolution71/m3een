@@ -1,28 +1,54 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { CheckCircle2, Clock, CreditCard, Loader2 } from 'lucide-react';
+import {
+    CheckCircle2,
+    Clock,
+    Copy,
+    CreditCard,
+    FileText,
+    Loader2,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Field, textareaClass } from '@/components/academy/field';
+import { Field, selectClass, textareaClass } from '@/components/academy/field';
 import {
     OrderStatusBadge,
     providerNames,
+    receiptMethodLabels,
+    receiptStatusLabels,
     refundStatusLabels,
 } from '@/components/payments/order-status';
 import type {
     OrderSummary,
+    ReceiptData,
     RefundData,
 } from '@/components/payments/order-status';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { formatDate, formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { index as learn } from '@/routes/learn';
-import { cancel, index, pay, refresh, refund } from '@/routes/orders';
+import { cancel, index, pay, receipt, refresh, refund } from '@/routes/orders';
+import { show as receiptFile } from '@/routes/orders/receipts';
 
 type Props = {
     order: OrderSummary;
     refunds: RefundData[];
     canPay: boolean;
     canRequestRefund: boolean;
+    transfer: Transfer | null;
+};
+
+type Transfer = {
+    details: {
+        instapay: string | null;
+        wallet_number: string | null;
+        bank_details: string | null;
+        instructions: string | null;
+        review_minutes: number;
+    } | null;
+    receipts: ReceiptData[];
+    canUpload: boolean;
+    methods: ReceiptData['method'][];
 };
 
 /**
@@ -35,11 +61,14 @@ export default function OrderShow({
     refunds,
     canPay,
     canRequestRefund,
+    transfer,
 }: Props) {
     const { t, locale } = useTrans();
     const { flash } = usePage().props;
     const [polls, setPolls] = useState(0);
-    const waiting = order.status === 'pending' && polls < 24;
+    // A transfer waits for a person, not a gateway: no polling.
+    const waiting =
+        order.status === 'pending' && transfer === null && polls < 24;
 
     useEffect(() => {
         if (!waiting) {
@@ -157,13 +186,17 @@ export default function OrderShow({
                                     ) : (
                                         <Clock className="size-4" />
                                     )}
-                                    {waiting
+                                    {transfer !== null
                                         ? t(
-                                              'Waiting for the payment provider to confirm your payment…',
+                                              'Waiting for your transfer. Send the amount using the details below, then upload the receipt.',
                                           )
-                                        : t(
-                                              'We have not received a confirmation yet. If you paid at an outlet or by wallet, it can take a little while; this page updates when it arrives.',
-                                          )}
+                                        : waiting
+                                          ? t(
+                                                'Waiting for the payment provider to confirm your payment…',
+                                            )
+                                          : t(
+                                                'We have not received a confirmation yet. If you paid at an outlet or by wallet, it can take a little while; this page updates when it arrives.',
+                                            )}
                                 </span>
                                 {order.failure_reason && (
                                     <span className="text-red-700 dark:text-red-300">
@@ -209,6 +242,10 @@ export default function OrderShow({
                         )}
                     </CardContent>
                 </Card>
+
+                {transfer !== null && (
+                    <TransferPanel order={order} transfer={transfer} />
+                )}
 
                 {refunds.length > 0 && (
                     <Card>
@@ -297,5 +334,243 @@ export default function OrderShow({
                 )}
             </div>
         </>
+    );
+}
+
+function CopyValue({ label, value }: { label: string; value: string }) {
+    const { t } = useTrans();
+    const [copied, setCopied] = useState(false);
+
+    return (
+        <div className="grid gap-1">
+            <span className="text-xs text-muted-foreground">{label}</span>
+            <div className="flex items-center gap-2">
+                <span
+                    dir="ltr"
+                    className="rounded bg-muted px-2 py-1 font-mono text-sm break-all"
+                >
+                    {value}
+                </span>
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={t('Copy')}
+                    onClick={() => {
+                        void navigator.clipboard?.writeText(value);
+                        setCopied(true);
+                    }}
+                >
+                    <Copy className="size-4" />
+                    {copied ? t('Copied') : t('Copy')}
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Pay by transfer: where to send the money, the receipt upload, and what
+ * happened to earlier receipts.
+ */
+function TransferPanel({
+    order,
+    transfer,
+}: {
+    order: OrderSummary;
+    transfer: Transfer;
+}) {
+    const { t, locale } = useTrans();
+    const { flash } = usePage().props;
+    const details = transfer.details;
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{t('Pay by transfer')}</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 text-sm">
+                {details && (
+                    <div className="grid gap-3">
+                        <p>
+                            {t('Send exactly :amount to one of these:', {
+                                amount: formatPrice(
+                                    order.total_minor,
+                                    order.currency,
+                                    locale,
+                                ),
+                            })}
+                        </p>
+                        {details.instapay && (
+                            <CopyValue
+                                label={t('InstaPay address')}
+                                value={details.instapay}
+                            />
+                        )}
+                        {details.wallet_number && (
+                            <CopyValue
+                                label={t('Mobile wallet number')}
+                                value={details.wallet_number}
+                            />
+                        )}
+                        {details.bank_details && (
+                            <div className="grid gap-1">
+                                <span className="text-xs text-muted-foreground">
+                                    {t('Bank account')}
+                                </span>
+                                <p className="whitespace-pre-line">
+                                    {details.bank_details}
+                                </p>
+                            </div>
+                        )}
+                        {details.instructions && (
+                            <p className="whitespace-pre-line text-muted-foreground">
+                                {details.instructions}
+                            </p>
+                        )}
+                        <CopyValue
+                            label={t(
+                                'Write this order number in the transfer note',
+                            )}
+                            value={order.number}
+                        />
+                    </div>
+                )}
+
+                {flash.status === 'receipt-submitted' && (
+                    <p
+                        role="status"
+                        className="rounded-md bg-green-50 p-3 text-green-800 dark:bg-green-950 dark:text-green-200"
+                    >
+                        {t(
+                            'Receipt sent. The academy usually reviews it within :minutes minutes; you will get a notification.',
+                            {
+                                minutes: String(details?.review_minutes ?? 30),
+                            },
+                        )}
+                    </p>
+                )}
+
+                {transfer.canUpload && (
+                    <Form
+                        {...receipt.form(order.id)}
+                        resetOnSuccess
+                        className="grid gap-3 border-t pt-4"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <Field
+                                    id="receipt"
+                                    label={t('Receipt (screenshot or PDF)')}
+                                    error={errors.receipt}
+                                >
+                                    <Input
+                                        id="receipt"
+                                        name="receipt"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                                        required
+                                    />
+                                </Field>
+                                <Field
+                                    id="method"
+                                    label={t('How did you pay?')}
+                                    error={errors.method}
+                                >
+                                    <select
+                                        id="method"
+                                        name="method"
+                                        className={selectClass}
+                                        defaultValue={transfer.methods[0]}
+                                    >
+                                        {transfer.methods.map((m) => (
+                                            <option key={m} value={m}>
+                                                {t(receiptMethodLabels[m])}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </Field>
+                                <Field
+                                    id="sender_reference"
+                                    label={t(
+                                        'Sender number or reference (optional)',
+                                    )}
+                                    error={errors.sender_reference}
+                                >
+                                    <Input
+                                        id="sender_reference"
+                                        name="sender_reference"
+                                        dir="ltr"
+                                        maxLength={100}
+                                    />
+                                </Field>
+                                <Field
+                                    id="note"
+                                    label={t('Note (optional)')}
+                                    error={errors.note}
+                                >
+                                    <textarea
+                                        id="note"
+                                        name="note"
+                                        className={textareaClass}
+                                        maxLength={500}
+                                    />
+                                </Field>
+                                <Button disabled={processing}>
+                                    {t('Send receipt')}
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                )}
+
+                {transfer.receipts.length > 0 && (
+                    <div className="grid gap-2 border-t pt-4">
+                        <span className="font-medium">
+                            {t('Your receipts')}
+                        </span>
+                        {transfer.receipts.map((r) => (
+                            <div
+                                key={r.id}
+                                className="flex flex-wrap items-center justify-between gap-2"
+                                data-test="receipt"
+                            >
+                                <span className="flex items-center gap-2">
+                                    <FileText className="size-4" />
+                                    {t(receiptMethodLabels[r.method])} ·{' '}
+                                    {formatDate(r.created_at, locale)}
+                                    {r.has_file && (
+                                        <a
+                                            href={receiptFile.url({
+                                                order: order.id,
+                                                receipt: r.id,
+                                            })}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="underline-offset-4 hover:underline"
+                                        >
+                                            {t('View')}
+                                        </a>
+                                    )}
+                                </span>
+                                <span
+                                    className={
+                                        r.status === 'rejected'
+                                            ? 'text-red-700 dark:text-red-300'
+                                            : r.status === 'approved'
+                                              ? 'text-green-700 dark:text-green-300'
+                                              : 'text-muted-foreground'
+                                    }
+                                >
+                                    {t(receiptStatusLabels[r.status])}
+                                    {r.rejection_reason &&
+                                        `: ${r.rejection_reason}`}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </CardContent>
+        </Card>
     );
 }

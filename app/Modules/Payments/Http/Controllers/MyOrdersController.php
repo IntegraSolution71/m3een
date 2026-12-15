@@ -4,23 +4,30 @@ namespace App\Modules\Payments\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Payments\Gateways\GatewayException;
+use App\Modules\Payments\Gateways\ManualTransferGateway;
+use App\Modules\Payments\Models\GatewayAccount;
 use App\Modules\Payments\Models\Order;
+use App\Modules\Payments\Models\PaymentReceipt;
 use App\Modules\Payments\Models\Refund;
 use App\Modules\Payments\Services\CheckoutService;
+use App\Modules\Payments\Services\ManualTransfers;
 use App\Modules\Payments\Services\OrderAccess;
 use App\Modules\Payments\Services\OrderPresenter;
 use App\Modules\Payments\Services\Reconciler;
 use App\Modules\Payments\Services\RefundService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * A student's own orders: the list, one order (with the wait for the
  * gateway's confirmation after paying), paying again, cancelling, and
- * asking for a refund.
+ * asking for a refund. For a manual-transfer order the page shows the
+ * academy's transfer details and takes the receipt upload.
  */
 class MyOrdersController extends Controller
 {
@@ -50,8 +57,9 @@ class MyOrdersController extends Controller
 
         return Inertia::render('orders/show', [
             'order' => OrderPresenter::summary($record),
+            'transfer' => $this->transfer($record),
             'refunds' => $record->refunds()->latest()->get()->map(fn (Refund $r) => OrderPresenter::refund($r))->values(),
-            'canPay' => $record->isPending() && $record->checkout_url !== null && ($record->expires_at === null || $record->expires_at->isFuture()),
+            'canPay' => $record->isPending() && $record->provider !== ManualTransferGateway::PROVIDER && $record->checkout_url !== null && ($record->expires_at === null || $record->expires_at->isFuture()),
             'canRequestRefund' => $record->refundableMinor() > 0 && ! $openRefund && $this->access->canRequestRefund($me, $record),
         ]);
     }
@@ -105,6 +113,58 @@ class MyOrdersController extends Controller
         $refunds->request($record, $record->refundableMinor(), $data['reason'], $me);
 
         return back()->with('status', 'refund-requested');
+    }
+
+    /** The receipt for a manual-transfer order (InstaPay, wallet, bank). */
+    public function uploadReceipt(Request $request, string $order, ManualTransfers $transfers): RedirectResponse
+    {
+        $record = $this->own($request, $order);
+        $me = $this->access->me($request->user()->id) ?? abort(403);
+        abort_unless($record->provider === ManualTransferGateway::PROVIDER, 404);
+
+        $request->validate([
+            'receipt' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.(int) config('m3een.payments.receipt_max_kb', 8192)],
+            'method' => ['required', Rule::in(PaymentReceipt::METHODS)],
+            'sender_reference' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $transfers->submit($record, $me, $request->file('receipt'), [
+            'method' => $request->string('method')->toString(),
+            'sender_reference' => $request->filled('sender_reference') ? $request->string('sender_reference')->toString() : null,
+            'note' => $request->filled('note') ? $request->string('note')->toString() : null,
+        ]);
+
+        return back()->with('status', 'receipt-submitted');
+    }
+
+    /** The student's own uploaded receipt. */
+    public function receiptFile(Request $request, string $order, string $receipt): StreamedResponse
+    {
+        $record = $this->own($request, $order);
+        $item = PaymentReceipt::query()->whereKey($receipt)->where('order_id', $record->id)->firstOrFail();
+
+        return ReceiptFile::download($item);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function transfer(Order $order): ?array
+    {
+        if ($order->provider !== ManualTransferGateway::PROVIDER) {
+            return null;
+        }
+
+        $account = $order->gateway_account_id !== null ? GatewayAccount::query()->find($order->gateway_account_id) : null;
+
+        return [
+            'details' => $account !== null && $order->isPending() ? ManualTransferGateway::details($account) : null,
+            'receipts' => PaymentReceipt::query()->where('order_id', $order->id)->latest()->get()
+                ->map(fn (PaymentReceipt $r) => OrderPresenter::receipt($r))->values(),
+            'canUpload' => $order->isPending()
+                && ($order->expires_at === null || $order->expires_at->isFuture())
+                && ! PaymentReceipt::query()->where('order_id', $order->id)->where('status', PaymentReceipt::SUBMITTED)->exists(),
+            'methods' => PaymentReceipt::METHODS,
+        ];
     }
 
     private function own(Request $request, string $id): Order

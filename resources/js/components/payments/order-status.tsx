@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { CreditCard } from 'lucide-react';
+import { CreditCard, Smartphone } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,32 @@ export type OrderSummary = {
     failure_reason: string | null;
     title: string;
     items: { type: 'course' | 'bundle'; title: string; total_minor: number }[];
+};
+
+export type ReceiptData = {
+    id: string;
+    order_id: string;
+    method: 'instapay' | 'wallet' | 'bank' | 'other';
+    sender_reference: string | null;
+    note: string | null;
+    status: 'submitted' | 'approved' | 'rejected';
+    rejection_reason: string | null;
+    has_file: boolean;
+    created_at: string;
+    reviewed_at: string | null;
+};
+
+export const receiptMethodLabels: Record<ReceiptData['method'], string> = {
+    instapay: 'InstaPay',
+    wallet: 'Mobile wallet (Vodafone Cash, etc.)',
+    bank: 'Bank transfer',
+    other: 'Other',
+};
+
+export const receiptStatusLabels: Record<ReceiptData['status'], string> = {
+    submitted: 'Waiting for review',
+    approved: 'Approved',
+    rejected: 'Rejected',
 };
 
 export type RefundData = {
@@ -80,6 +106,7 @@ export const providerNames: Record<string, string> = {
     fawry: 'Fawry',
     stripe: 'Stripe',
     paypal: 'PayPal',
+    manual: 'Transfer (InstaPay, wallet, bank)',
 };
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
@@ -146,12 +173,19 @@ export function BuyButtons({
                             )
                         }
                     >
-                        <CreditCard className="size-5" />
-                        {options.length === 1
-                            ? t('Buy now')
-                            : t('Pay with :provider', {
-                                  provider: providerNames[provider] ?? provider,
-                              })}
+                        {provider === 'manual' ? (
+                            <Smartphone className="size-5" />
+                        ) : (
+                            <CreditCard className="size-5" />
+                        )}
+                        {provider === 'manual'
+                            ? t('Pay by transfer (InstaPay, wallet)')
+                            : options.length === 1
+                              ? t('Buy now')
+                              : t('Pay with :provider', {
+                                    provider:
+                                        providerNames[provider] ?? provider,
+                                })}
                     </Button>
                 ))}
             </div>
@@ -180,11 +214,20 @@ export function BuyButtons({
                     {t('Have a coupon?')}
                 </button>
             )}
-            <p className="text-xs text-muted-foreground">
-                {t(
-                    'You pay the academy directly on the payment provider’s secure page. Your card details never reach this site.',
-                )}
-            </p>
+            {options.some((p) => p !== 'manual') && (
+                <p className="text-xs text-muted-foreground">
+                    {t(
+                        'You pay the academy directly on the payment provider’s secure page. Your card details never reach this site.',
+                    )}
+                </p>
+            )}
+            {options.includes('manual') && (
+                <p className="text-xs text-muted-foreground">
+                    {t(
+                        'By transfer: you send the money to the academy, then upload a screenshot of the receipt. The academy confirms it and you are enrolled.',
+                    )}
+                </p>
+            )}
             <InputError message={error} />
         </div>
     );

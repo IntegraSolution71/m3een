@@ -84,7 +84,12 @@ partial one with "remove access") ends the enrollments from that order.
 `--verify-paid` daily at 03:30. Reports and CSV export (`reports.financial`, `exports.financial`; CSV also needs the
 plan's `advanced_reports`), each export audited. The ledger is append-only in the database.
 
+## Manual transfers (provider `manual`)
+
+Built in phase 1 of the post-launch roadmap; details in [manual-transfers.md](manual-transfers.md). The academy lists
+its InstaPay address, wallet number or bank details; the student uploads a receipt; staff with `orders.manage` approve
+it, which records the payment through the same `PaymentRecorder` as the gateways (`confirmed_by = staff`).
+
 ## Not built
 
-Manual or bank-transfer receipts from students (InstaPay, wallets), parents paying for a child, card-on-file, gateway
-settlement-file reconciliation.
+Parents paying for a child, card-on-file, gateway settlement-file reconciliation.

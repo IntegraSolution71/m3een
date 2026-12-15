@@ -287,5 +287,11 @@
     "Put my homepage sections in the template's suggested order": "Put my homepage sections in the template's suggested order",
     "Only the order changes, in every language. No section is added or removed.": "Only the order changes, in every language. No section is added or removed.",
     "Use this template": "Use this template",
-    "Template saved.": "Template saved."
+    "Template saved.": "Template saved.",
+    "notification.receipt_submitted.title": "New transfer receipt for order :number",
+    "notification.receipt_submitted.body": "A student uploaded a transfer receipt for :amount. Check the money arrived, then approve it.",
+    "notification.receipt_submitted.kind": "Transfer receipts",
+    "notification.receipt_rejected.title": "Your receipt for order :number was rejected",
+    "notification.receipt_rejected.body": "Reason: :reason. You can upload a new receipt from the order page.",
+    "notification.receipt_rejected.kind": "Rejected transfer receipts"
 }

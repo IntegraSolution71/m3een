@@ -46,7 +46,7 @@ class CheckoutController extends Controller
     private function start(Request $request, Course|Bundle $item, MembershipService $memberships): Response
     {
         $data = $request->validate([
-            'provider' => ['nullable', 'string', 'in:paymob,fawry,stripe,paypal'],
+            'provider' => ['nullable', 'string', 'in:paymob,fawry,stripe,paypal,manual'],
             'coupon' => ['nullable', 'string', 'max:32'],
         ]);
 

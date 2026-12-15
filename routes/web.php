@@ -60,6 +60,7 @@ use App\Modules\Payments\Http\Controllers\ManageOrderController;
 use App\Modules\Payments\Http\Controllers\MyOrdersController;
 use App\Modules\Payments\Http\Controllers\PaymentReportController;
 use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
+use App\Modules\Payments\Http\Controllers\ReceiptReviewController;
 use App\Modules\People\Http\Controllers\ChildrenController;
 use App\Modules\People\Http\Controllers\StudentController;
 use App\Modules\People\Http\Controllers\TeacherController;
@@ -323,6 +324,13 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::post('orders/{order}/refund', [MyOrdersController::class, 'requestRefund'])
                     ->middleware('throttle:5,10')
                     ->name('orders.refund');
+                // Manual transfers: the student's receipt (InstaPay, wallet, bank).
+                Route::post('orders/{order}/receipt', [MyOrdersController::class, 'uploadReceipt'])
+                    ->middleware('throttle:10,10')
+                    ->name('orders.receipt');
+                Route::get('orders/{order}/receipts/{receipt}', [MyOrdersController::class, 'receiptFile'])
+                    ->whereUuid('receipt')
+                    ->name('orders.receipts.show');
             });
 
             // The academy's own M3een plan and invoices (reachable in every
@@ -343,7 +351,7 @@ Route::middleware('zone:tenant')->group(function () {
             // Payments for academy staff: gateways, orders, refunds, reports.
             Route::prefix('manage')->name('manage.')->group(function () {
                 Route::get('payments/gateways', [GatewayAccountController::class, 'index'])->name('payments.gateways.index');
-                Route::whereIn('provider', ['paymob', 'fawry', 'stripe', 'paypal'])->group(function () {
+                Route::whereIn('provider', ['paymob', 'fawry', 'stripe', 'paypal', 'manual'])->group(function () {
                     Route::put('payments/gateways/{provider}', [GatewayAccountController::class, 'update'])
                         ->middleware(['throttle:10,1', 'password.confirm'])
                         ->name('payments.gateways.update');
@@ -360,8 +368,18 @@ Route::middleware('zone:tenant')->group(function () {
                     ->middleware('throttle:10,1')
                     ->name('payments.export');
 
+                // Receipts of manual transfers waiting for review.
+                Route::get('payments/receipts', [ReceiptReviewController::class, 'index'])->name('payments.receipts.index');
+
                 Route::get('orders', [ManageOrderController::class, 'index'])->name('orders.index');
-                Route::whereUuid(['order', 'refund', 'issue'])->group(function () {
+                Route::whereUuid(['order', 'refund', 'issue', 'receipt'])->group(function () {
+                    Route::get('payments/receipts/{receipt}/file', [ReceiptReviewController::class, 'file'])->name('payments.receipts.file');
+                    Route::post('payments/receipts/{receipt}/approve', [ReceiptReviewController::class, 'approve'])
+                        ->middleware('throttle:30,1')
+                        ->name('payments.receipts.approve');
+                    Route::post('payments/receipts/{receipt}/reject', [ReceiptReviewController::class, 'reject'])
+                        ->middleware('throttle:30,1')
+                        ->name('payments.receipts.reject');
                     Route::get('orders/{order}', [ManageOrderController::class, 'show'])->name('orders.show');
                     Route::post('orders/{order}/check', [ManageOrderController::class, 'check'])
                         ->middleware('throttle:20,1')

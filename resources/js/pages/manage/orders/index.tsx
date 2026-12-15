@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Receipt } from 'lucide-react';
 import { selectClass } from '@/components/academy/field';
 import {
     OrderStatusBadge,
@@ -16,6 +16,7 @@ import { formatDate, formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { index, show } from '@/routes/manage/orders';
 import { reports } from '@/routes/manage/payments';
+import { index as receipts } from '@/routes/manage/payments/receipts';
 
 type Props = {
     orders: (OrderSummary & {
@@ -25,6 +26,7 @@ type Props = {
     openRefunds: number;
     openIssues: number;
     canSeeReports: boolean;
+    waitingReceipts: number;
 };
 
 /** Every order the member may see, newest first. */
@@ -34,6 +36,7 @@ export default function Orders({
     openRefunds,
     openIssues,
     canSeeReports,
+    waitingReceipts,
 }: Props) {
     const { t, locale } = useTrans();
 
@@ -50,16 +53,25 @@ export default function Orders({
             <div className="grid gap-4 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h1 className="text-xl font-semibold">{t('Orders')}</h1>
-                    {canSeeReports && (
+                    <div className="flex flex-wrap gap-2">
                         <Button asChild variant="outline" size="sm">
-                            <Link href={reports()}>
-                                <BarChart3 className="size-4" />
-                                {t('Payment reports')}
-                                {openRefunds + openIssues > 0 &&
-                                    ` (${openRefunds + openIssues})`}
+                            <Link href={receipts()} data-test="receipts-link">
+                                <Receipt className="size-4" />
+                                {t('Transfer receipts')}
+                                {waitingReceipts > 0 && ` (${waitingReceipts})`}
                             </Link>
                         </Button>
-                    )}
+                        {canSeeReports && (
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={reports()}>
+                                    <BarChart3 className="size-4" />
+                                    {t('Payment reports')}
+                                    {openRefunds + openIssues > 0 &&
+                                        ` (${openRefunds + openIssues})`}
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-3">
                     <Input
