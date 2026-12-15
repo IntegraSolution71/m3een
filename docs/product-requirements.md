@@ -29,7 +29,7 @@ unchanged. Any future link between the two is optional and API-based.
 | Teacher, teaching assistant   | Academy               | Courses, exams, classes, live sessions in their scope               |
 | Accountant, support staff     | Academy (institution) | Orders, refunds, reports; student support                           |
 | Student                       | Academy               | Learn, take exams, pay, certificates                                |
-| Parent                        | Academy               | Follow linked children                                              |
+| Parent                        | Academy               | Follow linked children, link with a code, pay for a child           |
 | Super Admin, Finance, Support | admin.m3een.io        | Platform operation                                                  |
 
 Full matrix: `docs/roles-and-permissions.md`.
@@ -118,7 +118,7 @@ Full matrix: `docs/roles-and-permissions.md`.
 | Refunds, reconciliation, failed transactions, reports, CSV  | Built           |
 | Coupons                                                     | Built           |
 | Manual receipts (InstaPay, wallets) with staff review queue | Built           |
-| Parents paying for a child                                  | Not built       |
+| Parents paying for a child                                  | Built           |
 
 ### 4.6 Subscriptions (academy → Bedaya)
 

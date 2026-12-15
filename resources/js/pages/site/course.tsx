@@ -63,6 +63,7 @@ type Props = {
     isStaff: boolean;
     teachers: TeacherCardData[];
     paymentOptions: string[];
+    buyFor: { id: string; name: string }[];
     bundles: {
         title: string;
         slug: string;
@@ -83,6 +84,7 @@ export default function SiteCourse({
     teachers,
     bundles,
     paymentOptions,
+    buyFor,
     related,
 }: Props) {
     const { t, locale } = useTrans();
@@ -150,6 +152,7 @@ export default function SiteCourse({
                     options={paymentOptions}
                     error={errors.payment}
                     couponError={errors.coupon}
+                    buyFor={buyFor}
                 />
             );
         }

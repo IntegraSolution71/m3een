@@ -62,6 +62,7 @@ use App\Modules\Payments\Http\Controllers\PaymentReportController;
 use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
 use App\Modules\Payments\Http\Controllers\ReceiptReviewController;
 use App\Modules\People\Http\Controllers\ChildrenController;
+use App\Modules\People\Http\Controllers\FamilyController;
 use App\Modules\People\Http\Controllers\StudentController;
 use App\Modules\People\Http\Controllers\StudentDeviceController;
 use App\Modules\People\Http\Controllers\TeacherController;
@@ -302,6 +303,11 @@ Route::middleware('zone:tenant')->group(function () {
             Route::get('schedule', ScheduleController::class)->name('schedule');
             Route::get('children', [ChildrenController::class, 'index'])->name('children.index');
             Route::get('children/{child}', [ChildrenController::class, 'show'])->whereUuid('child')->name('children.show');
+            // Family: parents link themselves with a code the student makes.
+            Route::get('family', [FamilyController::class, 'index'])->name('family.index');
+            Route::post('family/code', [FamilyController::class, 'code'])->middleware('throttle:10,10')->name('family.code');
+            Route::post('family/link', [FamilyController::class, 'link'])->middleware('throttle:5,10')->name('family.link');
+            Route::delete('family/parents/{link}', [FamilyController::class, 'unlink'])->whereUuid('link')->name('family.parents.destroy');
             Route::post('learn/{course}/lessons/{lesson}/complete', [LearnController::class, 'complete'])
                 ->whereUuid('lesson')
                 ->name('learn.complete');

@@ -26,6 +26,7 @@ type Props = {
     courses: CourseCardData[];
     enrolled: boolean;
     paymentOptions: string[];
+    buyFor: { id: string; name: string }[];
 };
 
 /** A bundle's page on the academy site. */
@@ -34,6 +35,7 @@ export default function SiteBundle({
     courses,
     enrolled,
     paymentOptions,
+    buyFor,
 }: Props) {
     const { t, locale } = useTrans();
     const { auth, errors } = usePage<{ errors: Record<string, string> }>()
@@ -120,6 +122,7 @@ export default function SiteBundle({
                                 options={paymentOptions}
                                 error={errors.payment}
                                 couponError={errors.coupon}
+                                buyFor={buyFor}
                             />
                         ) : (
                             <>

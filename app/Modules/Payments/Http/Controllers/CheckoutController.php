@@ -5,9 +5,11 @@ namespace App\Modules\Payments\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\Course;
+use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Services\MembershipService;
 use App\Modules\Marketing\Models\MarketingLink;
 use App\Modules\Payments\Services\CheckoutService;
+use App\Modules\People\Services\Guardians;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -26,6 +28,7 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly CheckoutService $checkout,
         private readonly TenantContext $context,
+        private readonly Guardians $guardians,
     ) {}
 
     public function course(Request $request, string $slug, MembershipService $memberships): Response
@@ -48,9 +51,19 @@ class CheckoutController extends Controller
         $data = $request->validate([
             'provider' => ['nullable', 'string', 'in:paymob,fawry,stripe,paypal,manual'],
             'coupon' => ['nullable', 'string', 'max:32'],
+            // A parent buying for a linked child: the child's membership id.
+            'for' => ['nullable', 'uuid'],
         ]);
 
-        $me = DB::transaction(fn () => $this->context->membershipFor($request->user()->id) ?? $memberships->joinAsStudent($request->user()));
+        $payer = null;
+        if (($data['for'] ?? null) !== null) {
+            $payer = $this->context->membershipFor($request->user()->id) ?? abort(403);
+            $child = Membership::query()->whereKey($data['for'])->first();
+            abort_unless($child !== null && $this->guardians->isParentOf($payer, $child), 403);
+            $me = $child;
+        } else {
+            $me = DB::transaction(fn () => $this->context->membershipFor($request->user()->id) ?? $memberships->joinAsStudent($request->user()));
+        }
         $link = $request->cookie(MarketingLink::COOKIE);
         $order = $this->checkout->start(
             $me,
@@ -59,11 +72,14 @@ class CheckoutController extends Controller
             App::getLocale(),
             $data['coupon'] ?? null,
             is_string($link) && Str::isUuid($link) ? $link : null,
+            $payer,
         );
 
         // A coupon that covered the whole price: enrolled already.
         if ($order === null) {
-            return redirect()->route('learn.index')->with('status', 'enrolled-with-coupon');
+            return $payer !== null
+                ? redirect()->route('children.show', $me->id)->with('status', 'enrolled-with-coupon')
+                : redirect()->route('learn.index')->with('status', 'enrolled-with-coupon');
         }
 
         // The hosted page is on the gateway's own site.

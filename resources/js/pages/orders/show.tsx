@@ -36,6 +36,7 @@ type Props = {
     canPay: boolean;
     canRequestRefund: boolean;
     transfer: Transfer | null;
+    forStudent: string | null;
 };
 
 type Transfer = {
@@ -62,6 +63,7 @@ export default function OrderShow({
     canPay,
     canRequestRefund,
     transfer,
+    forStudent,
 }: Props) {
     const { t, locale } = useTrans();
     const { flash } = usePage().props;
@@ -115,6 +117,14 @@ export default function OrderShow({
                             <dd dir="ltr" className="text-start">
                                 {order.number}
                             </dd>
+                            {forStudent && (
+                                <>
+                                    <dt className="text-muted-foreground">
+                                        {t('For')}
+                                    </dt>
+                                    <dd>{forStudent}</dd>
+                                </>
+                            )}
                             <dt className="text-muted-foreground">
                                 {t('Amount')}
                             </dt>

@@ -65,7 +65,7 @@ class CheckoutService
      * @return Order|null null when a coupon made the item free and the
      *                    student is already enrolled
      */
-    public function start(Membership $student, Course|Bundle $item, ?string $provider, string $locale, ?string $couponCode = null, ?string $linkId = null): ?Order
+    public function start(Membership $student, Course|Bundle $item, ?string $provider, string $locale, ?string $couponCode = null, ?string $linkId = null, ?Membership $payer = null): ?Order
     {
         $this->assertPurchasable($student, $item);
         if (! app(UsageMeter::class)->isActiveStudent($student->id)) {
@@ -87,12 +87,12 @@ class CheckoutService
 
         // The same checkout is reused while it is open, so two clicks never
         // create two payable orders for the same thing.
-        $open = $this->openOrder($student, $item, $account, $coupon);
+        $open = $this->openOrder($student, $item, $account, $coupon, $payer);
         if ($open !== null) {
             return $open;
         }
 
-        $order = DB::transaction(function () use ($student, $item, $account, $locale, $coupon, $link) {
+        $order = DB::transaction(function () use ($student, $item, $account, $locale, $coupon, $link, $payer) {
             $discount = 0;
             if ($coupon !== null) {
                 // Checked again with the coupon locked: the last use cannot
@@ -103,6 +103,7 @@ class CheckoutService
             $order = Order::query()->create([
                 'number' => $this->newNumber(),
                 'student_membership_id' => $student->id,
+                'payer_membership_id' => $payer?->id,
                 'branch_id' => $item instanceof Course ? $item->branch_id : null,
                 'subtotal_minor' => $item->price_minor,
                 'discount_minor' => $discount,
@@ -227,10 +228,11 @@ class CheckoutService
         return $account;
     }
 
-    private function openOrder(Membership $student, Course|Bundle $item, GatewayAccount $account, ?Coupon $coupon): ?Order
+    private function openOrder(Membership $student, Course|Bundle $item, GatewayAccount $account, ?Coupon $coupon, ?Membership $payer = null): ?Order
     {
         return Order::query()
             ->where('student_membership_id', $student->id)
+            ->where('payer_membership_id', $payer?->id)
             ->where('status', Order::PENDING)
             ->where('gateway_account_id', $account->id)
             ->where('subtotal_minor', $item->price_minor)

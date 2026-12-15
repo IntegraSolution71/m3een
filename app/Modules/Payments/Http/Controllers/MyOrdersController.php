@@ -39,12 +39,15 @@ class MyOrdersController extends Controller
 
         return Inertia::render('orders/index', [
             'orders' => Order::query()
-                ->where('student_membership_id', $me->id)
-                ->with('items')
+                ->where(fn ($q) => $q->where('student_membership_id', $me->id)->orWhere('payer_membership_id', $me->id))
+                ->with(['items', 'student.user:id,name'])
                 ->latest()
                 ->limit(200)
                 ->get()
-                ->map(fn (Order $o) => OrderPresenter::summary($o))
+                ->map(fn (Order $o) => [
+                    ...OrderPresenter::summary($o),
+                    'for' => $o->student_membership_id !== $me->id ? $o->student?->user?->name : null,
+                ])
                 ->values(),
         ]);
     }
@@ -57,6 +60,8 @@ class MyOrdersController extends Controller
 
         return Inertia::render('orders/show', [
             'order' => OrderPresenter::summary($record),
+            // A parent paying for a child: whose order it is.
+            'forStudent' => $me !== null && $record->student_membership_id !== $me->id ? $record->student()->with('user:id,name')->first()?->user?->name : null,
             'transfer' => $this->transfer($record),
             'refunds' => $record->refunds()->latest()->get()->map(fn (Refund $r) => OrderPresenter::refund($r))->values(),
             'canPay' => $record->isPending() && $record->provider !== ManualTransferGateway::PROVIDER && $record->checkout_url !== null && ($record->expires_at === null || $record->expires_at->isFuture()),
@@ -171,7 +176,9 @@ class MyOrdersController extends Controller
     {
         $me = $this->access->me($request->user()->id) ?? abort(404);
 
-        return Order::query()->whereKey($id)->where('student_membership_id', $me->id)->firstOrFail();
+        return Order::query()->whereKey($id)
+            ->where(fn ($q) => $q->where('student_membership_id', $me->id)->orWhere('payer_membership_id', $me->id))
+            ->firstOrFail();
     }
 
     private function check(Order $order, Reconciler $reconciler): void

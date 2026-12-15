@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $tenant_id
  * @property string $number
  * @property string $student_membership_id
+ * @property string|null $payer_membership_id
  * @property string|null $branch_id
  * @property string $status
  * @property int $subtotal_minor
@@ -74,7 +75,7 @@ class Order extends Model
     protected $fillable = [
         'number', 'student_membership_id', 'branch_id', 'status', 'subtotal_minor', 'discount_minor', 'total_minor', 'currency',
         'gateway_account_id', 'provider', 'mode', 'gateway_ref', 'gateway_order_ref', 'checkout_url', 'paid_minor', 'refunded_minor',
-        'commission_minor', 'failure_reason', 'expires_at', 'paid_at', 'fulfilled_at', 'last_checked_at', 'locale', 'coupon_id', 'marketing_link_id',
+        'commission_minor', 'failure_reason', 'expires_at', 'paid_at', 'fulfilled_at', 'last_checked_at', 'locale', 'coupon_id', 'marketing_link_id', 'payer_membership_id',
     ];
 
     protected $hidden = ['checkout_url'];
@@ -119,6 +120,12 @@ class Order extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Membership::class, 'student_membership_id');
+    }
+
+    /** @return BelongsTo<Membership, $this> who paid, when not the student (a parent) */
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(Membership::class, 'payer_membership_id');
     }
 
     /** @return BelongsTo<GatewayAccount, $this> */
