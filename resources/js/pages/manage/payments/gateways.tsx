@@ -98,7 +98,7 @@ export default function Gateways({ providers, canManage }: Props) {
                     <Card key={p.provider} data-test={`gateway-${p.provider}`}>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
-                                {providerNames[p.provider]}
+                                {t(providerNames[p.provider])}
                                 {p.account && p.provider !== 'manual' && (
                                     <Badge
                                         variant={

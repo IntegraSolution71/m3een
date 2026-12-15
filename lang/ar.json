@@ -2090,5 +2090,7 @@
     "My grade": "صفي",
     "One grade per line, in order. When you list grades, sign-up asks students for theirs, each course can be set to a grade, and the course list opens on the student’s grade. Leave empty to turn this off.": "صف دراسي في كل سطر، بالترتيب. عند إضافة الصفوف يُسأل الطالب عن صفه عند التسجيل، ويمكن تحديد صف لكل دورة، وتُفتح قائمة الدورات على صف الطالب. اتركها فارغة لإيقاف الميزة.",
     "Save :grade as my grade": "حفظ :grade كصفي",
-    "School grades": "الصفوف الدراسية"
+    "School grades": "الصفوف الدراسية",
+    "Choose a file": "اختر ملفًا",
+    "No file chosen": "لم يتم اختيار ملف"
 }
