@@ -18,6 +18,7 @@ use App\Modules\Learning\Services\Progression;
 use App\Modules\Payments\Services\CheckoutService;
 use App\Modules\People\Http\Controllers\TeacherSiteController;
 use App\Modules\People\Models\TeacherProfile;
+use App\Modules\People\Services\Guardians;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -152,6 +153,8 @@ class CatalogController extends Controller
                     ->get()
             ),
             'paymentOptions' => $course->isFree() ? [] : app(CheckoutService::class)->accountsFor($course->currency)->pluck('provider')->values(),
+            // A parent can buy for a linked child.
+            'buyFor' => $course->isFree() ? [] : app(Guardians::class)->childrenForBuying($request->user()?->id),
         ]);
     }
 

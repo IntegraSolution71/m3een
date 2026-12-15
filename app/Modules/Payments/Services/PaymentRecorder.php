@@ -134,7 +134,7 @@ class PaymentRecorder
         $this->fulfilment->fulfil($order);
         $this->audit->record('orders.paid', $order, after: ['transaction' => $charge->id, 'confirmed_by' => $confirmedBy, 'amount_minor' => $amount, 'currency' => $currency]);
 
-        $this->notifier->send([$order->student_membership_id], 'payment_received', [
+        $this->notifier->send(array_values(array_filter([$order->student_membership_id, $order->payer_membership_id])), 'payment_received', [
             'number' => $order->number,
             'amount' => number_format($amount / 100, 2).' '.$currency,
         ], '/orders/'.$order->id);

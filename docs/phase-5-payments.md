@@ -121,7 +121,7 @@ recorded (order field and a negative ledger row). M3een does not collect it.
   marked `failed`, and the scheduled command retries it. This keeps payments working without a queue worker.
 - Coupons and discounts: `discount_minor` exists, but there are no coupon screens yet (P8 marketing).
 - Manual transfer payments (InstaPay, wallets, bank) were added later: see [manual-transfers.md](manual-transfers.md).
-- Parents buying for a child, and seeing a child's orders, are not built yet.
+- Parents buying for a child were added later: see [parents.md](parents.md).
 
 ## Before production
 

@@ -37,6 +37,7 @@ import {
     School,
     ScrollText,
     UserRound,
+    UsersRound,
     Video,
     Users,
 } from 'lucide-react';
@@ -67,6 +68,7 @@ import { index as billingAcademies } from '@/routes/admin/billing/academies';
 import { index as plans } from '@/routes/admin/billing/plans';
 import { index as auditLog } from '@/routes/audit-log';
 import { index as children } from '@/routes/children';
+import { index as family } from '@/routes/family';
 import { index as myCourses } from '@/routes/learn';
 import { index as myLive } from '@/routes/live';
 import { index as notifications } from '@/routes/notifications';
@@ -137,12 +139,16 @@ export function useMainNav(): NavItem[] {
         });
     }
 
-    if (tenant && roles.includes('student')) {
+    if (tenant && (roles.includes('student') || roles.includes('parent'))) {
         items.push({ title: 'My orders', href: myOrders(), icon: Receipt });
     }
 
     if (tenant && roles.includes('parent')) {
         items.push({ title: 'My children', href: children(), icon: Baby });
+    }
+
+    if (tenant && (roles.includes('student') || roles.includes('parent'))) {
+        items.push({ title: 'Family', href: family(), icon: UsersRound });
     }
 
     if (tenant && permissions.includes('courses.edit')) {

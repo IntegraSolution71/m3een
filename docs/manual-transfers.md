@@ -58,4 +58,4 @@ props.
 
 - Automatic matching against a bank or wallet statement (all approvals are by a person).
 - A reminder when a receipt waits longer than the review time.
-- Parents paying for a child (phase 1, step 3).
+- Parents paying for a child: built in phase 1, step 3 ([parents.md](parents.md)); a parent's receipt goes through the same queue.

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { CreditCard, Smartphone } from 'lucide-react';
+import { selectClass } from '@/components/academy/field';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -135,14 +136,18 @@ export function BuyButtons({
     options,
     error,
     couponError,
+    buyFor = [],
 }: {
     url: string;
     options: string[];
     error?: string;
     couponError?: string;
+    /** The parent's linked children: they can buy for one of them. */
+    buyFor?: { id: string; name: string }[];
 }) {
     const { t } = useTrans();
     const [coupon, setCoupon] = useState('');
+    const [forId, setForId] = useState('');
     const [showCoupon, setShowCoupon] = useState(Boolean(couponError));
 
     if (options.length === 0) {
@@ -157,6 +162,24 @@ export function BuyButtons({
 
     return (
         <div className="grid gap-2">
+            {buyFor.length > 0 && (
+                <label className="grid max-w-xs gap-1 text-sm">
+                    <span className="font-medium">{t('Who is this for?')}</span>
+                    <select
+                        className={selectClass}
+                        value={forId}
+                        onChange={(e) => setForId(e.target.value)}
+                        data-test="buy-for"
+                    >
+                        <option value="">{t('Myself')}</option>
+                        {buyFor.map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+            )}
             <div className="flex flex-wrap gap-2">
                 {options.map((provider) => (
                     <Button
@@ -166,9 +189,13 @@ export function BuyButtons({
                         onClick={() =>
                             router.post(
                                 url,
-                                coupon.trim() !== ''
-                                    ? { provider, coupon: coupon.trim() }
-                                    : { provider },
+                                {
+                                    provider,
+                                    ...(coupon.trim() !== ''
+                                        ? { coupon: coupon.trim() }
+                                        : {}),
+                                    ...(forId !== '' ? { for: forId } : {}),
+                                },
                                 { preserveScroll: true },
                             )
                         }

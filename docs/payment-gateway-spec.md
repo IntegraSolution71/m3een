@@ -92,4 +92,4 @@ it, which records the payment through the same `PaymentRecorder` as the gateways
 
 ## Not built
 
-Parents paying for a child, card-on-file, gateway settlement-file reconciliation.
+Card-on-file, gateway settlement-file reconciliation. (Parents paying for a child: see [parents.md](parents.md).)

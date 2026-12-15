@@ -149,7 +149,7 @@ class ManualTransfers
             return $order;
         });
 
-        $this->notifier->send([$order->student_membership_id], 'receipt_rejected', [
+        $this->notifier->send(array_values(array_filter([$order->student_membership_id, $order->payer_membership_id])), 'receipt_rejected', [
             'number' => $order->number,
             'reason' => $receipt->rejection_reason,
         ], '/orders/'.$order->id);

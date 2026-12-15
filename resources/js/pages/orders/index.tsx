@@ -8,7 +8,11 @@ import { useTrans } from '@/lib/i18n';
 import { show } from '@/routes/orders';
 
 /** A student's own orders in this academy. */
-export default function MyOrders({ orders }: { orders: OrderSummary[] }) {
+export default function MyOrders({
+    orders,
+}: {
+    orders: (OrderSummary & { for?: string | null })[];
+}) {
     const { t, locale } = useTrans();
 
     return (
@@ -35,6 +39,8 @@ export default function MyOrders({ orders }: { orders: OrderSummary[] }) {
                                     <Receipt className="me-1 inline size-3" />
                                     <span dir="ltr">{o.number}</span> ·{' '}
                                     {formatDate(o.created_at, locale)}
+                                    {o.for &&
+                                        ` · ${t('For :name', { name: o.for })}`}
                                 </span>
                             </div>
                             <div className="flex items-center gap-3">

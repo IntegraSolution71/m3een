@@ -4,6 +4,7 @@ namespace App\Modules\People\Services;
 
 use App\Modules\Identity\Models\GuardianLink;
 use App\Modules\Identity\Models\Membership;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,6 +24,23 @@ class Guardians
                 ->select('student_membership_id'))
             ->with('user:id,name,email')
             ->get();
+    }
+
+    /**
+     * The signed-in member's verified children, for "buy for" choices.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    public function childrenForBuying(?string $userId): array
+    {
+        $me = $userId !== null ? app(TenantContext::class)->membershipFor($userId) : null;
+        if ($me === null) {
+            return [];
+        }
+
+        return array_values($this->childrenOf($me)
+            ->map(fn (Membership $c): array => ['id' => $c->id, 'name' => $c->user->name])
+            ->all());
     }
 
     public function isParentOf(?Membership $parent, Membership $child): bool

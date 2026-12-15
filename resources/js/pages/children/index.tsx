@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Baby } from 'lucide-react';
 import { useTrans } from '@/lib/i18n';
 import { index, show } from '@/routes/children';
+import { index as family } from '@/routes/family';
 
 type Props = {
     linked: {
@@ -26,9 +27,15 @@ export default function Children({ linked }: Props) {
                         <Baby className="size-10" />
                         <p>
                             {t(
-                                'No children are linked to your account yet. Ask the academy to link them.',
+                                'No children are linked to your account yet. Ask the academy to link them, or enter your child’s code.',
                             )}
                         </p>
+                        <Link
+                            href={family()}
+                            className="font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                            {t('Enter a code')}
+                        </Link>
                     </div>
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

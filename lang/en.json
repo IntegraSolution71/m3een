@@ -293,5 +293,8 @@
     "notification.receipt_submitted.kind": "Transfer receipts",
     "notification.receipt_rejected.title": "Your receipt for order :number was rejected",
     "notification.receipt_rejected.body": "Reason: :reason. You can upload a new receipt from the order page.",
-    "notification.receipt_rejected.kind": "Rejected transfer receipts"
+    "notification.receipt_rejected.kind": "Rejected transfer receipts",
+    "notification.parent_linked.title": "A parent was linked to your account",
+    "notification.parent_linked.body": ":name is now linked to your account as a parent. If you do not know them, remove them on the Family page.",
+    "notification.parent_linked.kind": "Parent links"
 }
