@@ -5,6 +5,7 @@ namespace App\Modules\People\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Assessments\Models\Attempt;
+use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Certificates\Models\Certificate;
 use App\Modules\Classes\Models\AttendanceRecord;
 use App\Modules\Classes\Models\ClassGroupMember;
@@ -73,6 +74,7 @@ class StudentController extends Controller
             'filters' => (object) array_filter($filters),
             'deviceLimit' => $this->devices->limit(),
             'canSetDeviceLimit' => Gate::allows('settings.manage'),
+            'grades' => AcademySettings::grades(),
         ]);
     }
 

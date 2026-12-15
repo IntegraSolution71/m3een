@@ -63,6 +63,7 @@ use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
 use App\Modules\Payments\Http\Controllers\ReceiptReviewController;
 use App\Modules\People\Http\Controllers\ChildrenController;
 use App\Modules\People\Http\Controllers\FamilyController;
+use App\Modules\People\Http\Controllers\GradeLevelController;
 use App\Modules\People\Http\Controllers\StudentController;
 use App\Modules\People\Http\Controllers\StudentDeviceController;
 use App\Modules\People\Http\Controllers\TeacherController;
@@ -300,6 +301,7 @@ Route::middleware('zone:tenant')->group(function () {
                 ->name('api-tokens.store');
 
             Route::get('learn', [LearnController::class, 'index'])->name('learn.index');
+            Route::put('my-grade', [CatalogController::class, 'saveGrade'])->middleware('throttle:20,1')->name('my-grade.update');
             Route::get('schedule', ScheduleController::class)->name('schedule');
             Route::get('children', [ChildrenController::class, 'index'])->name('children.index');
             Route::get('children/{child}', [ChildrenController::class, 'show'])->whereUuid('child')->name('children.show');
@@ -550,6 +552,7 @@ Route::middleware('zone:tenant')->group(function () {
             Route::prefix('manage')->name('manage.')->group(function () {
                 Route::get('students', [StudentController::class, 'index'])->name('students.index');
                 Route::put('students/device-limit', [StudentDeviceController::class, 'updateLimit'])->name('students.device-limit.update');
+                Route::put('students/grades', [GradeLevelController::class, 'update'])->name('students.grades.update');
                 Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
                 Route::get('teacher-profile', [TeacherController::class, 'edit'])->name('teacher-profile.edit');
                 Route::put('teacher-profile', [TeacherController::class, 'update'])->name('teacher-profile.update');

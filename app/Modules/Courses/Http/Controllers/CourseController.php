@@ -4,6 +4,7 @@ namespace App\Modules\Courses\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Services\Entitlements;
+use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Certificates\Models\CertificateTemplate;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\CourseCategory;
@@ -99,7 +100,7 @@ class CourseController extends Controller
                     'id', 'slug', 'title', 'subtitle', 'description', 'category_id', 'subject_id', 'branch_id',
                     'level', 'language', 'status', 'visibility', 'price_minor', 'currency', 'sequential', 'access_days',
                     'certificate_enabled', 'certificate_template_id', 'compare_price_minor', 'outcomes',
-                    'requirements', 'audience',
+                    'requirements', 'audience', 'grade',
                 ]),
                 'cover_url' => $course->coverUrl(),
                 'public_url' => route('site.courses.show', $course->slug, false),
@@ -121,6 +122,7 @@ class CourseController extends Controller
             'otherCourses' => Course::query()->whereKeyNot($course->id)->orderBy('title')->get(['id', 'title']),
             'certificateTemplates' => CertificateTemplate::query()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'is_default']),
             'levels' => Course::LEVELS,
+            'grades' => AcademySettings::grades(),
             'visibilities' => Course::VISIBILITIES,
             'limits' => ['coverKb' => config('m3een.courses.cover_max_kb')],
         ]);
@@ -141,6 +143,8 @@ class CourseController extends Controller
             'subject_id' => ['nullable', 'uuid', Rule::exists('subjects', 'id')->where('tenant_id', $course->tenant_id)],
             'branch_id' => ['nullable', 'uuid', Rule::exists('branches', 'id')->where('tenant_id', $course->tenant_id)],
             'level' => ['required', Rule::in(Course::LEVELS)],
+            // One of the academy's school grades, or none (every grade).
+            'grade' => ['nullable', 'string', Rule::in(AcademySettings::grades())],
             'language' => ['required', Rule::in(config('m3een.locales'))],
             'sequential' => ['boolean'],
             'access_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
@@ -168,6 +172,9 @@ class CourseController extends Controller
                 'title', 'slug', 'subtitle', 'description', 'category_id', 'subject_id', 'branch_id',
                 'level', 'language', 'access_days',
             ]));
+            if (array_key_exists('grade', $data)) {
+                $course->grade = $data['grade'];
+            }
             $course->sequential = (bool) ($data['sequential'] ?? false);
             $course->certificate_enabled = (bool) ($data['certificate_enabled'] ?? false);
             $course->certificate_template_id = $data['certificate_template_id'] ?? null;

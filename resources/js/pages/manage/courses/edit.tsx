@@ -65,6 +65,7 @@ type Props = {
         subject_id: string | null;
         branch_id: string | null;
         level: string;
+        grade: string | null;
         language: string;
         status: 'draft' | 'published' | 'archived';
         visibility: string;
@@ -90,6 +91,7 @@ type Props = {
     prerequisites: string[];
     otherCourses: { id: string; title: string }[];
     levels: string[];
+    grades: string[];
     visibilities: string[];
     limits: { coverKb: number };
     certificateTemplates: { id: string; name: string; is_default: boolean }[];
@@ -635,6 +637,36 @@ export default function EditCourse(props: Props) {
                                                     ))}
                                                 </select>
                                             </Field>
+                                            {props.grades.length > 0 && (
+                                                <Field
+                                                    id="grade"
+                                                    label={t('Grade')}
+                                                    error={e.grade}
+                                                >
+                                                    <select
+                                                        id="grade"
+                                                        name="grade"
+                                                        defaultValue={
+                                                            course.grade ?? ''
+                                                        }
+                                                        className={selectClass}
+                                                    >
+                                                        <option value="">
+                                                            {t('All grades')}
+                                                        </option>
+                                                        {props.grades.map(
+                                                            (g) => (
+                                                                <option
+                                                                    key={g}
+                                                                    value={g}
+                                                                >
+                                                                    {g}
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                </Field>
+                                            )}
                                             <Field
                                                 id="language"
                                                 label={t('Teaching language')}

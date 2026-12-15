@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { BookOpen, Package, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useState } from 'react';
 import { CourseGrid } from '@/components/academy/site/course-grid';
@@ -17,6 +17,7 @@ import {
 import { formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { update as saveGrade } from '@/routes/my-grade';
 import { courses as coursesRoute } from '@/routes/site';
 import { show as showBundle } from '@/routes/site/bundles';
 
@@ -27,6 +28,7 @@ type Filters = {
     level?: string;
     price?: 'free' | 'paid';
     sort?: 'newest' | 'price_asc' | 'price_desc' | 'title';
+    grade?: string;
 };
 
 type Props = {
@@ -35,6 +37,11 @@ type Props = {
     subjects: { name: string; slug: string }[];
     levels: string[];
     filters: Filters;
+    /** The academy's school grades (empty when it does not use them). */
+    grades: string[];
+    /** The grade shown: the chosen one, else the student's own. */
+    grade: string | null;
+    myGrade: string | null;
     bundles: {
         slug: string;
         title: string;
@@ -53,8 +60,12 @@ export default function SiteCourses({
     levels,
     filters,
     bundles,
+    grades,
+    grade,
+    myGrade,
 }: Props) {
     const { t, locale, isRtl } = useTrans();
+    const { auth } = usePage().props;
     const [q, setQ] = useState(filters.q ?? '');
     const filtered = !!(
         filters.q ||
@@ -81,6 +92,48 @@ export default function SiteCourses({
 
     const filterPanel = (
         <div className="grid gap-6">
+            {grades.length > 0 && (
+                <FilterGroup title={t('Grade')}>
+                    <Link
+                        href={href({ grade: 'all' })}
+                        className={option(grade === null)}
+                        preserveScroll
+                        data-test="grade-all"
+                    >
+                        {t('All grades')}
+                    </Link>
+                    {grades.map((g) => (
+                        <Link
+                            key={g}
+                            href={href({ grade: g })}
+                            className={option(grade === g)}
+                            preserveScroll
+                        >
+                            {g}
+                            {g === myGrade && (
+                                <span className="text-xs text-muted-foreground">
+                                    {t('My grade')}
+                                </span>
+                            )}
+                        </Link>
+                    ))}
+                    {auth.user && grade !== null && grade !== myGrade && (
+                        <button
+                            type="button"
+                            className="px-3 text-start text-xs text-brand underline-offset-4 hover:underline"
+                            onClick={() =>
+                                router.put(
+                                    saveGrade.url(),
+                                    { grade },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {t('Save :grade as my grade', { grade })}
+                        </button>
+                    )}
+                </FilterGroup>
+            )}
             {categories.length > 0 && (
                 <FilterGroup title={t('Categories')}>
                     <Link

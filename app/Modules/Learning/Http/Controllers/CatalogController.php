@@ -4,6 +4,7 @@ namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Analytics\Services\PageViews;
+use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\BundleItem;
 use App\Modules\Courses\Models\Course;
@@ -17,6 +18,7 @@ use App\Modules\Learning\Services\EnrollmentService;
 use App\Modules\Learning\Services\Progression;
 use App\Modules\Payments\Services\CheckoutService;
 use App\Modules\People\Http\Controllers\TeacherSiteController;
+use App\Modules\People\Models\StudentProfile;
 use App\Modules\People\Models\TeacherProfile;
 use App\Modules\People\Services\Guardians;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,7 +48,20 @@ class CatalogController extends Controller
             'level' => ['nullable', Rule::in(Course::LEVELS)],
             'price' => ['nullable', Rule::in(['free', 'paid'])],
             'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc', 'title'])],
+            'grade' => ['nullable', 'string', 'max:80'],
         ]);
+
+        // School grades: the catalogue opens on the student's own grade
+        // ("all" shows every grade). Courses with no grade show for all.
+        $grades = AcademySettings::grades();
+        $myGrade = null;
+        if ($grades !== [] && $request->user() !== null) {
+            $me = $this->access->membership($request->user()->id);
+            $myGrade = $me !== null ? StudentProfile::query()->where('membership_id', $me->id)->value('grade') : null;
+            $myGrade = in_array($myGrade, $grades, true) ? $myGrade : null;
+        }
+        $grade = $filters['grade'] ?? $myGrade;
+        $grade = in_array($grade, $grades, true) ? $grade : null;
 
         $courses = CourseCards::withCardData(Course::query()->listed())
             ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->where(fn ($w) => $w
@@ -60,6 +75,7 @@ class CatalogController extends Controller
             ->when(($filters['price'] ?? null) === 'free', fn (Builder $q) => $q->where('price_minor', 0))
             ->when(($filters['price'] ?? null) === 'paid', fn (Builder $q) => $q->where('price_minor', '>', 0))
             ->when($filters['level'] ?? null, fn (Builder $q, string $level) => $q->where('level', $level))
+            ->when($grade, fn (Builder $q, string $g) => $q->where(fn ($w) => $w->where('grade', $g)->orWhereNull('grade')))
             ->orderByDesc('published_at')
             ->limit(200)
             ->get();
@@ -77,7 +93,21 @@ class CatalogController extends Controller
             'levels' => Course::LEVELS,
             'subjects' => Subject::query()->whereHas('courses', fn ($q) => $q->listed())->orderBy('sort_order')->get(['name', 'slug']),
             'filters' => (object) array_filter($filters),
+            'grades' => $grades,
+            'grade' => $grade,
+            'myGrade' => $myGrade,
         ]);
+    }
+
+    /** A student sets their own school grade from the catalogue. */
+    public function saveGrade(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['grade' => ['required', 'string', Rule::in(AcademySettings::grades())]]);
+        $me = $this->access->membership($request->user()->id) ?? abort(403);
+
+        StudentProfile::query()->updateOrCreate(['membership_id' => $me->id], ['grade' => $data['grade']]);
+
+        return redirect()->route('site.courses')->with('status', 'grade-saved');
     }
 
     public function show(Request $request, string $slug, Progression $progression, EnrollmentService $enrollments): Response

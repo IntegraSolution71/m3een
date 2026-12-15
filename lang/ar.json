@@ -2083,5 +2083,12 @@
     "You have a code that works until :date. Making a new one stops the old one.": "لديك رمز صالح حتى :date. إنشاء رمز جديد يُلغي القديم.",
     "notification.parent_linked.title": "تم ربط ولي أمر بحسابك",
     "notification.parent_linked.body": ":name أصبح ولي أمر مرتبطًا بحسابك. إذا لم تكن تعرفه، أزِله من صفحة العائلة.",
-    "notification.parent_linked.kind": "ربط أولياء الأمور"
+    "notification.parent_linked.kind": "ربط أولياء الأمور",
+    "All grades": "كل الصفوف",
+    "Choose your grade": "اختر صفك الدراسي",
+    "First secondary\nSecond secondary\nThird secondary": "الصف الأول الثانوي\nالصف الثاني الثانوي\nالصف الثالث الثانوي",
+    "My grade": "صفي",
+    "One grade per line, in order. When you list grades, sign-up asks students for theirs, each course can be set to a grade, and the course list opens on the student’s grade. Leave empty to turn this off.": "صف دراسي في كل سطر، بالترتيب. عند إضافة الصفوف يُسأل الطالب عن صفه عند التسجيل، ويمكن تحديد صف لكل دورة، وتُفتح قائمة الدورات على صف الطالب. اتركها فارغة لإيقاف الميزة.",
+    "Save :grade as my grade": "حفظ :grade كصفي",
+    "School grades": "الصفوف الدراسية"
 }

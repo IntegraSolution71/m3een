@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $meta_pixel_id
  * @property string $site_template
  * @property int|null $device_limit
+ * @property array<int, mixed> $grade_levels
  */
 class AcademySettings extends Model
 {
@@ -52,12 +53,13 @@ class AcademySettings extends Model
         'tagline', 'description', 'primary_color', 'accent_color', 'heading_font', 'body_font',
         'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
         'email_from_name', 'email_reply_to', 'show_m3een_footer', 'ga_measurement_id', 'meta_pixel_id',
-        'secondary_color', 'footer_about', 'show_in_showcase', 'site_template', 'device_limit',
+        'secondary_color', 'footer_about', 'show_in_showcase', 'site_template', 'device_limit', 'grade_levels',
     ];
 
     protected $attributes = [
         'social_links' => '{}',
         'site_template' => 'classic',
+        'grade_levels' => '[]',
     ];
 
     protected function casts(): array
@@ -67,6 +69,7 @@ class AcademySettings extends Model
             'show_m3een_footer' => 'boolean',
             'show_in_showcase' => 'boolean',
             'device_limit' => 'integer',
+            'grade_levels' => 'array',
         ];
     }
 
@@ -104,6 +107,17 @@ class AcademySettings extends Model
         }
 
         return $keys;
+    }
+
+    /**
+     * The school grades of the academy in scope; empty when it does not
+     * teach by grade.
+     *
+     * @return list<string>
+     */
+    public static function grades(): array
+    {
+        return array_values(array_map('strval', static::current()->grade_levels ?? []));
     }
 
     /** The settings row of the academy in scope, created with defaults if missing. */

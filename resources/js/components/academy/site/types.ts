@@ -53,6 +53,7 @@ export type CourseCardData = {
     title: string;
     subtitle: string | null;
     level: string;
+    grade?: string | null;
     price_minor: number;
     compare_price_minor?: number | null;
     currency: string;
