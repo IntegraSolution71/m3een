@@ -4,6 +4,7 @@ namespace App\Modules\Payments\Services;
 
 use App\Modules\Payments\Models\Order;
 use App\Modules\Payments\Models\OrderItem;
+use App\Modules\Payments\Models\PaymentReceipt;
 use App\Modules\Payments\Models\PaymentTransaction;
 use App\Modules\Payments\Models\Refund;
 
@@ -69,6 +70,23 @@ class OrderPresenter
             'confirmed_by' => $t->confirmed_by,
             'payment_method' => $t->payment_method,
             'occurred_at' => $t->occurred_at->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function receipt(PaymentReceipt $receipt): array
+    {
+        return [
+            'id' => $receipt->id,
+            'order_id' => $receipt->order_id,
+            'method' => $receipt->method,
+            'sender_reference' => $receipt->sender_reference,
+            'note' => $receipt->note,
+            'status' => $receipt->status,
+            'rejection_reason' => $receipt->rejection_reason,
+            'has_file' => $receipt->file_id !== null,
+            'created_at' => $receipt->created_at->toIso8601String(),
+            'reviewed_at' => $receipt->reviewed_at?->toIso8601String(),
         ];
     }
 }

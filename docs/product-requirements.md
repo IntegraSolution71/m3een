@@ -108,16 +108,17 @@ Full matrix: `docs/roles-and-permissions.md`.
 
 ### 4.5 Payments (students → academy)
 
-| Requirement                                                     | Status          |
-| --------------------------------------------------------------- | --------------- |
-| Modular gateways: Paymob, Fawry, Stripe, PayPal                 | Built (Sandbox) |
-| Encrypted credentials, account verification                     | Built           |
-| Hosted checkout; no card data stored                            | Built           |
-| Signed webhooks, idempotency, retries, audit                    | Built           |
-| Server-side confirmation only; automatic enrollment             | Built           |
-| Refunds, reconciliation, failed transactions, reports, CSV      | Built           |
-| Coupons                                                         | Built           |
-| Manual receipts (InstaPay, wallets), parents paying for a child | Not built       |
+| Requirement                                                 | Status          |
+| ----------------------------------------------------------- | --------------- |
+| Modular gateways: Paymob, Fawry, Stripe, PayPal             | Built (Sandbox) |
+| Encrypted credentials, account verification                 | Built           |
+| Hosted checkout; no card data stored                        | Built           |
+| Signed webhooks, idempotency, retries, audit                | Built           |
+| Server-side confirmation only; automatic enrollment         | Built           |
+| Refunds, reconciliation, failed transactions, reports, CSV  | Built           |
+| Coupons                                                     | Built           |
+| Manual receipts (InstaPay, wallets) with staff review queue | Built           |
+| Parents paying for a child                                  | Not built       |
 
 ### 4.6 Subscriptions (academy → Bedaya)
 

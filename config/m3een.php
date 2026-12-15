@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Payments\Gateways\FawryGateway;
+use App\Modules\Payments\Gateways\ManualTransferGateway;
 use App\Modules\Payments\Gateways\PaymobGateway;
 use App\Modules\Payments\Gateways\PayPalGateway;
 use App\Modules\Payments\Gateways\StripeGateway;
@@ -197,7 +198,13 @@ return [
             'fawry' => FawryGateway::class,
             'stripe' => StripeGateway::class,
             'paypal' => PayPalGateway::class,
+            // InstaPay, mobile wallet or bank transfer, with a receipt that
+            // academy staff approve (Phase 1).
+            'manual' => ManualTransferGateway::class,
         ],
+        // How long an order with a receipt waiting for review stays open.
+        'manual_review_days' => (int) env('M3EEN_MANUAL_REVIEW_DAYS', 14),
+        'receipt_max_kb' => 8192,
         // How long a student has to pay before an order expires (Fawry
         // outlet payments can take a while).
         'order_ttl_hours' => (int) env('M3EEN_ORDER_TTL_HOURS', 48),
@@ -261,6 +268,7 @@ return [
         'types' => [
             'live_scheduled', 'live_changed', 'live_cancelled', 'live_reminder',
             'attempt_graded', 'results_released', 'payment_received', 'refund_completed',
+            'receipt_rejected',
         ],
         // Egypt: no marketing SMS 21:00-09:00 Cairo time, nor on Friday and
         // Saturday. Applied to announcements sent to +20 numbers by SMS.

@@ -7,6 +7,7 @@ use App\Modules\Identity\Models\Membership;
 use App\Modules\Payments\Gateways\GatewayException;
 use App\Modules\Payments\Models\LedgerEntry;
 use App\Modules\Payments\Models\Order;
+use App\Modules\Payments\Models\PaymentReceipt;
 use App\Modules\Payments\Models\PaymentTransaction;
 use App\Modules\Payments\Models\ReconciliationIssue;
 use App\Modules\Payments\Models\Refund;
@@ -37,7 +38,7 @@ class ManageOrderController extends Controller
 
         $filters = $request->validate([
             'status' => ['nullable', 'in:'.implode(',', Order::STATUSES)],
-            'provider' => ['nullable', 'in:paymob,fawry,stripe,paypal'],
+            'provider' => ['nullable', 'in:paymob,fawry,stripe,paypal,manual'],
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -63,6 +64,10 @@ class ManageOrderController extends Controller
             'openRefunds' => Refund::query()->where('status', Refund::REQUESTED)->count(),
             'openIssues' => ReconciliationIssue::query()->whereNull('resolved_at')->count(),
             'canSeeReports' => $this->access->canSeeReports($me),
+            'waitingReceipts' => PaymentReceipt::query()
+                ->where('status', PaymentReceipt::SUBMITTED)
+                ->whereIn('order_id', $this->access->scopeStaffList(Order::query(), $me)->select('id'))
+                ->count(),
         ]);
     }
 

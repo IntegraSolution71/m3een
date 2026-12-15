@@ -25,6 +25,7 @@ use App\Modules\Marketing\Models\MarketingLink;
 use App\Modules\Notifications\Models\Announcement;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Organization\Services\Invitations;
+use App\Modules\Payments\Models\PaymentReceipt;
 use App\Modules\Payments\Services\PaymentRecorder;
 use App\Modules\People\Models\StudentProfile;
 use App\Modules\People\Models\TeacherProfile;
@@ -104,6 +105,7 @@ class CrossTenantWebSweepTest extends TestCase
         'order' => ['orders'],
         'profile' => ['teacher_profiles'],
         'question' => ['questions'],
+        'receipt' => ['payment_receipts'],
         'refund' => ['refunds'],
         'resource' => ['lesson_resources'],
         'role' => ['roles'],
@@ -393,6 +395,9 @@ class CrossTenantWebSweepTest extends TestCase
             $attempt = Attempt::query()->create(['assessment_id' => $exam->id, 'student_membership_id' => $member, 'number' => 1, 'started_at' => now(), 'layout' => [], 'status' => 'graded', 'score' => 1, 'max_score' => 1]);
             $file = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/answer_file/x.pdf", 'purpose' => 'answer_file', 'mime' => 'application/pdf', 'size_bytes' => 1]);
             AttemptAnswer::query()->create(['attempt_id' => $attempt->id, 'question_id' => $fileQuestion->id, 'points' => 3, 'file_id' => $file->id]);
+
+            $receiptFile = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/payment_receipt/x.png", 'purpose' => 'payment_receipt', 'mime' => 'image/png', 'size_bytes' => 1]);
+            PaymentReceipt::query()->create(['order_id' => $paid->id, 'file_id' => $receiptFile->id, 'method' => 'wallet', 'status' => PaymentReceipt::REJECTED, 'rejection_reason' => 'Unreadable']);
 
             $photo = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/teacher_photo/x.png", 'purpose' => 'teacher_photo', 'mime' => 'image/png', 'size_bytes' => 1]);
             TeacherProfile::query()->create(['membership_id' => $ownerId, 'headline' => 'Teacher', 'is_public' => true, 'photo_file_id' => $photo->id]);

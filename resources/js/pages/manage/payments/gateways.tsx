@@ -18,7 +18,7 @@ import { useTrans } from '@/lib/i18n';
 import { check, destroy, update } from '@/routes/manage/payments/gateways';
 
 type Provider = {
-    provider: 'paymob' | 'fawry' | 'stripe' | 'paypal';
+    provider: 'paymob' | 'fawry' | 'stripe' | 'paypal' | 'manual';
     fields: {
         key: string;
         label: string;
@@ -50,6 +50,7 @@ const descriptions: Record<Provider['provider'], string> = {
     fawry: 'Cards, wallets and payment at Fawry outlets, through your own Fawry merchant account.',
     stripe: 'International cards, through your own Stripe account (where Stripe accepts your business).',
     paypal: 'PayPal and cards in USD, EUR or GBP, through your own PayPal business account.',
+    manual: 'Students send money by InstaPay, mobile wallet (Vodafone Cash, etc.) or bank transfer, then upload the receipt. You approve each receipt after checking the money arrived.',
 };
 
 /**
@@ -98,7 +99,7 @@ export default function Gateways({ providers, canManage }: Props) {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 {providerNames[p.provider]}
-                                {p.account && (
+                                {p.account && p.provider !== 'manual' && (
                                     <Badge
                                         variant={
                                             p.account.mode === 'live'
@@ -159,7 +160,7 @@ export default function Gateways({ providers, canManage }: Props) {
                                     </div>
                                 </div>
                             )}
-                            {p.account && (
+                            {p.account && p.provider !== 'manual' && (
                                 <div className="grid gap-1 text-sm">
                                     <span className="font-medium">
                                         {t('Webhook address')}
@@ -205,32 +206,37 @@ export default function Gateways({ providers, canManage }: Props) {
                                     {({ errors, processing }) => (
                                         <>
                                             <div className="grid gap-3 sm:grid-cols-2">
-                                                <Field
-                                                    id={`${p.provider}-mode`}
-                                                    label={t('Mode')}
-                                                    error={errors.mode}
-                                                >
-                                                    <select
+                                                {p.provider !== 'manual' && (
+                                                    <Field
                                                         id={`${p.provider}-mode`}
-                                                        name="mode"
-                                                        defaultValue={
-                                                            p.account?.mode ??
-                                                            'test'
-                                                        }
-                                                        className={selectClass}
+                                                        label={t('Mode')}
+                                                        error={errors.mode}
                                                     >
-                                                        <option value="test">
-                                                            {t(
-                                                                'Test (sandbox, no real money)',
-                                                            )}
-                                                        </option>
-                                                        <option value="live">
-                                                            {t(
-                                                                'Live (real payments)',
-                                                            )}
-                                                        </option>
-                                                    </select>
-                                                </Field>
+                                                        <select
+                                                            id={`${p.provider}-mode`}
+                                                            name="mode"
+                                                            defaultValue={
+                                                                p.account
+                                                                    ?.mode ??
+                                                                'test'
+                                                            }
+                                                            className={
+                                                                selectClass
+                                                            }
+                                                        >
+                                                            <option value="test">
+                                                                {t(
+                                                                    'Test (sandbox, no real money)',
+                                                                )}
+                                                            </option>
+                                                            <option value="live">
+                                                                {t(
+                                                                    'Live (real payments)',
+                                                                )}
+                                                            </option>
+                                                        </select>
+                                                    </Field>
+                                                )}
                                                 <Field
                                                     id={`${p.provider}-label`}
                                                     label={t(

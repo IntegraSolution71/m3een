@@ -5,6 +5,7 @@ namespace App\Modules\Payments\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Payments\Gateways\GatewayException;
 use App\Modules\Payments\Gateways\GatewayRegistry;
+use App\Modules\Payments\Gateways\ManualTransferGateway;
 use App\Modules\Payments\Models\GatewayAccount;
 use App\Modules\Payments\Models\Order;
 use App\Modules\Tenancy\TenantContext;
@@ -71,8 +72,10 @@ class GatewayAccountController extends Controller
         $gateway = $this->gateways->get($provider);
         $account = GatewayAccount::forProvider($provider);
 
+        // Manual transfers have no test mode: every approved receipt is real money.
+        $manual = $provider === ManualTransferGateway::PROVIDER;
         $rules = [
-            'mode' => ['required', 'in:test,live'],
+            'mode' => [$manual ? 'nullable' : 'required', 'in:test,live'],
             'label' => ['nullable', 'string', 'max:100'],
             'is_enabled' => ['boolean'],
             'webhook_secret' => ['nullable', 'string', 'max:300'],
@@ -92,7 +95,7 @@ class GatewayAccountController extends Controller
 
         $account ??= new GatewayAccount(['provider' => $provider]);
         $account->fill([
-            'mode' => $data['mode'],
+            'mode' => $manual ? 'live' : $data['mode'],
             'label' => $data['label'] ?? null,
             'is_enabled' => (bool) ($data['is_enabled'] ?? true),
             'credentials_enc' => $credentials,
