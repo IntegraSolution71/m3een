@@ -2348,5 +2348,13 @@
     "Refunded on :date": "مسترد في :date",
     "Net paid": "صافي المدفوع",
     "Payment reference": "مرجع الدفع",
-    "This is a payment receipt, not a tax invoice.": "هذا إيصال دفع وليس فاتورة ضريبية."
+    "This is a payment receipt, not a tax invoice.": "هذا إيصال دفع وليس فاتورة ضريبية.",
+    "Continue with Google": "المتابعة باستخدام Google",
+    "or": "أو",
+    "The Google sign-in expired. Please try again.": "انتهت صلاحية تسجيل الدخول باستخدام Google. حاول مرة أخرى.",
+    "Google sign-in was cancelled.": "أُلغي تسجيل الدخول باستخدام Google.",
+    "Google did not accept the sign-in. Please try again.": "لم تقبل Google تسجيل الدخول. حاول مرة أخرى.",
+    "Google could not be reached. Please try again.": "تعذر الوصول إلى Google. حاول مرة أخرى.",
+    "Your Google e-mail address is not verified.": "عنوان بريدك في Google غير مؤكَّد.",
+    "This e-mail address is linked to another Google account.": "هذا البريد الإلكتروني مرتبط بحساب Google آخر."
 }

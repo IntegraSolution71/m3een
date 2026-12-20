@@ -1,3 +1,4 @@
+import { GoogleButton } from '@/components/auth/google-button';
 import { Form, Head } from '@inertiajs/react';
 import { selectClass } from '@/components/academy/field';
 import InputError from '@/components/input-error';
@@ -15,13 +16,19 @@ type Props = {
     passwordRules: string;
     /** The academy's school grades: when there are any, sign-up asks. */
     grades?: string[];
+    googleUrl?: string | null;
 };
 
-export default function Register({ passwordRules, grades = [] }: Props) {
+export default function Register({
+    passwordRules,
+    grades = [],
+    googleUrl,
+}: Props) {
     const { t } = useTrans();
     return (
         <>
             <Head title={t('Register')} />
+            <GoogleButton url={googleUrl} />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}

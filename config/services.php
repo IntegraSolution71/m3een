@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // "Continue with Google" (phase 2). One M3een-owned OAuth client; its
+    // redirect URI is https://app.<root domain>/auth/google/callback.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    ],
+
 ];

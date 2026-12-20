@@ -37,6 +37,7 @@ use App\Modules\HelpDesk\Http\Controllers\HelpDeskController;
 use App\Modules\HelpDesk\Http\Controllers\HelpRequestController;
 use App\Modules\Identity\Http\Controllers\ApiTokenController;
 use App\Modules\Identity\Http\Controllers\DashboardController;
+use App\Modules\Identity\Http\Controllers\GoogleSignInController;
 use App\Modules\Identity\Http\Controllers\JoinAcademyController;
 use App\Modules\Integrations\Http\Controllers\WebhookController;
 use App\Modules\Learning\Http\Controllers\BundleSiteController;
@@ -137,6 +138,13 @@ Route::post('webhooks/video', VideoWebhookController::class)
 
 // An academy's own Zoom app sends its events here; signed with that app's
 // secret token. The id names the academy's Zoom connection.
+// "Continue with Google": Google only talks to app.<root>; academy hosts
+// start and finish the flow on their own host (GoogleSignInController).
+Route::middleware(['zone:central', 'guest', 'throttle:20,1'])->group(function () {
+    Route::get('auth/google', [GoogleSignInController::class, 'redirect'])->name('auth.google');
+    Route::get('auth/google/callback', [GoogleSignInController::class, 'callback'])->name('auth.google.callback');
+});
+
 Route::post('webhooks/zoom/{integration}', ZoomWebhookController::class)
     ->whereUuid('integration')
     ->middleware(['zone:central', 'throttle:600,1'])
@@ -302,6 +310,11 @@ Route::middleware('zone:tenant')->group(function () {
         ->where('slug', '[A-Za-z0-9-]{2,40}')
         ->middleware('throttle:120,1')
         ->name('site.go');
+
+    Route::middleware(['guest', 'throttle:20,1'])->group(function () {
+        Route::get('auth/google/start', [GoogleSignInController::class, 'start'])->name('academy.google.start');
+        Route::get('auth/google/complete', [GoogleSignInController::class, 'complete'])->name('academy.google.complete');
+    });
 
     Route::get('auth/handoff', HandoffController::class)
         ->middleware('throttle:20,1')

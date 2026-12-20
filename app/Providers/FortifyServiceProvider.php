@@ -6,6 +6,9 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
 use App\Modules\Branding\Models\AcademySettings;
+use App\Modules\Identity\Services\GoogleSignIn;
+use App\Modules\Identity\Services\GoogleSignInFailed;
+use App\Modules\Tenancy\HostZone;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -85,6 +88,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
+            'googleUrl' => self::googleUrl(),
+            'googleError' => GoogleSignInFailed::messageFor($request->query('google_error')),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
@@ -102,6 +107,7 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::registerView(fn () => Inertia::render('auth/register', [
+            'googleUrl' => self::googleUrl(),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
             // On an academy that teaches by school grade, sign-up asks for it.
             'grades' => app(TenantContext::class)->check() ? AcademySettings::grades() : [],
@@ -110,6 +116,17 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
 
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
+    }
+
+    /** Where "Continue with Google" starts on this host; none on admin.<root>. */
+    private static function googleUrl(): ?string
+    {
+        return match (true) {
+            ! GoogleSignIn::enabled() => null,
+            HostZone::current() === HostZone::Central => '/auth/google',
+            HostZone::current() === HostZone::Tenant => '/auth/google/start',
+            default => null,
+        };
     }
 
     /**
