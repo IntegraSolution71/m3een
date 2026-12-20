@@ -15,7 +15,7 @@ import { useSiteTemplate } from '@/hooks/use-site-template';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, register } from '@/routes';
-import { about, contact, courses, teachers } from '@/routes/site';
+import { about, contact, courses, library, teachers } from '@/routes/site';
 
 /**
  * The academy site's header: logo, main links, language, sign in or the
@@ -36,6 +36,7 @@ export function AcademyHeader() {
             ? { label: 'Categories', href: `${home().url}#categories` }
             : null,
         { label: 'Teachers', href: teachers().url },
+        siteNav?.library ? { label: 'Library', href: library().url } : null,
         hasAbout ? { label: 'About us', href: about().url } : null,
         { label: 'Contact us', href: contact().url },
     ].filter((item) => item !== null);
