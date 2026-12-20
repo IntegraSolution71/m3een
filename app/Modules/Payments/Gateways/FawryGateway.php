@@ -87,7 +87,7 @@ class FawryGateway implements PaymentGateway
         // The init call answers with the checkout address as plain text and
         // refuses `Accept: application/json` with 406 (seen on Fawry staging,
         // 2026-12-20), so this one call accepts anything.
-        $response = $this->send(fn () => $this->http($account)->accept('*/*')->post('/fawrypay-api/api/payments/init', [
+        $response = $this->send(fn () => $this->http($account, accept: '*/*')->post('/fawrypay-api/api/payments/init', [
             'merchantCode' => $merchant,
             'merchantRefNum' => $order->number,
             'customerProfileId' => $profile,
@@ -230,11 +230,12 @@ class FawryGateway implements PaymentGateway
         ]));
     }
 
-    private function http(GatewayAccount $account): PendingRequest
+    private function http(GatewayAccount $account, string $accept = 'application/json'): PendingRequest
     {
         $base = $account->isLive() ? config('m3een.payments.fawry.live_url') : config('m3een.payments.fawry.test_url');
 
-        return Http::baseUrl((string) $base)->acceptJson()->asJson()->timeout(20);
+        // accept() set twice would merge into two values, so it is set once here.
+        return Http::baseUrl((string) $base)->accept($accept)->asJson()->timeout(20);
     }
 
     /** @param  callable(): Response  $call */
