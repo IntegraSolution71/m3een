@@ -73,6 +73,7 @@ class StudentController extends Controller
             ])->values(),
             'filters' => (object) array_filter($filters),
             'deviceLimit' => $this->devices->limit(),
+            'videoWatermark' => (bool) AcademySettings::current()->video_watermark,
             'canSetDeviceLimit' => Gate::allows('settings.manage'),
             'grades' => AcademySettings::grades(),
         ]);

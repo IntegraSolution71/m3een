@@ -41,6 +41,21 @@ class StudentDeviceController extends Controller
         return back()->with('status', 'device-limit-saved');
     }
 
+    /** The moving name-and-e-mail watermark over lesson videos. */
+    public function updateWatermark(Request $request): RedirectResponse
+    {
+        $this->authorize('settings.manage');
+
+        $data = $request->validate(['video_watermark' => ['required', 'boolean']]);
+
+        $settings = AcademySettings::current();
+        $before = (bool) $settings->video_watermark;
+        $settings->forceFill(['video_watermark' => (bool) $data['video_watermark']])->save();
+        $this->audit->record('learning.video_watermark_changed', $settings, before: ['video_watermark' => $before], after: ['video_watermark' => $settings->video_watermark]);
+
+        return back()->with('status', 'video-watermark-saved');
+    }
+
     public function destroy(Request $request, Membership $student, string $device): RedirectResponse
     {
         $me = $this->context->membershipFor($request->user()->id) ?? abort(403);

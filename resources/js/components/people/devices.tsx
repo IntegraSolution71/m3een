@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { MonitorSmartphone, Trash2 } from 'lucide-react';
+import { MonitorSmartphone, Stamp, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { selectClass } from '@/components/academy/field';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { formatDate } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
 import { update as updateLimit } from '@/routes/manage/students/device-limit';
 import { destroy as removeDevice } from '@/routes/manage/students/devices';
+import { update as updateWatermark } from '@/routes/manage/students/video-watermark';
 
 export type Device = {
     id: string;
@@ -76,6 +77,55 @@ export function DeviceLimitSetting({ limit }: { limit: number | null }) {
                 </span>
             )}
         </form>
+    );
+}
+
+/** The moving name-and-e-mail watermark over lesson videos. */
+export function VideoWatermarkSetting({ enabled }: { enabled: boolean }) {
+    const { t } = useTrans();
+    const { flash } = usePage().props;
+    const [busy, setBusy] = useState(false);
+
+    return (
+        <div className="flex flex-wrap items-end gap-2 rounded-xl border p-3 text-sm">
+            <div className="grid flex-1 gap-1">
+                <span className="flex items-center gap-2 font-medium">
+                    <Stamp className="size-4" />
+                    {t('Name on videos')}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                    {t(
+                        'Shows each student’s name and e-mail moving over lesson videos, so a screen recording shows who made it.',
+                    )}
+                </span>
+            </div>
+            <Button
+                size="sm"
+                variant={enabled ? 'outline' : 'default'}
+                disabled={busy}
+                onClick={() =>
+                    router.put(
+                        updateWatermark.url(),
+                        { video_watermark: !enabled },
+                        {
+                            preserveScroll: true,
+                            onStart: () => setBusy(true),
+                            onFinish: () => setBusy(false),
+                        },
+                    )
+                }
+            >
+                {enabled ? t('Turn off') : t('Turn on')}
+            </Button>
+            {flash.status === 'video-watermark-saved' && (
+                <span
+                    role="status"
+                    className="text-green-700 dark:text-green-300"
+                >
+                    {enabled ? t('On.') : t('Off.')}
+                </span>
+            )}
+        </div>
     );
 }
 

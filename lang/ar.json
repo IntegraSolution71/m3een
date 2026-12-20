@@ -2356,5 +2356,13 @@
     "Google did not accept the sign-in. Please try again.": "لم تقبل Google تسجيل الدخول. حاول مرة أخرى.",
     "Google could not be reached. Please try again.": "تعذر الوصول إلى Google. حاول مرة أخرى.",
     "Your Google e-mail address is not verified.": "عنوان بريدك في Google غير مؤكَّد.",
-    "This e-mail address is linked to another Google account.": "هذا البريد الإلكتروني مرتبط بحساب Google آخر."
+    "This e-mail address is linked to another Google account.": "هذا البريد الإلكتروني مرتبط بحساب Google آخر.",
+    "Name on videos": "الاسم على الفيديوهات",
+    "Shows each student’s name and e-mail moving over lesson videos, so a screen recording shows who made it.": "يعرض اسم كل طالب وبريده متحركًا فوق فيديوهات الدروس، حتى يظهر في أي تسجيل للشاشة من قام به.",
+    "Turn off": "إيقاف",
+    "Turn on": "تشغيل",
+    "On.": "مُفعّل.",
+    "Off.": "متوقف.",
+    "Full screen": "ملء الشاشة",
+    "Exit full screen": "الخروج من ملء الشاشة"
 }

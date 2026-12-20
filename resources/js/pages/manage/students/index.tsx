@@ -1,7 +1,10 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Search, Users } from 'lucide-react';
 import { useState } from 'react';
-import { DeviceLimitSetting } from '@/components/people/devices';
+import {
+    DeviceLimitSetting,
+    VideoWatermarkSetting,
+} from '@/components/people/devices';
 import { GradesSetting } from '@/components/people/grades';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -22,6 +25,7 @@ type Props = {
     }[];
     filters: { q?: string };
     deviceLimit: number | null;
+    videoWatermark: boolean;
     canSetDeviceLimit: boolean;
     grades: string[];
 };
@@ -31,6 +35,7 @@ export default function Students({
     students,
     filters,
     deviceLimit,
+    videoWatermark,
     canSetDeviceLimit,
     grades,
 }: Props) {
@@ -69,6 +74,7 @@ export default function Students({
                     <div className="grid gap-3 lg:grid-cols-2">
                         <DeviceLimitSetting limit={deviceLimit} />
                         <GradesSetting grades={grades} />
+                        <VideoWatermarkSetting enabled={videoWatermark} />
                     </div>
                 )}
 
