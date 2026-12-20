@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { OutlineLesson, OutlineSection } from '@/lib/course';
 import { formatBytes } from '@/lib/course';
+import { EmbedFrame } from '@/components/learning/embed-frame';
 import { VideoPlayer } from '@/components/learning/video-player';
 import { useTrans } from '@/lib/i18n';
 import { index as examsIndex, show as examShow } from '@/routes/exams';
@@ -26,7 +27,8 @@ type Props = {
     lesson: {
         id: string;
         title: string;
-        type: 'video' | 'text' | 'file' | 'live' | 'quiz';
+        type: 'video' | 'text' | 'file' | 'live' | 'quiz' | 'embed';
+        embed?: string | null;
         body: string | null;
         duration_seconds: number | null;
         is_preview: boolean;
@@ -140,6 +142,9 @@ export default function LessonPlayer({
                                 </p>
                             )}
                         </div>
+                    )}
+                    {lesson.type === 'embed' && lesson.embed && (
+                        <EmbedFrame src={lesson.embed} title={lesson.title} />
                     )}
                     {lesson.type === 'video' &&
                         (lesson.video?.embed_url ? (

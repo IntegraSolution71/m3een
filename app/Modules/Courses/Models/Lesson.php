@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $title
  * @property string $type
  * @property string|null $body
+ * @property string|null $embed_url
  * @property string|null $media_asset_id
  * @property string|null $file_id
  * @property int $position
@@ -35,10 +36,10 @@ class Lesson extends Model
     use Auditable, BelongsToTenant, HasUuids;
 
     /** Types an academy can create today. */
-    public const array TYPES = ['video', 'text', 'file'];
+    public const array TYPES = ['video', 'text', 'file', 'embed'];
 
     protected $fillable = [
-        'course_id', 'section_id', 'title', 'type', 'body', 'media_asset_id', 'file_id',
+        'course_id', 'section_id', 'title', 'type', 'body', 'media_asset_id', 'file_id', 'embed_url',
         'position', 'is_preview', 'drip_after_days', 'duration_seconds', 'status',
     ];
 

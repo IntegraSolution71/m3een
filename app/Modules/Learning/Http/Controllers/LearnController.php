@@ -15,6 +15,7 @@ use App\Modules\Files\Models\StoredFile;
 use App\Modules\Learning\Models\Enrollment;
 use App\Modules\Learning\Services\DeviceGuard;
 use App\Modules\Learning\Services\Progression;
+use App\Support\Embed\LessonEmbed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -103,6 +104,7 @@ class LearnController extends Controller
             'outline' => $outline,
             'lesson' => [
                 ...$lessonModel->only(['id', 'title', 'type', 'body', 'duration_seconds', 'is_preview', 'status']),
+                'embed' => $lessonModel->type === 'embed' ? LessonEmbed::from($lessonModel->embed_url) : null,
                 'state' => $flat[$index]['state'] ?? 'available',
                 'video' => $lessonModel->media === null ? null : [
                     'status' => $lessonModel->media->status,

@@ -312,5 +312,6 @@
     "notification.help_request.kind": "Help desk messages",
     "notification.help_reply.title": "The academy replied to “:subject”",
     "notification.help_reply.body": "Open the conversation to read the reply (:reference).",
-    "notification.help_reply.kind": "Replies to my messages"
+    "notification.help_reply.kind": "Replies to my messages",
+    "lesson_type.embed": "Embed"
 }

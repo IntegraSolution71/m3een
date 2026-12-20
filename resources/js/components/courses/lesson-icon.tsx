@@ -1,4 +1,5 @@
 import {
+    AppWindow,
     CheckCircle2,
     FileText,
     Lock,
@@ -34,6 +35,8 @@ export function LessonIcon({ lesson }: { lesson: OutlineLesson }) {
             return <Radio className={className} />;
         case 'quiz':
             return <ListChecks className={className} />;
+        case 'embed':
+            return <AppWindow className={className} />;
         default:
             return <FileText className={className} />;
     }

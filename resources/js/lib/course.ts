@@ -50,7 +50,7 @@ export function formatDate(iso: string | null, locale: string): string {
 export type OutlineLesson = {
     id: string;
     title: string;
-    type: 'video' | 'text' | 'file' | 'live' | 'quiz';
+    type: 'video' | 'text' | 'file' | 'live' | 'quiz' | 'embed';
     is_preview: boolean;
     duration_seconds: number | null;
     status: 'draft' | 'published';

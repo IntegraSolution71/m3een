@@ -2364,5 +2364,9 @@
     "On.": "مُفعّل.",
     "Off.": "متوقف.",
     "Full screen": "ملء الشاشة",
-    "Exit full screen": "الخروج من ملء الشاشة"
+    "Exit full screen": "الخروج من ملء الشاشة",
+    "lesson_type.embed": "محتوى مُضمَّن",
+    "Share link": "رابط المشاركة",
+    "Paste the share or embed link from YouTube, Vimeo, Google Docs, Slides, Sheets, Forms or Drive, Microsoft Forms, Canva or Genially. Make sure the item is shared so anyone with the link can view it.": "الصق رابط المشاركة أو التضمين من YouTube أو Vimeo أو مستندات Google أو العروض أو الجداول أو النماذج أو Drive أو Microsoft Forms أو Canva أو Genially. تأكد من مشاركة العنصر بحيث يستطيع أي شخص لديه الرابط عرضه.",
+    "This address cannot be shown in a lesson. Use a share link from one of the listed services.": "لا يمكن عرض هذا الرابط داخل درس. استخدم رابط مشاركة من إحدى الخدمات المذكورة."
 }
