@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureAcademyIsUsable
 {
     public const array ALWAYS_OPEN = [
-        'manage.billing.*', 'manage.support.*', 'manage.support-access.*', 'login', 'login.*', 'logout', 'academy.handoff', 'two-factor.*',
+        'manage.billing.*', 'manage.support.*', 'manage.support-access.*', 'login', 'login.*', 'logout', 'academy.handoff', 'academy.google.*', 'two-factor.*',
         'password.confirm', 'password.confirm.*', 'password.confirmation', 'locale.update',
     ];
 

@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { GoogleButton } from '@/components/auth/google-button';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -15,13 +16,22 @@ import { useTrans } from '@/lib/i18n';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    googleUrl?: string | null;
+    googleError?: string | null;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({
+    status,
+    canResetPassword,
+    googleUrl,
+    googleError,
+}: Props) {
     const { t } = useTrans();
     return (
         <>
             <Head title={t('Log in')} />
+
+            <GoogleButton url={googleUrl} error={googleError} />
 
             <Form
                 {...store.form()}
