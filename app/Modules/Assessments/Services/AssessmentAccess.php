@@ -57,7 +57,7 @@ class AssessmentAccess
      * Reasons: closed, not_open_yet, enroll, access_ended, lesson_locked,
      * no_attempts_left, no_permission.
      */
-    public function cannotStartBecause(?Membership $me, Assessment $assessment, ?Enrollment $enrollment, int $attemptsUsed): ?string
+    public function cannotStartBecause(?Membership $me, Assessment $assessment, ?Enrollment $enrollment, int $attemptsUsed, int $extraAttempts = 0): ?string
     {
         if ($me === null || ! $this->authorizer->allows($me, 'assessments.take')) {
             return 'no_permission';
@@ -84,7 +84,7 @@ class AssessmentAccess
             return 'lesson_locked';
         }
 
-        if ($assessment->attempts_allowed !== null && $attemptsUsed >= $assessment->attempts_allowed) {
+        if ($assessment->attempts_allowed !== null && $attemptsUsed >= $assessment->attempts_allowed + $extraAttempts) {
             return 'no_attempts_left';
         }
 

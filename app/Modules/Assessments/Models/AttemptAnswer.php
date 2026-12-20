@@ -47,6 +47,12 @@ class AttemptAnswer extends Model
         ];
     }
 
+    /** @return BelongsTo<Attempt, $this> */
+    public function attempt(): BelongsTo
+    {
+        return $this->belongsTo(Attempt::class);
+    }
+
     /** @return BelongsTo<Question, $this> */
     public function question(): BelongsTo
     {
