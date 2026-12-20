@@ -6,6 +6,7 @@ use App\Modules\Assessments\Models\Assessment;
 use App\Modules\Assessments\Models\AssessmentQuestion;
 use App\Modules\Assessments\Models\Attempt;
 use App\Modules\Assessments\Models\AttemptAnswer;
+use App\Modules\Assessments\Models\ExtraAttempt;
 use App\Modules\Assessments\Models\Question;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Files\Services\TenantFileStore;
@@ -77,7 +78,8 @@ class AttemptService
             }
 
             $used = $this->attemptsUsed($assessment, $student);
-            if ($assessment->attempts_allowed !== null && $used >= $assessment->attempts_allowed) {
+            $allowed = $this->allowedFor($assessment, $student);
+            if ($allowed !== null && $used >= $allowed) {
                 throw ValidationException::withMessages(['attempt' => __('You have used every attempt for this exam.')]);
             }
 
@@ -197,16 +199,9 @@ class AttemptService
             }
 
             $answers = $locked->answers()->with(['question' => fn ($q) => $q->with('options')])->get();
+            $fullMarks = $this->fullMarksQuestions($locked->assessment_id);
             foreach ($answers as $answer) {
-                $question = $answer->question;
-                $score = $this->checker->score($question, $question->options, $answer->points, $answer->selected_option_ids, $answer->text);
-
-                // An essay or file question left blank needs no grader.
-                if ($score === null && $question->isManual() && trim((string) $answer->text) === '' && $answer->file_id === null) {
-                    $score = 0.0;
-                }
-
-                $answer->forceFill(['auto_score' => $score])->save();
+                $this->mark($answer, in_array($answer->question_id, $fullMarks, true));
             }
 
             $locked->forceFill([
@@ -221,6 +216,55 @@ class AttemptService
 
             return $locked;
         });
+    }
+
+    /**
+     * Sets the automatic score of one answer. A question the staff gave
+     * everyone full marks for (after a regrade) scores its full points.
+     */
+    public function mark(AttemptAnswer $answer, bool $fullMarks = false): void
+    {
+        $question = $answer->question;
+        $score = $fullMarks && ! $question->isManual()
+            ? $answer->points
+            : $this->checker->score($question, $question->options, $answer->points, $answer->selected_option_ids, $answer->text);
+
+        // An essay or file question left blank needs no grader.
+        if ($score === null && $question->isManual() && trim((string) $answer->text) === '' && $answer->file_id === null) {
+            $score = 0.0;
+        }
+
+        $answer->forceFill(['auto_score' => $score])->save();
+    }
+
+    /** @return list<string> question ids the staff gave everyone full marks for in this exam */
+    public function fullMarksQuestions(string $assessmentId): array
+    {
+        return array_values(AssessmentQuestion::query()
+            ->where('assessment_id', $assessmentId)
+            ->where('award_full_marks', true)
+            ->pluck('question_id')
+            ->map(fn ($id): string => (string) $id)
+            ->all());
+    }
+
+    /** Extra attempts staff gave this student at this exam. */
+    public function extraAttempts(Assessment $assessment, Membership $student): int
+    {
+        return ExtraAttempt::query()
+            ->where('assessment_id', $assessment->id)
+            ->where('student_membership_id', $student->id)
+            ->count();
+    }
+
+    /** How many attempts this student may make in all; null means no limit. */
+    public function allowedFor(Assessment $assessment, ?Membership $student): ?int
+    {
+        if ($assessment->attempts_allowed === null) {
+            return null;
+        }
+
+        return $assessment->attempts_allowed + ($student === null ? 0 : $this->extraAttempts($assessment, $student));
     }
 
     /** Hands in an attempt whose time is up. */

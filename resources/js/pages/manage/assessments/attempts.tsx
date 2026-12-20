@@ -6,8 +6,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/datetime';
 import { useTrans } from '@/lib/i18n';
-import { edit, index, release } from '@/routes/manage/assessments';
-import { show } from '@/routes/manage/assessments/attempts';
+import {
+    analysis,
+    csv,
+    edit,
+    index,
+    release,
+} from '@/routes/manage/assessments';
+import { extra, show } from '@/routes/manage/assessments/attempts';
 import { index as courses } from '@/routes/manage/courses';
 
 type Row = AttemptSummary & { name: string | null; email: string | null };
@@ -60,9 +66,31 @@ export default function Attempts({
                             {assessment.title}
                         </Link>
                     </h1>
+                    <div className="ms-auto flex flex-wrap gap-2">
+                        <Button asChild size="sm" variant="outline">
+                            <Link
+                                href={analysis({
+                                    course: course.id,
+                                    assessment: assessment.id,
+                                })}
+                            >
+                                {t('Question analysis')}
+                            </Link>
+                        </Button>
+                        <Button asChild size="sm" variant="outline">
+                            <a
+                                href={csv.url({
+                                    course: course.id,
+                                    assessment: assessment.id,
+                                })}
+                            >
+                                {t('Download CSV')}
+                            </a>
+                        </Button>
+                    </div>
                     {canGrade && assessment.results_release === 'manual' && (
                         <Button
-                            className="ms-auto"
+                            className=""
                             size="sm"
                             variant={
                                 assessment.results_published_at
@@ -93,6 +121,8 @@ export default function Attempts({
                         'results-released':
                             'Results released to students and parents.',
                         'results-withdrawn': 'Results hidden again.',
+                        'extra-attempt':
+                            'The student can now make one more attempt.',
                     }}
                 />
                 {waiting > 0 && (
@@ -188,7 +218,47 @@ export default function Attempts({
                                                 </Badge>
                                             )}
                                         </td>
-                                        <td className="p-2 text-end">
+                                        <td className="flex flex-wrap justify-end gap-2 p-2">
+                                            {canGrade &&
+                                                a.status !== 'in_progress' && (
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        data-test="extra-attempt"
+                                                        onClick={() => {
+                                                            const reason =
+                                                                prompt(
+                                                                    t(
+                                                                        'Give :name one more attempt? Reason (optional):',
+                                                                        {
+                                                                            name:
+                                                                                a.name ??
+                                                                                '',
+                                                                        },
+                                                                    ),
+                                                                );
+                                                            if (
+                                                                reason !== null
+                                                            ) {
+                                                                router.post(
+                                                                    extra.url({
+                                                                        course: course.id,
+                                                                        assessment:
+                                                                            assessment.id,
+                                                                        attempt:
+                                                                            a.id,
+                                                                    }),
+                                                                    { reason },
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                    },
+                                                                );
+                                                            }
+                                                        }}
+                                                    >
+                                                        {t('Extra attempt')}
+                                                    </Button>
+                                                )}
                                             {a.status !== 'in_progress' && (
                                                 <Button
                                                     asChild

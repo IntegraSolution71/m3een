@@ -17,16 +17,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $question_id
  * @property int $position
  * @property float|null $points
+ * @property bool $award_full_marks
  */
 class AssessmentQuestion extends Model
 {
     use BelongsToTenant, HasUuids;
 
-    protected $fillable = ['course_id', 'assessment_id', 'question_id', 'position', 'points'];
+    protected $fillable = ['course_id', 'assessment_id', 'question_id', 'position', 'points', 'award_full_marks'];
 
     protected function casts(): array
     {
-        return ['position' => 'integer', 'points' => 'float'];
+        return ['position' => 'integer', 'points' => 'float', 'award_full_marks' => 'boolean'];
     }
 
     /** @return BelongsTo<Question, $this> */

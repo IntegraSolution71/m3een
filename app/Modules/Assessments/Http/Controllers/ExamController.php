@@ -60,6 +60,7 @@ class ExamController extends Controller
             'course' => $courseModel->only(['id', 'title', 'slug']),
             'assessments' => $assessments->map(fn (Assessment $a) => [
                 ...$this->card($a),
+                'attempts_allowed' => $this->attempts->allowedFor($a, $me),
                 'attempts_used' => $mine->get($a->id)?->count() ?? 0,
                 'best_percent' => $a->resultsReleased()
                     ? $mine->get($a->id)?->where('status', Attempt::GRADED)->max(fn (Attempt $x) => $x->percent())
@@ -86,6 +87,7 @@ class ExamController extends Controller
             'course' => $courseModel->only(['id', 'title', 'slug']),
             'assessment' => [
                 ...$this->card($assessment),
+                'attempts_allowed' => $this->attempts->allowedFor($assessment, $me),
                 'instructions' => $assessment->instructions,
                 'questions_count' => $assessment->items()->count(),
                 'total_points' => $assessment->items()->with('question')->get()->sum(fn ($i) => $i->effectivePoints()),
@@ -96,7 +98,7 @@ class ExamController extends Controller
                 ...($a->status === Attempt::GRADED && $released ? [] : ['score' => null, 'percent' => null, 'passed' => null]),
             ])->values(),
             'openAttemptId' => $open?->id,
-            'cannotStart' => $open !== null ? null : $this->access->cannotStartBecause($me, $assessment, $enrollment, $mine->count()),
+            'cannotStart' => $open !== null ? null : $this->access->cannotStartBecause($me, $assessment, $enrollment, $mine->count(), $me === null ? 0 : $this->attempts->extraAttempts($assessment, $me)),
         ]);
     }
 
@@ -107,7 +109,7 @@ class ExamController extends Controller
 
         $open = $this->attempts->openAttempt($assessment, $me);
         if ($open === null) {
-            $reason = $this->access->cannotStartBecause($me, $assessment, $enrollment, $this->attempts->attemptsUsed($assessment, $me));
+            $reason = $this->access->cannotStartBecause($me, $assessment, $enrollment, $this->attempts->attemptsUsed($assessment, $me), $this->attempts->extraAttempts($assessment, $me));
             abort_if($reason !== null, 403, __('exam.cannot_start.'.$reason));
             $open = $this->attempts->start($assessment, $me);
         }

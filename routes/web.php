@@ -4,6 +4,7 @@ use App\Http\Controllers\LocaleController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Assessments\Http\Controllers\AssessmentController;
 use App\Modules\Assessments\Http\Controllers\ExamController;
+use App\Modules\Assessments\Http\Controllers\ExamReviewController;
 use App\Modules\Assessments\Http\Controllers\GradingController;
 use App\Modules\Assessments\Http\Controllers\PlacementController;
 use App\Modules\Assessments\Http\Controllers\QuestionBankController;
@@ -561,6 +562,10 @@ Route::middleware('zone:tenant')->group(function () {
                         Route::get('courses/{course}/assessments/{assessment}/attempts', [GradingController::class, 'index'])->name('assessments.attempts');
                         Route::get('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'show'])->name('assessments.attempts.show');
                         Route::put('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'grade'])->name('assessments.attempts.grade');
+                        Route::get('courses/{course}/assessments/{assessment}/analysis', [ExamReviewController::class, 'analysis'])->name('assessments.analysis');
+                        Route::get('courses/{course}/assessments/{assessment}/attempts.csv', [ExamReviewController::class, 'csv'])->name('assessments.csv');
+                        Route::put('courses/{course}/assessments/{assessment}/questions/{question}/regrade', [ExamReviewController::class, 'regrade'])->name('assessments.regrade');
+                        Route::post('courses/{course}/assessments/{assessment}/attempts/{attempt}/extra', [ExamReviewController::class, 'extraAttempt'])->name('assessments.attempts.extra');
 
                         Route::post('courses/{course}/banks', [QuestionBankController::class, 'store'])->name('banks.store');
                         Route::get('courses/{course}/banks/{bank}', [QuestionBankController::class, 'show'])->name('banks.show');
