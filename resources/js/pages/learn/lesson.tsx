@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { OutlineLesson, OutlineSection } from '@/lib/course';
 import { formatBytes } from '@/lib/course';
+import { VideoPlayer } from '@/components/learning/video-player';
 import { useTrans } from '@/lib/i18n';
 import { index as examsIndex, show as examShow } from '@/routes/exams';
 import { complete, lesson as lessonRoute } from '@/routes/learn';
@@ -31,7 +32,11 @@ type Props = {
         is_preview: boolean;
         status: string;
         state: string;
-        video: { status: string; embed_url: string | null } | null;
+        video: {
+            status: string;
+            embed_url: string | null;
+            watermark?: string | null;
+        } | null;
         file: { name: string; size_bytes: number; url: string } | null;
         resources: {
             id: string;
@@ -138,16 +143,11 @@ export default function LessonPlayer({
                     )}
                     {lesson.type === 'video' &&
                         (lesson.video?.embed_url ? (
-                            <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-                                <iframe
-                                    src={lesson.video.embed_url}
-                                    title={lesson.title}
-                                    className="absolute inset-0 size-full border-0"
-                                    allow="accelerometer; gyroscope; encrypted-media; picture-in-picture; fullscreen"
-                                    allowFullScreen
-                                    referrerPolicy="strict-origin-when-cross-origin"
-                                />
-                            </div>
+                            <VideoPlayer
+                                src={lesson.video.embed_url}
+                                title={lesson.title}
+                                watermark={lesson.video.watermark}
+                            />
                         ) : (
                             <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl bg-muted text-muted-foreground">
                                 <Loader2 className="size-6 animate-spin" />

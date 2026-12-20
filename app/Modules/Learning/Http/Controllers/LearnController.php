@@ -4,6 +4,7 @@ namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Assessments\Models\Assessment;
+use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Certificates\Models\Certificate;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\Lesson;
@@ -107,6 +108,10 @@ class LearnController extends Controller
                     'status' => $lessonModel->media->status,
                     // Signed for this view; expires after a few hours.
                     'embed_url' => $media->playbackUrl($lessonModel->media),
+                    // Students only: staff previewing a course see the plain player.
+                    'watermark' => ! $staff && AcademySettings::current()->video_watermark
+                        ? $request->user()->name.' · '.$request->user()->email
+                        : null,
                 ],
                 'file' => $lessonModel->file === null ? null : [
                     'name' => $lessonModel->file->original_name,

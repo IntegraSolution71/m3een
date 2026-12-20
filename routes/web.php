@@ -645,6 +645,7 @@ Route::middleware('zone:tenant')->group(function () {
             Route::prefix('manage')->name('manage.')->group(function () {
                 Route::get('students', [StudentController::class, 'index'])->name('students.index');
                 Route::put('students/device-limit', [StudentDeviceController::class, 'updateLimit'])->name('students.device-limit.update');
+                Route::put('students/video-watermark', [StudentDeviceController::class, 'updateWatermark'])->name('students.video-watermark.update');
                 Route::put('students/grades', [GradeLevelController::class, 'update'])->name('students.grades.update');
                 Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
                 Route::get('teacher-profile', [TeacherController::class, 'edit'])->name('teacher-profile.edit');
