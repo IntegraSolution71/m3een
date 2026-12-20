@@ -78,6 +78,16 @@ Run: **Check** (expect: green); **Send test** to your phone; send an announcemen
 (expect: delivered, status moves sent → delivered); send during quiet hours (expect: held, then released by
 `m3een:messages-release`); a student who did not opt in gets nothing.
 
+### 3a. SMS in Egypt (CEQUENS, SMS Misr)
+
+Create: a **CEQUENS** account with an API token and an approved sender name, and an **SMS Misr** account (username,
+password, sender) with a little credit. Connect one at a time (disconnect the other first).
+
+Run for each: **Save** (SMS Misr: expect green, it reads the balance; CEQUENS: saved only); **Send test** to your
+phone in English and in Arabic (expect: both arrive and Arabic is readable); a wrong password or token (expect: a clear
+error). Confirm the request fields listed in [sms-providers-egypt.md](sms-providers-egypt.md), which come from public
+references and are not yet checked.
+
 ## 4. WhatsApp (Meta Cloud API)
 
 Create: **a Meta developer account and a Meta Business portfolio**, a **Business app with the WhatsApp product**, a

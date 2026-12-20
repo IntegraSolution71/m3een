@@ -742,7 +742,7 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::put('marketing/announcement', [MarketingController::class, 'updateAnnouncement'])->name('marketing.announcement.update');
 
                 Route::get('messaging', [MessagingController::class, 'index'])->name('messaging.index');
-                Route::whereIn('provider', ['twilio', 'whatsapp'])->group(function () {
+                Route::whereIn('provider', ['twilio', 'cequens', 'smsmisr', 'whatsapp'])->group(function () {
                     Route::put('messaging/{provider}', [MessagingController::class, 'update'])->middleware('password.confirm')->name('messaging.update');
                     Route::post('messaging/{provider}/check', [MessagingController::class, 'check'])->middleware('throttle:10,1')->name('messaging.check');
                     Route::put('messaging/{provider}/enabled', [MessagingController::class, 'enabled'])->name('messaging.enabled');
