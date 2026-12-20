@@ -19,6 +19,8 @@ use App\Modules\Courses\Models\Bundle;
 use App\Modules\Courses\Models\BundleItem;
 use App\Modules\Courses\Models\CourseCategory;
 use App\Modules\Files\Models\StoredFile;
+use App\Modules\HelpDesk\Models\HelpRequest;
+use App\Modules\HelpDesk\Models\HelpRequestMessage;
 use App\Modules\Identity\Models\GuardianLink;
 use App\Modules\Identity\Models\Role;
 use App\Modules\Integrations\Models\WebhookDelivery;
@@ -101,6 +103,7 @@ class CrossTenantWebSweepTest extends TestCase
         'enrollment' => ['enrollments'],
         'file' => ['files'],
         'grant' => ['support_access_grants'],
+        'help' => ['help_requests'],
         'id' => ['course_categories', 'subjects'],
         'instructor' => ['course_instructors', 'memberships'],
         'invitation' => ['academy_invitations'],
@@ -419,6 +422,8 @@ class CrossTenantWebSweepTest extends TestCase
             CourseReview::query()->create(['course_id' => $course->id, 'student_membership_id' => $member, 'rating' => 4, 'body' => 'Good']);
             $asked = LessonQuestion::query()->create(['course_id' => $course->id, 'lesson_id' => $course->lessons()->value('id'), 'author_membership_id' => $member, 'body' => 'Why?']);
             LessonAnswer::query()->create(['question_id' => $asked->id, 'author_membership_id' => $ownerId, 'body' => 'Because.', 'by_staff' => true]);
+            $help = HelpRequest::query()->create(['reference' => 'H-'.strtoupper(substr($tenant->slug, 0, 6)), 'membership_id' => $member, 'name' => 'S', 'email' => 's@example.com', 'category' => 'other', 'subject' => 'Help', 'token_hashes' => hash('sha256', $tenant->id), 'last_message_at' => now()]);
+            HelpRequestMessage::query()->create(['help_request_id' => $help->id, 'author_membership_id' => $member, 'body' => 'Please help']);
 
             $receiptFile = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/payment_receipt/x.png", 'purpose' => 'payment_receipt', 'mime' => 'image/png', 'size_bytes' => 1]);
             PaymentReceipt::query()->create(['order_id' => $paid->id, 'file_id' => $receiptFile->id, 'method' => 'wallet', 'status' => PaymentReceipt::REJECTED, 'rejection_reason' => 'Unreadable']);
