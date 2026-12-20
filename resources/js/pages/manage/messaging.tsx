@@ -1,5 +1,6 @@
 import { Form, Head, router, usePage } from '@inertiajs/react';
 import { CheckCircle2, Copy, XCircle } from 'lucide-react';
+import { useState } from 'react';
 import { Field } from '@/components/academy/field';
 import { Cell, Flash, Section, Table, When } from '@/components/admin/ui';
 import InputError from '@/components/input-error';
@@ -27,6 +28,7 @@ type Account = {
     webhook_url: string;
     settings: Record<string, string | null>;
     account_sid: string | null;
+    username: string | null;
     verify_token: string | null;
     has_secret: boolean;
     has_app_secret: boolean;
@@ -34,6 +36,8 @@ type Account = {
 
 type Props = {
     twilio: Account | null;
+    cequens: Account | null;
+    smsmisr: Account | null;
     whatsapp: Account | null;
     counts: { channel: string; status: string; count: number }[];
     recent: {
@@ -46,6 +50,14 @@ type Props = {
         not_before: string | null;
         created_at: string;
     }[];
+};
+
+type SmsProvider = 'twilio' | 'cequens' | 'smsmisr';
+
+const SMS_NAMES: Record<SmsProvider, string> = {
+    twilio: 'Twilio',
+    cequens: 'CEQUENS',
+    smsmisr: 'SMS Misr',
 };
 
 const flash = {
@@ -87,7 +99,7 @@ function Actions({
     provider,
     account,
 }: {
-    provider: 'twilio' | 'whatsapp';
+    provider: SmsProvider | 'whatsapp';
     account: Account;
 }) {
     const { t } = useTrans();
@@ -137,9 +149,26 @@ function Actions({
     );
 }
 
-/** The academy's own SMS (Twilio) and WhatsApp (Meta) accounts. */
-export default function Messaging({ twilio, whatsapp, counts, recent }: Props) {
+/** The academy's own SMS (Twilio, CEQUENS or SMS Misr) and WhatsApp (Meta) accounts. */
+export default function Messaging({
+    twilio,
+    cequens,
+    smsmisr,
+    whatsapp,
+    counts,
+    recent,
+}: Props) {
     const { t } = useTrans();
+    const { errors: pageErrors } = usePage().props as {
+        errors: Record<string, string>;
+    };
+    const accounts = { twilio, cequens, smsmisr };
+    const connectedSms = (Object.keys(accounts) as SmsProvider[]).find(
+        (p) => accounts[p] !== null,
+    );
+    const [chosenSms, setSmsProvider] = useState<SmsProvider>('cequens');
+    const smsProvider = connectedSms ?? chosenSms;
+    const smsAccount = connectedSms ? accounts[connectedSms] : null;
     const [copied, copy] = useClipboard();
     const opts = { preserveScroll: true };
     const sum = (channel: string, statuses: string[]) =>
@@ -174,104 +203,312 @@ export default function Messaging({ twilio, whatsapp, counts, recent }: Props) {
                 <Flash messages={flash} />
 
                 <Section
-                    title={t('SMS (Twilio)')}
+                    title={t('SMS')}
                     description={t(
-                        'In Egypt, a sender name must be registered with the mobile networks first (about three weeks through Twilio). Marketing SMS (announcements) are held between 9 PM and 9 AM Cairo time and on Fridays and Saturdays.',
+                        'Connect one SMS provider. In Egypt, a sender name must be registered with the mobile networks first, through your provider. Marketing SMS (announcements) are held between 9 PM and 9 AM Cairo time and on Fridays and Saturdays.',
                     )}
                 >
                     <div className="grid gap-4">
-                        {twilio && <StatusLine account={twilio} />}
-                        <Form
-                            {...update.form('twilio')}
-                            options={opts}
-                            className="grid gap-3 md:grid-cols-2"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <Field
-                                        id="account_sid"
-                                        label={t('Account SID')}
-                                        error={errors.account_sid}
-                                    >
-                                        <Input
-                                            id="account_sid"
-                                            name="account_sid"
-                                            dir="ltr"
-                                            autoComplete="off"
-                                            defaultValue={
-                                                twilio?.account_sid ?? ''
-                                            }
-                                            required
-                                        />
-                                    </Field>
-                                    <Field
-                                        id="auth_token"
-                                        label={t('Auth token')}
-                                        error={errors.auth_token}
-                                        hint={
-                                            twilio?.has_secret
-                                                ? t(
-                                                      'Saved. Leave empty to keep it.',
-                                                  )
-                                                : undefined
-                                        }
-                                    >
-                                        <Input
-                                            id="auth_token"
-                                            name="auth_token"
-                                            type="password"
-                                            dir="ltr"
-                                            autoComplete="off"
-                                            required={!twilio}
-                                        />
-                                    </Field>
-                                    <Field
-                                        id="sender"
-                                        label={t('Sender name or number')}
-                                        error={errors.sender}
-                                        hint={t(
-                                            'Up to 11 letters and numbers, or a Twilio number like +12025550123.',
-                                        )}
-                                    >
-                                        <Input
-                                            id="sender"
-                                            name="sender"
-                                            dir="ltr"
-                                            defaultValue={
-                                                twilio?.settings.sender ?? ''
-                                            }
-                                        />
-                                    </Field>
-                                    <Field
-                                        id="messaging_service_sid"
-                                        label={t(
-                                            'Messaging service SID (optional)',
-                                        )}
-                                        error={errors.messaging_service_sid}
-                                    >
-                                        <Input
-                                            id="messaging_service_sid"
-                                            name="messaging_service_sid"
-                                            dir="ltr"
-                                            defaultValue={
-                                                twilio?.settings
-                                                    .messaging_service_sid ?? ''
-                                            }
-                                        />
-                                    </Field>
-                                    <div className="md:col-span-2">
+                        {connectedSms ? (
+                            <p className="text-sm">
+                                {t('Provider: :name', {
+                                    name: SMS_NAMES[connectedSms],
+                                })}
+                            </p>
+                        ) : (
+                            <div
+                                className="flex flex-wrap gap-2"
+                                role="radiogroup"
+                                aria-label={t('SMS provider')}
+                            >
+                                {(Object.keys(SMS_NAMES) as SmsProvider[]).map(
+                                    (p) => (
                                         <Button
-                                            type="submit"
-                                            disabled={processing}
+                                            key={p}
+                                            type="button"
+                                            role="radio"
+                                            aria-checked={smsProvider === p}
+                                            variant={
+                                                smsProvider === p
+                                                    ? 'default'
+                                                    : 'outline'
+                                            }
+                                            onClick={() => setSmsProvider(p)}
                                         >
-                                            {t('Save and test')}
+                                            {SMS_NAMES[p]}
                                         </Button>
-                                    </div>
-                                </>
-                            )}
-                        </Form>
-                        {twilio && (
-                            <Actions provider="twilio" account={twilio} />
+                                    ),
+                                )}
+                            </div>
+                        )}
+                        <InputError message={pageErrors.provider} />
+                        {smsAccount && <StatusLine account={smsAccount} />}
+                        {smsProvider === 'twilio' && (
+                            <Form
+                                {...update.form('twilio')}
+                                options={opts}
+                                className="grid gap-3 md:grid-cols-2"
+                            >
+                                {({ errors, processing }) => (
+                                    <>
+                                        <Field
+                                            id="account_sid"
+                                            label={t('Account SID')}
+                                            error={errors.account_sid}
+                                        >
+                                            <Input
+                                                id="account_sid"
+                                                name="account_sid"
+                                                dir="ltr"
+                                                autoComplete="off"
+                                                defaultValue={
+                                                    twilio?.account_sid ?? ''
+                                                }
+                                                required
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="auth_token"
+                                            label={t('Auth token')}
+                                            error={errors.auth_token}
+                                            hint={
+                                                twilio?.has_secret
+                                                    ? t(
+                                                          'Saved. Leave empty to keep it.',
+                                                      )
+                                                    : undefined
+                                            }
+                                        >
+                                            <Input
+                                                id="auth_token"
+                                                name="auth_token"
+                                                type="password"
+                                                dir="ltr"
+                                                autoComplete="off"
+                                                required={!twilio}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="sender"
+                                            label={t('Sender name or number')}
+                                            error={errors.sender}
+                                            hint={t(
+                                                'Up to 11 letters and numbers, or a Twilio number like +12025550123.',
+                                            )}
+                                        >
+                                            <Input
+                                                id="sender"
+                                                name="sender"
+                                                dir="ltr"
+                                                defaultValue={
+                                                    twilio?.settings.sender ??
+                                                    ''
+                                                }
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="messaging_service_sid"
+                                            label={t(
+                                                'Messaging service SID (optional)',
+                                            )}
+                                            error={errors.messaging_service_sid}
+                                        >
+                                            <Input
+                                                id="messaging_service_sid"
+                                                name="messaging_service_sid"
+                                                dir="ltr"
+                                                defaultValue={
+                                                    twilio?.settings
+                                                        .messaging_service_sid ??
+                                                    ''
+                                                }
+                                            />
+                                        </Field>
+                                        <div className="md:col-span-2">
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                {t('Save and test')}
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                        {smsProvider === 'cequens' && (
+                            <Form
+                                {...update.form('cequens')}
+                                options={opts}
+                                className="grid gap-3 md:grid-cols-2"
+                            >
+                                {({ errors, processing }) => (
+                                    <>
+                                        <Field
+                                            id="api_token"
+                                            label={t('API token')}
+                                            error={errors.api_token}
+                                            hint={
+                                                cequens?.has_secret
+                                                    ? t(
+                                                          'Saved. Leave empty to keep it.',
+                                                      )
+                                                    : t(
+                                                          'From the CEQUENS console, under API tokens.',
+                                                      )
+                                            }
+                                        >
+                                            <Input
+                                                id="api_token"
+                                                name="api_token"
+                                                type="password"
+                                                dir="ltr"
+                                                autoComplete="off"
+                                                required={!cequens}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="sender"
+                                            label={t('Sender name')}
+                                            error={errors.sender}
+                                            hint={t(
+                                                'The sender name CEQUENS approved for you, up to 11 characters.',
+                                            )}
+                                        >
+                                            <Input
+                                                id="sender"
+                                                name="sender"
+                                                dir="ltr"
+                                                maxLength={11}
+                                                defaultValue={
+                                                    cequens?.settings.sender ??
+                                                    ''
+                                                }
+                                                required
+                                            />
+                                        </Field>
+                                        <p className="text-sm text-muted-foreground md:col-span-2">
+                                            {t(
+                                                'CEQUENS has no way to check a token without sending, so use "Send me a test" after saving.',
+                                            )}
+                                        </p>
+                                        <div className="md:col-span-2">
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                {t('Save')}
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                        {smsProvider === 'smsmisr' && (
+                            <Form
+                                {...update.form('smsmisr')}
+                                options={opts}
+                                className="grid gap-3 md:grid-cols-2"
+                            >
+                                {({ errors, processing }) => (
+                                    <>
+                                        <Field
+                                            id="username"
+                                            label={t('Username')}
+                                            error={errors.username}
+                                        >
+                                            <Input
+                                                id="username"
+                                                name="username"
+                                                dir="ltr"
+                                                autoComplete="off"
+                                                defaultValue={
+                                                    smsmisr?.username ?? ''
+                                                }
+                                                required
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="password"
+                                            label={t('Password')}
+                                            error={errors.password}
+                                            hint={
+                                                smsmisr?.has_secret
+                                                    ? t(
+                                                          'Saved. Leave empty to keep it.',
+                                                      )
+                                                    : undefined
+                                            }
+                                        >
+                                            <Input
+                                                id="password"
+                                                name="password"
+                                                type="password"
+                                                dir="ltr"
+                                                autoComplete="new-password"
+                                                required={!smsmisr}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="sender"
+                                            label={t('Sender')}
+                                            error={errors.sender}
+                                            hint={t(
+                                                'The sender name or sender token SMS Misr gave you.',
+                                            )}
+                                        >
+                                            <Input
+                                                id="sender"
+                                                name="sender"
+                                                dir="ltr"
+                                                defaultValue={
+                                                    smsmisr?.settings.sender ??
+                                                    ''
+                                                }
+                                                required
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="environment"
+                                            label={t('Mode')}
+                                            error={errors.environment}
+                                        >
+                                            <select
+                                                id="environment"
+                                                name="environment"
+                                                defaultValue={String(
+                                                    smsmisr?.settings
+                                                        .environment ?? '1',
+                                                )}
+                                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                            >
+                                                <option value="1">
+                                                    {t('Live')}
+                                                </option>
+                                                <option value="2">
+                                                    {t(
+                                                        'Test (no real messages)',
+                                                    )}
+                                                </option>
+                                            </select>
+                                        </Field>
+                                        <div className="md:col-span-2">
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                {t('Save and test')}
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                        {connectedSms && smsAccount && (
+                            <Actions
+                                provider={connectedSms}
+                                account={smsAccount}
+                            />
                         )}
                     </div>
                 </Section>

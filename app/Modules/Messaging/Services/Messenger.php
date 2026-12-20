@@ -36,7 +36,7 @@ class Messenger
         }
 
         $channels = array_filter([
-            'sms' => $this->account('twilio'),
+            'sms' => $this->smsAccount(),
             'whatsapp' => $this->account('whatsapp'),
         ]);
         if ($channels === []) {
@@ -69,6 +69,18 @@ class Messenger
         }
 
         return $queued;
+    }
+
+    /** The academy's one connected SMS provider (Twilio, CEQUENS or SMS Misr). */
+    private function smsAccount(): ?IntegrationAccount
+    {
+        foreach (ChannelRegistry::SMS_PROVIDERS as $provider) {
+            if (($account = $this->account($provider)) !== null) {
+                return $account;
+            }
+        }
+
+        return null;
     }
 
     private function account(string $provider): ?IntegrationAccount

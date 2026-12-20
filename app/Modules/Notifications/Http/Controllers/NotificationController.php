@@ -5,6 +5,7 @@ namespace App\Modules\Notifications\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Live\Models\IntegrationAccount;
+use App\Modules\Messaging\Channels\ChannelRegistry;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Notifications\Models\NotificationPreference;
 use App\Modules\Tenancy\TenantContext;
@@ -49,9 +50,9 @@ class NotificationController extends Controller
                 'phone' => $request->user()->phone,
             ],
             // SMS and WhatsApp are offered only where the academy connected them.
-            'channels' => IntegrationAccount::query()->whereIn('provider', ['twilio', 'whatsapp'])
+            'channels' => IntegrationAccount::query()->whereIn('provider', array_keys(ChannelRegistry::PROVIDERS))
                 ->where('status', 'active')->where('is_enabled', true)->pluck('provider')
-                ->map(fn ($p) => $p === 'twilio' ? 'sms' : 'whatsapp')->values(),
+                ->map(fn ($p) => ChannelRegistry::PROVIDERS[$p])->unique()->values(),
             'types' => Notification::TYPES,
         ]);
     }

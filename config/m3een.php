@@ -260,6 +260,9 @@ return [
     */
     'messaging' => [
         'twilio_url' => env('M3EEN_TWILIO_URL', 'https://api.twilio.com'),
+        // Egyptian SMS providers (phase 2); both unverified against real accounts.
+        'cequens_url' => env('M3EEN_CEQUENS_URL', 'https://apis.cequens.com'),
+        'smsmisr_url' => env('M3EEN_SMSMISR_URL', 'https://smsmisr.com/api'),
         'whatsapp_url' => env('M3EEN_WHATSAPP_URL', 'https://graph.facebook.com'),
         // Unverified default; set to the Graph API version the academy's Meta app uses.
         'whatsapp_graph_version' => env('M3EEN_WHATSAPP_GRAPH_VERSION', 'v23.0'),

@@ -19,8 +19,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * /manage/messaging (settings.manage): the academy's own Twilio (SMS) and
- * WhatsApp Cloud API accounts, a test message, and the delivery log.
+ * /manage/messaging (settings.manage): the academy's own SMS account (one
+ * of Twilio, CEQUENS or SMS Misr) and WhatsApp Cloud API account, a test
+ * message, and the delivery log.
  *
  * Secrets are write-only: the page shows whether they are set, never their
  * values. The WhatsApp verify token is made here and shown, since it must
@@ -28,6 +29,9 @@ use Inertia\Response;
  */
 class MessagingController extends Controller
 {
+    /** The write-only secret of each provider. */
+    private const array SECRETS = ['twilio' => 'auth_token', 'cequens' => 'api_token', 'smsmisr' => 'password', 'whatsapp' => 'access_token'];
+
     public function __construct(
         private readonly TenantContext $context,
         private readonly ChannelRegistry $registry,
@@ -50,14 +54,17 @@ class MessagingController extends Controller
                 'webhook_url' => $a->messagingWebhookUrl(),
                 'settings' => $a->settings,
                 'account_sid' => $provider === 'twilio' ? ($a->credentials_enc['account_sid'] ?? null) : null,
+                'username' => $provider === 'smsmisr' ? ($a->credentials_enc['username'] ?? null) : null,
                 'verify_token' => $provider === 'whatsapp' ? ($a->credentials_enc['verify_token'] ?? null) : null,
-                'has_secret' => $provider === 'twilio' ? ! empty($a->credentials_enc['auth_token']) : ! empty($a->credentials_enc['access_token']),
+                'has_secret' => ! empty($a->credentials_enc[self::SECRETS[$provider]] ?? null),
                 'has_app_secret' => $provider === 'whatsapp' && ! empty($a->credentials_enc['app_secret']),
             ];
         };
 
         return Inertia::render('manage/messaging', [
             'twilio' => $show('twilio'),
+            'cequens' => $show('cequens'),
+            'smsmisr' => $show('smsmisr'),
             'whatsapp' => $show('whatsapp'),
             'counts' => MessageDelivery::query()->where('created_at', '>=', now()->subDays(30))
                 ->selectRaw('channel, status, count(*) AS n')->groupBy('channel', 'status')->toBase()->get()
@@ -86,7 +93,34 @@ class MessagingController extends Controller
         abort_unless(Gate::allows('settings.manage'), 403);
         $account = IntegrationAccount::forProvider($provider);
 
-        if ($provider === 'twilio') {
+        // One SMS provider at a time, so a member never gets the same text twice.
+        if ($account === null && ChannelRegistry::PROVIDERS[$provider] === 'sms') {
+            $other = IntegrationAccount::query()->whereIn('provider', ChannelRegistry::SMS_PROVIDERS)->value('provider');
+            if ($other !== null) {
+                throw ValidationException::withMessages(['provider' => __('Disconnect the SMS provider you use now first.')]);
+            }
+        }
+
+        if ($provider === 'cequens') {
+            $data = $request->validate([
+                'api_token' => [$account === null ? 'required' : 'nullable', 'string', 'max:2000'],
+                'sender' => ['required', 'string', 'max:11', 'regex:/^[A-Za-z0-9 .\-]{1,11}$/'],
+            ]);
+            $credentials = ['api_token' => ($data['api_token'] ?? null) ?: ($account->credentials_enc['api_token'] ?? '')];
+            $settings = ['sender' => $data['sender']];
+        } elseif ($provider === 'smsmisr') {
+            $data = $request->validate([
+                'username' => ['required', 'string', 'max:100'],
+                'password' => [$account === null ? 'required' : 'nullable', 'string', 'max:200'],
+                'sender' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9 .\-]{1,100}$/'],
+                'environment' => ['required', 'integer', 'in:1,2'],
+            ]);
+            $credentials = [
+                'username' => $data['username'],
+                'password' => ($data['password'] ?? null) ?: ($account->credentials_enc['password'] ?? ''),
+            ];
+            $settings = ['sender' => $data['sender'], 'environment' => (int) $data['environment']];
+        } elseif ($provider === 'twilio') {
             $data = $request->validate([
                 'account_sid' => ['required', 'string', 'regex:/^AC[0-9a-f]{32}$/'],
                 'auth_token' => [$account === null ? 'required' : 'nullable', 'string', 'max:100'],
