@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $currency
  * @property string $status
  * @property int|null $access_days
+ * @property bool $renews
  * @property CarbonImmutable|null $published_at
  */
 class Bundle extends Model
@@ -33,13 +34,13 @@ class Bundle extends Model
 
     public const array STATUSES = ['draft', 'published', 'archived'];
 
-    protected $fillable = ['slug', 'title', 'description', 'price_minor', 'currency', 'status', 'access_days', 'published_at'];
+    protected $fillable = ['slug', 'title', 'description', 'price_minor', 'currency', 'status', 'access_days', 'renews', 'published_at'];
 
     protected $attributes = ['status' => 'draft', 'price_minor' => 0, 'currency' => 'EGP'];
 
     protected function casts(): array
     {
-        return ['price_minor' => 'integer', 'access_days' => 'integer', 'published_at' => 'datetime'];
+        return ['price_minor' => 'integer', 'access_days' => 'integer', 'renews' => 'boolean', 'published_at' => 'datetime'];
     }
 
     /** @return BelongsToMany<Course, $this> */

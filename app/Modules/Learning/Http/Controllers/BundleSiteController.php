@@ -32,17 +32,19 @@ class BundleSiteController extends Controller
         app(PageViews::class)->record($request, 'bundle', $bundle->id);
         $courses = $bundle->courses()->withCount(['lessons' => fn ($q) => $q->where('status', 'published')])->get();
 
+        $paidUntil = $me !== null && $bundle->renews ? app(BundleEnrollment::class)->paidUntil($bundle, $me) : null;
         $enrolled = $me !== null && Enrollment::query()
             ->where('student_membership_id', $me->id)
             ->where('bundle_id', $bundle->id)
             ->whereIn('status', [Enrollment::STATUS_ACTIVE, Enrollment::STATUS_COMPLETED])
+            ->when($bundle->renews, fn ($q) => $q->where('expires_at', '>', now()))
             ->exists();
 
         $separate = $courses->sum('price_minor');
 
         return Inertia::render('site/bundle', [
             'bundle' => [
-                ...$bundle->only(['id', 'slug', 'title', 'description', 'price_minor', 'currency', 'access_days']),
+                ...$bundle->only(['id', 'slug', 'title', 'description', 'price_minor', 'currency', 'access_days', 'renews']),
                 'is_free' => $bundle->isFree(),
                 // What the courses cost separately, when they share the bundle's currency.
                 'separate_minor' => $courses->every(fn (Course $c) => $c->currency === $bundle->currency) ? $separate : null,
@@ -61,6 +63,11 @@ class BundleSiteController extends Controller
                 'category' => null,
             ])->values(),
             'enrolled' => $enrolled,
+            // Memberships: when the paid time ends, and whether the student may pay the next period now.
+            'membership' => $bundle->renews ? [
+                'paid_until' => $paidUntil?->toIso8601String(),
+                'can_renew' => $me === null || app(BundleEnrollment::class)->canRenew($bundle, $me),
+            ] : null,
             'paymentOptions' => $bundle->isFree() ? [] : app(CheckoutService::class)->accountsFor($bundle->currency)->pluck('provider')->values(),
             // A parent can buy for a linked child.
             'buyFor' => $bundle->isFree() ? [] : app(Guardians::class)->childrenForBuying($request->user()?->id),

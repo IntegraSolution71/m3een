@@ -31,7 +31,7 @@ class Notification extends Model
         'live_recording', 'attempt_graded', 'results_released', 'payment_received', 'refund_completed',
         'billing_invoice', 'billing_payment', 'billing_payment_failed', 'billing_past_due', 'billing_read_only', 'billing_suspended',
         'support_reply', 'support_access_requested', 'receipt_submitted', 'parent_linked', 'receipt_rejected',
-        'lesson_question', 'lesson_answer',
+        'lesson_question', 'lesson_answer', 'membership_ending',
     ];
 
     protected $fillable = ['membership_id', 'type', 'data', 'url', 'read_at', 'emailed_at'];

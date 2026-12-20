@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $status
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable|null $expires_at
+ * @property CarbonImmutable|null $renewal_reminded_at
  * @property CarbonImmutable|null $completed_at
  * @property int $progress_percent
  * @property string|null $last_lesson_id
@@ -50,7 +51,7 @@ class Enrollment extends Model
 
     protected $fillable = [
         'student_membership_id', 'course_id', 'bundle_id', 'source', 'order_id', 'enrolled_by', 'status',
-        'starts_at', 'expires_at', 'completed_at', 'progress_percent', 'last_lesson_id', 'last_activity_at',
+        'starts_at', 'expires_at', 'completed_at', 'progress_percent', 'last_lesson_id', 'last_activity_at', 'renewal_reminded_at',
     ];
 
     protected $attributes = [
@@ -63,6 +64,7 @@ class Enrollment extends Model
         return [
             'starts_at' => 'datetime',
             'expires_at' => 'datetime',
+            'renewal_reminded_at' => 'datetime',
             'completed_at' => 'datetime',
             'last_activity_at' => 'datetime',
             'progress_percent' => 'integer',

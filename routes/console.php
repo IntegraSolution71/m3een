@@ -12,6 +12,9 @@ Artisan::command('inspire', function () {
 // Custom domains waiting for DNS or a certificate.
 Schedule::command('m3een:domains-check')->everyFiveMinutes()->withoutOverlapping();
 
+// Monthly memberships ending within three days.
+Schedule::command('m3een:membership-reminders')->dailyAt('09:00')->withoutOverlapping();
+
 // Live sessions starting within the hour.
 Schedule::command('m3een:live-reminders')->everyFiveMinutes()->withoutOverlapping();
 

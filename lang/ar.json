@@ -2172,5 +2172,16 @@
     "Answer in the lesson": "أجب في الدرس",
     ":count replies": ":count ردود",
     "All questions": "كل الأسئلة",
-    "Answered questions stay for other students.": "الأسئلة التي أُجيب عنها تبقى لبقية الطلاب."
+    "Answered questions stay for other students.": "الأسئلة التي أُجيب عنها تبقى لبقية الطلاب.",
+    "notification.membership_ending.title": "اشتراكك في «:bundle» ينتهي في :date",
+    "notification.membership_ending.body": "جدّد الآن لتستمر في الوصول دون انقطاع.",
+    "notification.membership_ending.kind": "تذكيرات تجديد الاشتراك",
+    "Sell as a monthly membership": "بيع كاشتراك شهري",
+    "per month": "شهريًا",
+    "every :days days": "كل :days يومًا",
+    "Your membership is paid until :date.": "اشتراكك مدفوع حتى :date.",
+    "Your membership ended on :date.": "انتهى اشتراكك في :date.",
+    "Renew now": "جدّد الآن",
+    "A monthly membership needs a price.": "الاشتراك الشهري يحتاج إلى سعر.",
+    "Students pay the price for each access period above (for example 30 days). They can renew in the last week of a period, and the new period starts when the current one ends. They get a reminder three days before the end.": "يدفع الطالب السعر عن كل فترة وصول محددة أعلاه (مثلًا 30 يومًا). يمكنه التجديد في الأسبوع الأخير من الفترة، وتبدأ الفترة الجديدة عند انتهاء الحالية. يصله تذكير قبل الانتهاء بثلاثة أيام."
 }
