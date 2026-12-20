@@ -371,6 +371,7 @@ Route::middleware('zone:tenant')->group(function () {
             Route::whereUuid('order')->group(function () {
                 Route::get('orders', [MyOrdersController::class, 'index'])->name('orders.index');
                 Route::get('orders/{order}', [MyOrdersController::class, 'show'])->name('orders.show');
+                Route::get('orders/{order}/print', [MyOrdersController::class, 'printable'])->name('orders.print');
                 Route::get('orders/{order}/return', [MyOrdersController::class, 'returned'])
                     ->middleware('throttle:30,1')
                     ->name('orders.return');
@@ -442,6 +443,7 @@ Route::middleware('zone:tenant')->group(function () {
                         ->middleware('throttle:30,1')
                         ->name('payments.receipts.reject');
                     Route::get('orders/{order}', [ManageOrderController::class, 'show'])->name('orders.show');
+                    Route::get('orders/{order}/print', [ManageOrderController::class, 'printable'])->name('orders.print');
                     Route::post('orders/{order}/check', [ManageOrderController::class, 'check'])
                         ->middleware('throttle:20,1')
                         ->name('orders.check');

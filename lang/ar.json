@@ -2338,5 +2338,15 @@
     "Username": "اسم المستخدم",
     "Sender": "المرسل",
     "The sender name or sender token SMS Misr gave you.": "اسم المرسل أو رمز المرسل الذي أعطته لك SMS Misr.",
-    "Test (no real messages)": "تجريبي (بدون رسائل حقيقية)"
+    "Test (no real messages)": "تجريبي (بدون رسائل حقيقية)",
+    "Receipt": "الإيصال",
+    "Receipt :number": "إيصال :number",
+    "Payment receipt": "إيصال دفع",
+    "Paid on": "تاريخ الدفع",
+    "Paid by :name": "دفعه :name",
+    "Total paid": "إجمالي المدفوع",
+    "Refunded on :date": "مسترد في :date",
+    "Net paid": "صافي المدفوع",
+    "Payment reference": "مرجع الدفع",
+    "This is a payment receipt, not a tax invoice.": "هذا إيصال دفع وليس فاتورة ضريبية."
 }

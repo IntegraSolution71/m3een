@@ -14,8 +14,10 @@ use App\Modules\Payments\Models\Refund;
 use App\Modules\Payments\Models\WebhookEvent;
 use App\Modules\Payments\Services\OrderAccess;
 use App\Modules\Payments\Services\OrderPresenter;
+use App\Modules\Payments\Services\OrderReceipt;
 use App\Modules\Payments\Services\Reconciler;
 use App\Modules\Payments\Services\RefundService;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,6 +73,17 @@ class ManageOrderController extends Controller
         ]);
     }
 
+    /** The same printable receipt the student sees, for staff who may view the order. */
+    public function printable(Request $request, string $order, TenantContext $context): Response
+    {
+        $record = Order::query()->whereKey($order)->firstOrFail();
+        $me = $this->access->me($request->user()->id);
+        abort_unless($this->access->isStaff($me) && $this->access->canView($me, $record), 404);
+        abort_unless(OrderReceipt::available($record), 404);
+
+        return Inertia::render('receipt', ['receipt' => OrderReceipt::for($record, $context->require())]);
+    }
+
     public function show(Request $request, string $order): Response
     {
         $record = Order::query()->whereKey($order)->with(['items', 'student.user:id,name,email'])->firstOrFail();
@@ -85,6 +98,7 @@ class ManageOrderController extends Controller
                 'commission_minor' => $record->commission_minor,
                 'refundable_minor' => $record->refundableMinor(),
                 'last_checked_at' => $record->last_checked_at?->toIso8601String(),
+                'can_print' => OrderReceipt::available($record),
             ],
             'transactions' => PaymentTransaction::query()->where('order_id', $record->id)->orderBy('occurred_at')->get()
                 ->map(fn (PaymentTransaction $t) => OrderPresenter::transaction($t))->values(),

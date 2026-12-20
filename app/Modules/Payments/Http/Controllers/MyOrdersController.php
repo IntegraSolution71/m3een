@@ -13,8 +13,10 @@ use App\Modules\Payments\Services\CheckoutService;
 use App\Modules\Payments\Services\ManualTransfers;
 use App\Modules\Payments\Services\OrderAccess;
 use App\Modules\Payments\Services\OrderPresenter;
+use App\Modules\Payments\Services\OrderReceipt;
 use App\Modules\Payments\Services\Reconciler;
 use App\Modules\Payments\Services\RefundService;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -65,8 +67,18 @@ class MyOrdersController extends Controller
             'transfer' => $this->transfer($record),
             'refunds' => $record->refunds()->latest()->get()->map(fn (Refund $r) => OrderPresenter::refund($r))->values(),
             'canPay' => $record->isPending() && $record->provider !== ManualTransferGateway::PROVIDER && $record->checkout_url !== null && ($record->expires_at === null || $record->expires_at->isFuture()),
+            'canPrint' => OrderReceipt::available($record),
             'canRequestRefund' => $record->refundableMinor() > 0 && ! $openRefund && $this->access->canRequestRefund($me, $record),
         ]);
+    }
+
+    /** A printable receipt of a paid order, for the student or the parent who paid. */
+    public function printable(Request $request, string $order, TenantContext $context): Response
+    {
+        $record = $this->own($request, $order);
+        abort_unless(OrderReceipt::available($record), 404);
+
+        return Inertia::render('receipt', ['receipt' => OrderReceipt::for($record, $context->require())]);
     }
 
     /**
