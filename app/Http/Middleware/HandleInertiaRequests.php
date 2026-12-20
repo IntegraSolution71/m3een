@@ -8,6 +8,7 @@ use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Branding\Models\Page;
 use App\Modules\Branding\Services\SiteSections;
 use App\Modules\Branding\Services\Theme;
+use App\Modules\Courses\Models\CourseInstructor;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Models\PlatformStaff;
 use App\Modules\Library\Models\LibraryPost;
@@ -86,6 +87,8 @@ class HandleInertiaRequests extends Middleware
                         fn ($grant) => $grant->permission,
                         array_filter($this->authorizer->grants($membership), fn ($grant) => $grant->scope === 'all'),
                     ))),
+                    // A teacher with an earnings share on any course (for "My earnings").
+                    'hasEarnings' => CourseInstructor::query()->where('membership_id', $membership->id)->whereNotNull('revenue_share_percent')->exists(),
                 ],
                 // M3een staff permissions, on admin.m3een.io only.
                 'platform' => HostZone::current() === HostZone::Admin && $user !== null

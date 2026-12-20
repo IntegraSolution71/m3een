@@ -8,6 +8,7 @@ import {
     Building2,
     Coins,
     Activity,
+    HandCoins,
     HardDrive,
     Inbox,
     Library,
@@ -45,7 +46,7 @@ import {
     Video,
     Users,
 } from 'lucide-react';
-import { dashboard, schedule } from '@/routes';
+import { dashboard, myEarnings, schedule } from '@/routes';
 import {
     audit as platformAudit,
     domains as platformDomains,
@@ -86,6 +87,7 @@ import { edit as integrations } from '@/routes/manage/integrations';
 import { index as manageLive } from '@/routes/manage/live';
 import { index as manageCourses } from '@/routes/manage/courses';
 import { index as helpDesk } from '@/routes/manage/help-desk';
+import { index as teacherEarnings } from '@/routes/manage/teacher-earnings';
 import { index as manageLibrary } from '@/routes/manage/library';
 import { index as manageQuestions } from '@/routes/manage/lesson-questions';
 import { index as manageReviews } from '@/routes/manage/reviews';
@@ -150,6 +152,14 @@ export function useMainNav(): NavItem[] {
 
     if (tenant && (roles.includes('student') || roles.includes('parent'))) {
         items.push({ title: 'My orders', href: myOrders(), icon: Receipt });
+    }
+
+    if (tenant && auth.membership?.hasEarnings) {
+        items.push({
+            title: 'My earnings',
+            href: myEarnings(),
+            icon: HandCoins,
+        });
     }
 
     if (tenant && roles.includes('parent')) {
@@ -230,6 +240,11 @@ export function useMainNav(): NavItem[] {
             title: 'Payment reports',
             href: paymentReports(),
             icon: BarChart3,
+        });
+        items.push({
+            title: 'Teacher earnings',
+            href: teacherEarnings(),
+            icon: HandCoins,
         });
     }
 
