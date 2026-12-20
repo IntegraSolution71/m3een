@@ -734,6 +734,7 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::put('marketing/links/{link}/active', [MarketingController::class, 'linkActive'])->name('marketing.links.active');
                 Route::delete('marketing/links/{link}', [MarketingController::class, 'destroyLink'])->name('marketing.links.destroy');
                 Route::put('marketing/tracking', [MarketingController::class, 'updateTracking'])->name('marketing.tracking.update');
+                Route::put('marketing/announcement', [MarketingController::class, 'updateAnnouncement'])->name('marketing.announcement.update');
 
                 Route::get('messaging', [MessagingController::class, 'index'])->name('messaging.index');
                 Route::whereIn('provider', ['twilio', 'whatsapp'])->group(function () {

@@ -5,6 +5,7 @@ namespace App\Modules\Branding\Models;
 use App\Modules\Audit\Concerns\Auditable;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Tenancy\Concerns\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,6 +42,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $device_limit
  * @property array<int, mixed> $grade_levels
  * @property bool $reviews_enabled
+ * @property string|null $announcement_text
+ * @property string|null $announcement_url
+ * @property CarbonImmutable|null $announcement_until
  */
 class AcademySettings extends Model
 {
@@ -55,6 +59,7 @@ class AcademySettings extends Model
         'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
         'email_from_name', 'email_reply_to', 'show_m3een_footer', 'ga_measurement_id', 'meta_pixel_id',
         'secondary_color', 'footer_about', 'show_in_showcase', 'site_template', 'device_limit', 'grade_levels', 'reviews_enabled',
+        'announcement_text', 'announcement_url', 'announcement_until',
     ];
 
     protected $attributes = [
@@ -72,6 +77,7 @@ class AcademySettings extends Model
             'device_limit' => 'integer',
             'grade_levels' => 'array',
             'reviews_enabled' => 'boolean',
+            'announcement_until' => 'datetime',
         ];
     }
 

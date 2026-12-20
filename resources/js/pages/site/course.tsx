@@ -31,6 +31,7 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import type { OutlineSection } from '@/lib/course';
 import { formatDate, formatPrice } from '@/lib/course';
 import { useTrans } from '@/lib/i18n';
+import { ShareButtons } from '@/components/academy/site/share-buttons';
 import { login, register } from '@/routes';
 import { lesson as lessonRoute } from '@/routes/learn';
 import { show as showBundle } from '@/routes/site/bundles';
@@ -47,6 +48,7 @@ type Props = {
         access_days: number | null;
         status: string;
         outcomes: string[];
+        promo_video: string | null;
         requirements: string[];
         audience: string[];
         certificate_enabled?: boolean;
@@ -247,7 +249,18 @@ export default function SiteCourse({
     const enrolCard = (
         <div className="grid gap-4 rounded-2xl border bg-card p-5 shadow-md">
             <div className="aspect-video overflow-hidden rounded-xl bg-muted">
-                {course.cover_url ? (
+                {course.promo_video ? (
+                    <iframe
+                        src={course.promo_video}
+                        title={t('Course video')}
+                        className="size-full"
+                        loading="lazy"
+                        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                        allowFullScreen
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        data-test="promo-video"
+                    />
+                ) : course.cover_url ? (
                     <img
                         src={course.cover_url}
                         alt=""
@@ -297,6 +310,9 @@ export default function SiteCourse({
                     </li>
                 ))}
             </ul>
+            <div className="border-t pt-4">
+                <ShareButtons title={course.title} />
+            </div>
         </div>
     );
 

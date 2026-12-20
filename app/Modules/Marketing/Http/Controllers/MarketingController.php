@@ -83,6 +83,11 @@ class MarketingController extends Controller
                 'ga_measurement_id' => $settings->ga_measurement_id,
                 'meta_pixel_id' => $settings->meta_pixel_id,
             ],
+            'announcement' => [
+                'text' => $settings->announcement_text,
+                'url' => $settings->announcement_url,
+                'until' => $settings->announcement_until?->toIso8601String(),
+            ],
         ]);
     }
 
@@ -214,6 +219,26 @@ class MarketingController extends Controller
         ]);
 
         return back()->with('status', 'tracking-saved');
+    }
+
+    /** The one-line bar along the top of the academy's site (free on every plan). */
+    public function updateAnnouncement(Request $request): RedirectResponse
+    {
+        $this->marketer($request);
+        $data = $request->validate([
+            'text' => ['nullable', 'string', 'max:200'],
+            'url' => ['nullable', 'string', 'max:500', 'regex:#^(https://|/)[^\s]*$#'],
+            'until' => ['nullable', 'date', 'after:now'],
+        ]);
+        $text = trim((string) ($data['text'] ?? ''));
+
+        AcademySettings::current()->update([
+            'announcement_text' => $text === '' ? null : $text,
+            'announcement_url' => $text === '' ? null : ($data['url'] ?? null),
+            'announcement_until' => $text === '' ? null : ($data['until'] ?? null),
+        ]);
+
+        return back()->with('status', $text === '' ? 'announcement-removed' : 'announcement-saved');
     }
 
     private function marketer(Request $request): Membership

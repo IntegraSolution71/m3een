@@ -48,6 +48,10 @@ class Theme
                 'address' => $settings->contact_address,
             ],
             'social' => (object) array_filter($settings->social_links ?? []),
+            // The announcement bar, while it runs.
+            'announcement' => $settings->announcement_text !== null && ($settings->announcement_until === null || $settings->announcement_until->isFuture())
+                ? ['text' => $settings->announcement_text, 'url' => $settings->announcement_url]
+                : null,
             // Hiding "Powered by M3een" is a plan feature.
             'showM3eenFooter' => $settings->show_m3een_footer || ! $this->canHideFooter($tenant),
         ];

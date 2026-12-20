@@ -60,6 +60,7 @@ type Props = {
         slug: string;
         title: string;
         subtitle: string | null;
+        promo_video_url: string | null;
         description: string | null;
         category_id: string | null;
         subject_id: string | null;
@@ -527,6 +528,26 @@ export default function EditCourse(props: Props) {
                                                     course.subtitle ?? ''
                                                 }
                                                 maxLength={300}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="promo_video_url"
+                                            label={t('Promo video (optional)')}
+                                            hint={t(
+                                                'A YouTube or Vimeo address. It plays on the course page in place of the cover.',
+                                            )}
+                                            error={e.promo_video_url}
+                                        >
+                                            <Input
+                                                id="promo_video_url"
+                                                name="promo_video_url"
+                                                dir="ltr"
+                                                type="url"
+                                                maxLength={300}
+                                                placeholder="https://www.youtube.com/watch?v=…"
+                                                defaultValue={
+                                                    course.promo_video_url ?? ''
+                                                }
                                             />
                                         </Field>
                                         <Field

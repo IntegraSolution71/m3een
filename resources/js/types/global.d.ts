@@ -41,6 +41,7 @@ export type Brand = {
     };
     social: Record<string, string>;
     showM3eenFooter: boolean;
+    announcement: { text: string; url: string | null } | null;
 };
 
 declare module '@inertiajs/core' {

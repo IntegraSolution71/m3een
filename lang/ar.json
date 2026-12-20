@@ -2285,5 +2285,19 @@
     "Sign in as a member of the academy to download these files.": "سجّل الدخول كعضو في الأكاديمية لتنزيل هذه الملفات.",
     "Signed-in members only": "الأعضاء المسجَّلون فقط",
     "View on the site": "عرض على الموقع",
-    "Who can download": "من يمكنه التنزيل"
+    "Who can download": "من يمكنه التنزيل",
+    "A YouTube or Vimeo address. It plays on the course page in place of the cover.": "رابط فيديو على YouTube أو Vimeo. يُعرض في صفحة الدورة مكان صورة الغلاف.",
+    "A page of your site such as /courses, or a full https:// address.": "صفحة من موقعك مثل ‎/courses، أو رابط كامل يبدأ بـ https://‎.",
+    "Announcement": "إعلان",
+    "Announcement bar": "شريط الإعلانات",
+    "Course video": "فيديو الدورة",
+    "Link (optional)": "الرابط (اختياري)",
+    "Link copied": "تم نسخ الرابط",
+    "One line along the top of every public page of your site, for an offer or news. Leave the text empty to remove it. Included in every plan.": "سطر واحد أعلى كل صفحة عامة في موقعك، لعرض أو خبر. اترك النص فارغًا لإزالته. متاح في كل الباقات.",
+    "Paste a YouTube or Vimeo video address.": "الصق رابط فيديو من YouTube أو Vimeo.",
+    "Promo video (optional)": "فيديو تعريفي (اختياري)",
+    "Share": "مشاركة",
+    "Share on :network": "مشاركة على :network",
+    "The announcement bar is on your site.": "شريط الإعلانات ظاهر الآن على موقعك.",
+    "The announcement bar was removed.": "أُزيل شريط الإعلانات."
 }
