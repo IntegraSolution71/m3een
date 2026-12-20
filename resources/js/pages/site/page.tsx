@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { AcademyContactForm } from '@/components/academy/site/contact-form';
 import { AcademyContactSection } from '@/components/academy/site/contact-section';
 import { AcademySections } from '@/components/academy/site/sections';
 import { SiteMeta } from '@/components/academy/site/site-meta';
@@ -66,6 +67,7 @@ export default function SitePage({ slug, page, sectionData }: Props) {
                     block={{ type: 'contact', heading: t('Reach us') }}
                 />
             )}
+            {slug === 'contact' && <AcademyContactForm />}
         </>
     );
 }

@@ -33,6 +33,8 @@ use App\Modules\Courses\Http\Controllers\CourseStudentController;
 use App\Modules\Courses\Http\Controllers\CurriculumController;
 use App\Modules\Courses\Http\Controllers\LessonController;
 use App\Modules\Courses\Http\Controllers\VideoWebhookController;
+use App\Modules\HelpDesk\Http\Controllers\HelpDeskController;
+use App\Modules\HelpDesk\Http\Controllers\HelpRequestController;
 use App\Modules\Identity\Http\Controllers\ApiTokenController;
 use App\Modules\Identity\Http\Controllers\DashboardController;
 use App\Modules\Identity\Http\Controllers\JoinAcademyController;
@@ -225,6 +227,16 @@ Route::middleware('zone:tenant')->group(function () {
     // The public academy site.
     Route::get('about', [SiteController::class, 'about'])->name('site.about');
     Route::get('contact', [SiteController::class, 'contact'])->name('site.contact');
+    // Help desk (Phase 2): the contact form, and the private link to its conversation.
+    Route::post('contact', [HelpRequestController::class, 'send'])->middleware('throttle:5,10')->name('site.contact.send');
+    Route::get('help/{help}/{token}', [HelpRequestController::class, 'showWithLink'])
+        ->where(['help' => '[0-9a-fA-F-]{36}', 'token' => '[A-Za-z0-9]{40}'])
+        ->middleware('throttle:60,1')
+        ->name('help.link.show');
+    Route::post('help/{help}/{token}/reply', [HelpRequestController::class, 'replyWithLink'])
+        ->where(['help' => '[0-9a-fA-F-]{36}', 'token' => '[A-Za-z0-9]{40}'])
+        ->middleware('throttle:10,1')
+        ->name('help.link.reply');
     Route::get('terms', [SiteController::class, 'terms'])->name('site.terms');
     Route::get('privacy', [SiteController::class, 'privacy'])->name('site.privacy');
     Route::get('courses', [CatalogController::class, 'index'])->name('site.courses');
@@ -327,6 +339,9 @@ Route::middleware('zone:tenant')->group(function () {
             Route::get('children/{child}', [ChildrenController::class, 'show'])->whereUuid('child')->name('children.show');
             // Family: parents link themselves with a code the student makes.
             Route::get('family', [FamilyController::class, 'index'])->name('family.index');
+            Route::get('help', [HelpRequestController::class, 'index'])->name('help.index');
+            Route::get('help/{help}', [HelpRequestController::class, 'show'])->whereUuid('help')->name('help.show');
+            Route::post('help/{help}/reply', [HelpRequestController::class, 'reply'])->whereUuid('help')->middleware('throttle:10,1')->name('help.reply');
             Route::post('family/code', [FamilyController::class, 'code'])->middleware('throttle:10,10')->name('family.code');
             Route::post('family/link', [FamilyController::class, 'link'])->middleware('throttle:5,10')->name('family.link');
             Route::delete('family/parents/{link}', [FamilyController::class, 'unlink'])->whereUuid('link')->name('family.parents.destroy');
@@ -492,6 +507,12 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
                 Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
                 Route::get('student-questions', [LessonQuestionController::class, 'index'])->name('lesson-questions.index');
+                Route::get('help-desk', [HelpDeskController::class, 'index'])->name('help-desk.index');
+                Route::whereUuid('help')->group(function () {
+                    Route::get('help-desk/{help}', [HelpDeskController::class, 'show'])->name('help-desk.show');
+                    Route::post('help-desk/{help}/messages', [HelpDeskController::class, 'reply'])->middleware('throttle:30,1')->name('help-desk.reply');
+                    Route::put('help-desk/{help}', [HelpDeskController::class, 'update'])->name('help-desk.update');
+                });
                 Route::put('student-questions/{question}/visibility', [LessonQuestionController::class, 'visibility'])->whereUuid('question')->name('lesson-questions.visibility');
                 Route::put('reviews/settings', [ReviewController::class, 'settings'])->name('reviews.settings');
                 Route::put('reviews/{review}/visibility', [ReviewController::class, 'visibility'])->whereUuid('review')->name('reviews.visibility');

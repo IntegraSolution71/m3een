@@ -306,5 +306,11 @@
     "notification.lesson_answer.kind": "Answers to my questions",
     "notification.membership_ending.title": "Your “:bundle” membership ends on :date",
     "notification.membership_ending.body": "Renew now to keep your access without a break.",
-    "notification.membership_ending.kind": "Membership renewal reminders"
+    "notification.membership_ending.kind": "Membership renewal reminders",
+    "notification.help_request.title": "Message from :name: :subject",
+    "notification.help_request.body": "A new message reached the help desk (:reference).",
+    "notification.help_request.kind": "Help desk messages",
+    "notification.help_reply.title": "The academy replied to “:subject”",
+    "notification.help_reply.body": "Open the conversation to read the reply (:reference).",
+    "notification.help_reply.kind": "Replies to my messages"
 }

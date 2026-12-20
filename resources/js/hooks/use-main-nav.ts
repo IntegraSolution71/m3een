@@ -9,6 +9,7 @@ import {
     Coins,
     Activity,
     HardDrive,
+    Inbox,
     KeyRound,
     LifeBuoy,
     Network,
@@ -71,6 +72,7 @@ import { index as plans } from '@/routes/admin/billing/plans';
 import { index as auditLog } from '@/routes/audit-log';
 import { index as children } from '@/routes/children';
 import { index as family } from '@/routes/family';
+import { index as myHelp } from '@/routes/help';
 import { index as myCourses } from '@/routes/learn';
 import { index as myLive } from '@/routes/live';
 import { index as notifications } from '@/routes/notifications';
@@ -82,6 +84,7 @@ import { index as announcements } from '@/routes/manage/announcements';
 import { edit as integrations } from '@/routes/manage/integrations';
 import { index as manageLive } from '@/routes/manage/live';
 import { index as manageCourses } from '@/routes/manage/courses';
+import { index as helpDesk } from '@/routes/manage/help-desk';
 import { index as manageQuestions } from '@/routes/manage/lesson-questions';
 import { index as manageReviews } from '@/routes/manage/reviews';
 import { show as billing } from '@/routes/manage/billing';
@@ -153,6 +156,7 @@ export function useMainNav(): NavItem[] {
 
     if (tenant && (roles.includes('student') || roles.includes('parent'))) {
         items.push({ title: 'Family', href: family(), icon: UsersRound });
+        items.push({ title: 'My messages', href: myHelp(), icon: Mail });
     }
 
     if (tenant && permissions.includes('courses.edit')) {
@@ -176,6 +180,10 @@ export function useMainNav(): NavItem[] {
         !roles.every((r) => r === 'student' || r === 'parent')
     ) {
         items.push({ title: 'Students', href: students(), icon: Users });
+    }
+
+    if (tenant && everywhere.includes('students.manage')) {
+        items.push({ title: 'Help desk', href: helpDesk(), icon: Inbox });
     }
 
     if (
