@@ -427,6 +427,9 @@ export default function EditCourse(props: Props) {
                                             <option value="file">
                                                 {t('lesson_type.file')}
                                             </option>
+                                            <option value="embed">
+                                                {t('lesson_type.embed')}
+                                            </option>
                                         </select>
                                         <Button
                                             type="submit"

@@ -10,6 +10,7 @@ use App\Modules\Courses\Models\MediaAsset;
 use App\Modules\Courses\Services\CourseAccess;
 use App\Modules\Courses\Services\MediaService;
 use App\Modules\Files\Services\TenantFileStore;
+use App\Support\Embed\LessonEmbed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,8 @@ class LessonController extends Controller
             'course' => $course->only(['id', 'title', 'slug']),
             'sections' => $course->sections()->get(['id', 'title']),
             'lesson' => [
-                ...$lesson->only(['id', 'section_id', 'title', 'type', 'body', 'is_preview', 'drip_after_days', 'duration_seconds', 'status']),
+                ...$lesson->only(['id', 'section_id', 'title', 'type', 'body', 'is_preview', 'drip_after_days', 'duration_seconds', 'status', 'embed_url']),
+                'embed_src' => LessonEmbed::from($lesson->embed_url),
                 'video' => $lesson->media === null ? null : [
                     'id' => $lesson->media->id,
                     'title' => $lesson->media->title,
@@ -78,7 +80,16 @@ class LessonController extends Controller
             'drip_after_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'duration_minutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'status' => ['required', Rule::in(['draft', 'published'])],
+            'embed_url' => [$lesson->type === 'embed' ? 'nullable' : 'prohibited', 'string', 'max:500',
+                fn (string $attribute, mixed $value, \Closure $fail) => LessonEmbed::from(is_string($value) ? $value : null) === null
+                    ? $fail(__('This address cannot be shown in a lesson. Use a share link from one of the listed services.'))
+                    : null,
+            ],
         ]);
+
+        if ($lesson->type === 'embed') {
+            $lesson->embed_url = ($data['embed_url'] ?? null) ?: null;
+        }
 
         if ($data['status'] === 'published' && ! $this->hasContent($lesson, $data['body'] ?? null)) {
             return back()->withErrors(['status' => __('Add the lesson content before publishing it.')]);
@@ -218,6 +229,7 @@ class LessonController extends Controller
             'text' => trim((string) $body) !== '',
             'video' => $lesson->media_asset_id !== null && MediaAsset::query()->whereKey($lesson->media_asset_id)->where('status', '!=', MediaAsset::STATUS_FAILED)->exists(),
             'file' => $lesson->file_id !== null,
+            'embed' => LessonEmbed::from($lesson->embed_url) !== null,
             default => false,
         };
     }

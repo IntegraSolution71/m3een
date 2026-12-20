@@ -29,6 +29,7 @@ import {
     store as addResource,
 } from '@/routes/manage/lessons/resources';
 import { refresh } from '@/routes/manage/lessons/video';
+import { EmbedFrame } from '@/components/learning/embed-frame';
 
 type Props = {
     course: { id: string; title: string; slug: string };
@@ -37,8 +38,10 @@ type Props = {
         id: string;
         section_id: string;
         title: string;
-        type: 'video' | 'text' | 'file';
+        type: 'video' | 'text' | 'file' | 'embed';
         body: string | null;
+        embed_url: string | null;
+        embed_src: string | null;
         is_preview: boolean;
         drip_after_days: number | null;
         duration_seconds: number | null;
@@ -105,6 +108,13 @@ export default function EditLesson({
                             </a>
                         </Button>
                     </div>
+
+                    {lesson.type === 'embed' && lesson.embed_src && (
+                        <EmbedFrame
+                            src={lesson.embed_src}
+                            title={lesson.title}
+                        />
+                    )}
 
                     {lesson.type === 'video' && (
                         <Card>
@@ -295,6 +305,28 @@ export default function EditLesson({
                                                 maxLength={200}
                                             />
                                         </Field>
+                                        {lesson.type === 'embed' && (
+                                            <Field
+                                                id="embed_url"
+                                                label={t('Share link')}
+                                                error={e.embed_url}
+                                                hint={t(
+                                                    'Paste the share or embed link from YouTube, Vimeo, Google Docs, Slides, Sheets, Forms or Drive, Microsoft Forms, Canva or Genially. Make sure the item is shared so anyone with the link can view it.',
+                                                )}
+                                            >
+                                                <Input
+                                                    id="embed_url"
+                                                    name="embed_url"
+                                                    type="url"
+                                                    dir="ltr"
+                                                    maxLength={500}
+                                                    defaultValue={
+                                                        lesson.embed_url ?? ''
+                                                    }
+                                                    placeholder="https://docs.google.com/presentation/d/…"
+                                                />
+                                            </Field>
+                                        )}
                                         <Field
                                             id="body"
                                             label={
