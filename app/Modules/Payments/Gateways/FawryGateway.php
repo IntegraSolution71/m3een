@@ -84,7 +84,10 @@ class FawryGateway implements PaymentGateway
         $signature = hash('sha256', $merchant.$order->number.$profile.$request->returnUrl
             .$item['itemId'].$item['quantity'].$item['price'].$account->credential('secure_key'));
 
-        $response = $this->send(fn () => $this->http($account)->post('/fawrypay-api/api/payments/init', [
+        // The init call answers with the checkout address as plain text and
+        // refuses `Accept: application/json` with 406 (seen on Fawry staging,
+        // 2026-12-20), so this one call accepts anything.
+        $response = $this->send(fn () => $this->http($account)->accept('*/*')->post('/fawrypay-api/api/payments/init', [
             'merchantCode' => $merchant,
             'merchantRefNum' => $order->number,
             'customerProfileId' => $profile,

@@ -33,13 +33,18 @@ class LocalSmsProvidersTest extends TestCase
     /** SMS Misr reply code for the next call. */
     private int $misrCode = 1901;
 
+    /** Whether CEQUENS refuses the token, with the error shape its API really returns. */
+    private bool $cequensRefuses = false;
+
     protected function setUp(): void
     {
         parent::setUp();
         Mail::fake();
         Http::preventStrayRequests();
         Http::fake([
-            'apis.cequens.com/sms/v1/messages' => Http::response(['messageId' => 'cq-123', 'status' => 0]),
+            'apis.cequens.com/sms/v1/messages' => fn () => $this->cequensRefuses
+                ? Http::response(['replyCode' => -1, 'replyMessage' => '[Request failed] Unauthorized - Invalid User', 'error' => ['status' => 401, 'description' => 'Not valid user credentials']], 401)
+                : Http::response(['messageId' => 'cq-123', 'status' => 0]),
             'smsmisr.com/api/Balance/*' => fn () => Http::response(['Code' => $this->misrCode === 1901 ? 6000 : $this->misrCode, 'Balance' => 100]),
             'smsmisr.com/api/SMS/*' => fn () => Http::response(['Code' => $this->misrCode, 'SMSID' => 7788, 'Cost' => 1]),
         ]);
@@ -70,6 +75,18 @@ class LocalSmsProvidersTest extends TestCase
             && $r['senderName'] === 'Alpha'
             && $r['messageType'] === 'unicode'
             && str_contains($r['messageText'], 'Algebra quiz'));
+    }
+
+    public function test_a_refused_cequens_token_shows_the_providers_reason(): void
+    {
+        $this->cequensRefuses = true;
+        $this->connect($this->ownerOf($this->a), 'cequens', ['api_token' => 'wrong-token', 'sender' => 'Alpha']);
+
+        $this->notify($this->student('01001234567'), 'results_released', ['title' => 'Quiz']);
+
+        $d = $this->inTenant($this->a, fn () => MessageDelivery::query()->sole());
+        $this->assertSame('failed', $d->status);
+        $this->assertStringContainsString('Invalid User', (string) $d->error);
     }
 
     public function test_sms_misr_checks_the_balance_and_sends(): void

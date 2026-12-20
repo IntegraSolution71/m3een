@@ -124,6 +124,35 @@ Run: schedule a session (expect: meeting in Zoom), change and cancel it, start i
 Bunny Stream (video) and Cloudflare for SaaS (custom domains) are platform accounts, listed in `docs/deployment.md`.
 They also need a staging check before launch.
 
+## Runs without accounts (2026-12-20)
+
+Before any test account exists, each provider's real test (or live) API was called once with made-up credentials,
+from a browser, to check that the address M3een uses exists and how it answers. Staging's webhook addresses were
+called without a signature. Nothing was paid or sent. Results:
+
+| Service          | Address checked                                                       | Answer                                                          | Finding                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Paymob           | `/api/auth/tokens`, `/api/ecommerce/orders/transaction_inquiry`       | 403 / 401 `incorrect credentials`                               | Addresses exist.                                                                                                                        |
+| Paymob           | `/api/acceptance/void_refund/refund`                                  | 401 `Invalid token.`                                            | Address exists and reads `Authorization: Token …`.                                                                                      |
+| Paymob           | `/v1/intention/`                                                      | 401 `Authentication credentials were not provided.`             | Address exists. Paymob's docs use `Authorization: Token <secret key>`, as M3een does; a made-up key gets this answer. Needs a real key. |
+| Paymob           | Checkout page                                                         | —                                                               | Paymob's docs give `https://eg.checkout.paymob.com/?publicKey=…&clientSecret=…`, as M3een builds it.                                    |
+| Fawry (staging)  | `/fawrypay-api/api/payments/init`                                     | **406** with `Accept: application/json`; 500 with `*/*`         | **Bug fixed:** M3een sent `Accept: application/json`, so every Fawry checkout would fail. Now sends `Accept: */*`.                      |
+| Fawry (staging)  | `/ECommerceWeb/Fawry/payments/status/v2`                              | 400 `{"code":"9901","description":"Invalid Merchant Code…"}`    | Address exists; M3een shows `description` as the error.                                                                                 |
+| Fawry (staging)  | `/ECommerceWeb/Fawry/payments/refund`                                 | 400 `{"statusCode":9903,"statusDescription":…}`                 | Address exists; M3een shows `statusDescription`.                                                                                        |
+| Stripe           | `POST /v1/checkout/sessions` in the person's Stripe sandbox           | Session created (`cs_test_a0Wfeyw9…`), status `open`            | M3een's exact fields are accepted. `expires_at` must be under 24 h (M3een caps at 23 h). The sandbox has adaptive pricing on.           |
+| PayPal (sandbox) | `/v1/oauth2/token`, `/v2/checkout/orders`, `verify-webhook-signature` | 401 `invalid_client` / `invalid_token`                          | Addresses exist.                                                                                                                        |
+| WhatsApp (Meta)  | `graph.facebook.com/v23.0/{phone id}` and `/messages`                 | 401 OAuth code 190                                              | Addresses exist; whether `v23.0` is still supported cannot be seen without a token.                                                     |
+| Zoom             | `zoom.us/oauth/token` (account credentials)                           | 400 `invalid_client`                                            | Address and form exist.                                                                                                                 |
+| CEQUENS          | `apis.cequens.com/sms/v1/messages`                                    | 401 `{"replyCode":-1,"replyMessage":"…Invalid User","error":…}` | **Fixed:** M3een read `message`, so the error was only "HTTP 401". It now shows `replyMessage`.                                         |
+| SMS Misr         | `smsmisr.com/api/SMS/`, `/api/Balance/`                               | GET refused (POST only), as M3een uses                          | Answer to a POST not read (the browser tool hides answers to calls with a password in the address).                                     |
+| Twilio           | —                                                                     | —                                                               | Not checked: the browser froze on Twilio's sign-in prompt.                                                                              |
+| Staging webhooks | `/webhooks/billing/paymob`, `/webhooks/video`                         | 401, no change                                                  | Unsigned calls refused.                                                                                                                 |
+| Staging webhooks | `/webhooks/payments/{provider}/{id}`, `/webhooks/zoom/…`, messaging   | 404 for an unknown account                                      | Run 8 (bad signature) needs a real connected account id.                                                                                |
+
+Still open, from reading the code: Stripe refunds come back as `charge.refunded` and M3een finds the order from the
+charge's `metadata.order`. Stripe copies `payment_intent_data.metadata` to the PaymentIntent; it was not confirmed
+that the charge carries it too. Check it in the Stripe run (refund made in the Stripe dashboard).
+
 ## Results
 
 | Service            | Run on | By  | Result | Provider ids / notes |
