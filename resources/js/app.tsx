@@ -21,6 +21,7 @@ void createInertiaApp({
         switch (true) {
             case name === 'welcome':
             case name === 'certificate':
+            case name === 'receipt':
                 return null;
             case name.startsWith('site/'):
                 return SiteLayout;

@@ -6,6 +6,7 @@ import {
     CreditCard,
     FileText,
     Loader2,
+    Printer,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Field, selectClass, textareaClass } from '@/components/academy/field';
@@ -28,7 +29,15 @@ import { formatDate, formatPrice } from '@/lib/course';
 import { FilePicker } from '@/components/file-picker';
 import { useTrans } from '@/lib/i18n';
 import { index as learn } from '@/routes/learn';
-import { cancel, index, pay, receipt, refresh, refund } from '@/routes/orders';
+import {
+    cancel,
+    index,
+    pay,
+    print,
+    receipt,
+    refresh,
+    refund,
+} from '@/routes/orders';
 import { show as receiptFile } from '@/routes/orders/receipts';
 
 type Props = {
@@ -36,6 +45,7 @@ type Props = {
     refunds: RefundData[];
     canPay: boolean;
     canRequestRefund: boolean;
+    canPrint: boolean;
     transfer: Transfer | null;
     forStudent: string | null;
 };
@@ -63,6 +73,7 @@ export default function OrderShow({
     refunds,
     canPay,
     canRequestRefund,
+    canPrint,
     transfer,
     forStudent,
 }: Props) {
@@ -107,7 +118,17 @@ export default function OrderShow({
                     <CardHeader>
                         <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                             <span>{order.title}</span>
-                            <OrderStatusBadge status={order.status} />
+                            <span className="flex items-center gap-2">
+                                {canPrint && (
+                                    <Button asChild size="sm" variant="outline">
+                                        <a href={print.url(order.id)}>
+                                            <Printer className="size-4" />
+                                            {t('Receipt')}
+                                        </a>
+                                    </Button>
+                                )}
+                                <OrderStatusBadge status={order.status} />
+                            </span>
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4">

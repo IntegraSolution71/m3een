@@ -1,5 +1,5 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { RefreshCw } from 'lucide-react';
+import { Printer, RefreshCw } from 'lucide-react';
 import { Field, textareaClass } from '@/components/academy/field';
 import InputError from '@/components/input-error';
 import {
@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { formatPrice } from '@/lib/course';
 import { formatDateTime } from '@/lib/datetime';
 import { useTrans } from '@/lib/i18n';
-import { check, index } from '@/routes/manage/orders';
+import { check, index, print } from '@/routes/manage/orders';
 import { store as storeRefund } from '@/routes/manage/orders/refunds';
 import { resolve } from '@/routes/manage/payment-issues';
 import { approve, reject } from '@/routes/manage/refunds';
@@ -30,6 +30,7 @@ type Props = {
         commission_minor: number;
         refundable_minor: number;
         last_checked_at: string | null;
+        can_print: boolean;
     };
     transactions: {
         id: string;
@@ -136,7 +137,17 @@ export default function ManageOrder({
                     <CardHeader>
                         <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                             <span dir="ltr">{order.number}</span>
-                            <OrderStatusBadge status={order.status} />
+                            <span className="flex items-center gap-2">
+                                {order.can_print && (
+                                    <Button asChild size="sm" variant="outline">
+                                        <a href={print.url(order.id)}>
+                                            <Printer className="size-4" />
+                                            {t('Receipt')}
+                                        </a>
+                                    </Button>
+                                )}
+                                <OrderStatusBadge status={order.status} />
+                            </span>
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-3 text-sm">
