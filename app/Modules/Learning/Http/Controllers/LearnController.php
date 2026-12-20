@@ -128,6 +128,10 @@ class LearnController extends Controller
                 'has_access' => $enrollment->grantsAccess(),
             ],
             'isStaff' => $staff,
+            // Questions and answers: for staff and students with access.
+            'questions' => $staff || ($enrollment !== null && $enrollment->grantsAccess())
+                ? LessonQuestionController::forLesson($lessonModel, $this->access->membership($request->user()?->id), $staff)
+                : null,
             // A quiz lesson opens its exam; passing it completes the lesson.
             'assessment' => $lessonModel->type !== 'quiz' ? null : Assessment::query()
                 ->where('lesson_id', $lessonModel->id)

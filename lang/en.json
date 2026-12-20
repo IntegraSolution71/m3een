@@ -297,5 +297,11 @@
     "notification.parent_linked.title": "A parent was linked to your account",
     "notification.parent_linked.body": ":name is now linked to your account as a parent. If you do not know them, remove them on the Family page.",
     "notification.parent_linked.kind": "Parent links",
-    "assessment_type.placement": "Placement test"
+    "assessment_type.placement": "Placement test",
+    "notification.lesson_question.title": "New question on “:lesson”",
+    "notification.lesson_question.body": ":name asked a question in :course.",
+    "notification.lesson_question.kind": "Student questions",
+    "notification.lesson_answer.title": "Your question on “:lesson” was answered",
+    "notification.lesson_answer.body": ":name replied in :course.",
+    "notification.lesson_answer.kind": "Answers to my questions"
 }
