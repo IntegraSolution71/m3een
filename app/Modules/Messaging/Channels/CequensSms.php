@@ -85,7 +85,10 @@ class CequensSms implements MessagingChannel
             return;
         }
 
-        $detail = $response->json('message') ?? $response->json('error.message');
+        // CEQUENS errors look like {"replyCode":-1,"replyMessage":"...",
+        // "error":{"status":401,"description":"..."}} (seen 2026-12-20).
+        $detail = $response->json('replyMessage') ?? $response->json('error.description')
+            ?? $response->json('message') ?? $response->json('error.message');
         throw new ChannelException(
             'CEQUENS: '.(is_string($detail) ? mb_substr($detail, 0, 200) : 'HTTP '.$response->status()),
             permanent: $response->clientError() && $response->status() !== 429,

@@ -48,7 +48,9 @@ class OtherGatewaysTest extends TestCase
         Http::assertSent(function (HttpRequest $r) use ($order) {
             $expected = hash('sha256', 'MERCHANT1'.$order->number.$order->student_membership_id.'http://alpha.m3een.test/orders/'.$order->id.'/return'.$order->id.'1'.'250.50'.'fawry-secure');
 
-            return $r['merchantRefNum'] === $order->number && $r['chargeItems'][0]['price'] === '250.50' && $r['signature'] === $expected;
+            // Fawry staging answers 406 to `Accept: application/json` on this call.
+            return $r['merchantRefNum'] === $order->number && $r['chargeItems'][0]['price'] === '250.50' && $r['signature'] === $expected
+                && $r->header('Accept') === ['*/*'];
         });
 
         $notification = [
