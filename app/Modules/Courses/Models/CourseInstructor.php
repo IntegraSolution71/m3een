@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $course_id
  * @property string $membership_id
  * @property string $role
+ * @property string|null $revenue_share_percent decimal as a string, e.g. "30.00"
  */
 class CourseInstructor extends Model
 {
@@ -24,7 +25,7 @@ class CourseInstructor extends Model
 
     public const array ROLES = ['lead', 'assistant'];
 
-    protected $fillable = ['course_id', 'membership_id', 'role'];
+    protected $fillable = ['course_id', 'membership_id', 'role', 'revenue_share_percent'];
 
     /** @return BelongsTo<Membership, $this> */
     public function membership(): BelongsTo

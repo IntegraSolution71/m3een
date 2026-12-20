@@ -17,6 +17,7 @@ export type Membership = {
     roles: string[];
     permissions: string[];
     everywhere: string[];
+    hasEarnings?: boolean;
 };
 
 export type Auth = {

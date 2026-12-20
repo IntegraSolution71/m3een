@@ -69,6 +69,7 @@ use App\Modules\Payments\Http\Controllers\MyOrdersController;
 use App\Modules\Payments\Http\Controllers\PaymentReportController;
 use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
 use App\Modules\Payments\Http\Controllers\ReceiptReviewController;
+use App\Modules\Payments\Http\Controllers\TeacherEarningsController;
 use App\Modules\People\Http\Controllers\ChildrenController;
 use App\Modules\People\Http\Controllers\FamilyController;
 use App\Modules\People\Http\Controllers\GradeLevelController;
@@ -352,6 +353,7 @@ Route::middleware('zone:tenant')->group(function () {
             // Family: parents link themselves with a code the student makes.
             Route::get('family', [FamilyController::class, 'index'])->name('family.index');
             Route::get('help', [HelpRequestController::class, 'index'])->name('help.index');
+            Route::get('my-earnings', [TeacherEarningsController::class, 'mine'])->name('my-earnings');
             Route::get('help/{help}', [HelpRequestController::class, 'show'])->whereUuid('help')->name('help.show');
             Route::post('help/{help}/reply', [HelpRequestController::class, 'reply'])->whereUuid('help')->middleware('throttle:10,1')->name('help.reply');
             Route::post('family/code', [FamilyController::class, 'code'])->middleware('throttle:10,10')->name('family.code');
@@ -420,6 +422,9 @@ Route::middleware('zone:tenant')->group(function () {
                 });
 
                 Route::get('payments/reports', [PaymentReportController::class, 'index'])->name('payments.reports');
+                Route::get('teacher-earnings', [TeacherEarningsController::class, 'index'])->name('teacher-earnings.index');
+                Route::get('teacher-earnings.csv', [TeacherEarningsController::class, 'csv'])->middleware('throttle:10,1')->name('teacher-earnings.csv');
+                Route::put('teacher-earnings/shares/{instructor}', [TeacherEarningsController::class, 'updateShare'])->whereUuid('instructor')->name('teacher-earnings.shares.update');
                 Route::get('payments/export', [PaymentReportController::class, 'export'])
                     ->middleware('throttle:10,1')
                     ->name('payments.export');
