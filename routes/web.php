@@ -44,6 +44,8 @@ use App\Modules\Learning\Http\Controllers\CatalogController;
 use App\Modules\Learning\Http\Controllers\LearnController;
 use App\Modules\Learning\Http\Controllers\LessonQuestionController;
 use App\Modules\Learning\Http\Controllers\ReviewController;
+use App\Modules\Library\Http\Controllers\LibraryController;
+use App\Modules\Library\Http\Controllers\LibraryManageController;
 use App\Modules\Live\Http\Controllers\IntegrationController;
 use App\Modules\Live\Http\Controllers\LiveController;
 use App\Modules\Live\Http\Controllers\LiveSessionController;
@@ -243,6 +245,16 @@ Route::middleware('zone:tenant')->group(function () {
     Route::get('courses/{slug}', [CatalogController::class, 'show'])->name('site.courses.show');
     Route::get('bundles/{slug}', [BundleSiteController::class, 'show'])->name('site.bundles.show');
     Route::get('teachers', [TeacherSiteController::class, 'index'])->name('site.teachers');
+    // Library and blog (Phase 2).
+    Route::get('library', [LibraryController::class, 'index'])->name('site.library');
+    Route::get('library/files/{file}', [LibraryController::class, 'download'])
+        ->whereUuid('file')
+        ->middleware('throttle:60,1')
+        ->name('library.download');
+    Route::get('library/covers/{post}', [LibraryController::class, 'cover'])->whereUuid('post')->name('library.cover');
+    Route::get('library/{slug}', [LibraryController::class, 'show'])
+        ->where('slug', '[\pL\pN-]{1,120}')
+        ->name('site.library.show');
     Route::get('teachers/{profile}', [TeacherSiteController::class, 'show'])
         ->whereUuid('profile')
         ->name('site.teachers.show');
@@ -508,6 +520,16 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
                 Route::get('student-questions', [LessonQuestionController::class, 'index'])->name('lesson-questions.index');
                 Route::get('help-desk', [HelpDeskController::class, 'index'])->name('help-desk.index');
+                Route::get('library', [LibraryManageController::class, 'index'])->name('library.index');
+                Route::post('library', [LibraryManageController::class, 'store'])->name('library.store');
+                Route::whereUuid(['post', 'file'])->group(function () {
+                    Route::get('library/{post}', [LibraryManageController::class, 'edit'])->name('library.edit');
+                    Route::put('library/{post}', [LibraryManageController::class, 'update'])->name('library.update');
+                    Route::delete('library/{post}', [LibraryManageController::class, 'destroy'])->name('library.destroy');
+                    Route::post('library/{post}/cover', [LibraryManageController::class, 'cover'])->middleware('throttle:20,1')->name('library.cover');
+                    Route::post('library/{post}/files', [LibraryManageController::class, 'addFile'])->middleware('throttle:30,1')->name('library.files.store');
+                    Route::delete('library/{post}/files/{file}', [LibraryManageController::class, 'removeFile'])->name('library.files.destroy');
+                });
                 Route::whereUuid('help')->group(function () {
                     Route::get('help-desk/{help}', [HelpDeskController::class, 'show'])->name('help-desk.show');
                     Route::post('help-desk/{help}/messages', [HelpDeskController::class, 'reply'])->middleware('throttle:30,1')->name('help-desk.reply');

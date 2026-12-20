@@ -10,6 +10,7 @@ use App\Modules\Branding\Services\SiteSections;
 use App\Modules\Branding\Services\Theme;
 use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Models\PlatformStaff;
+use App\Modules\Library\Models\LibraryPost;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Platform\Services\PlatformSettings;
 use App\Modules\Tenancy\HostZone;
@@ -119,7 +120,7 @@ class HandleInertiaRequests extends Middleware
         ];
     }
 
-    /** @return array{categories: list<array<string, mixed>>, pages: list<string>} */
+    /** @return array{categories: list<array<string, mixed>>, pages: list<string>, library: bool} */
     private function siteNav(): array
     {
         return [
@@ -131,6 +132,7 @@ class HandleInertiaRequests extends Middleware
                 ->distinct()
                 ->pluck('slug')
                 ->all()),
+            'library' => LibraryPost::query()->published()->exists(),
         ];
     }
 

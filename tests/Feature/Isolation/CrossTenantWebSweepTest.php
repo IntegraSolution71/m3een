@@ -29,6 +29,8 @@ use App\Modules\Learning\Models\CourseReview;
 use App\Modules\Learning\Models\LessonAnswer;
 use App\Modules\Learning\Models\LessonQuestion;
 use App\Modules\Learning\Models\StudentDevice;
+use App\Modules\Library\Models\LibraryFile;
+use App\Modules\Library\Models\LibraryPost;
 use App\Modules\Live\Models\LiveSession;
 use App\Modules\Marketing\Models\Coupon;
 use App\Modules\Marketing\Models\MarketingLink;
@@ -101,7 +103,7 @@ class CrossTenantWebSweepTest extends TestCase
         'domain' => ['tenant_domains'],
         'endpoint' => ['webhook_endpoints'],
         'enrollment' => ['enrollments'],
-        'file' => ['files'],
+        'file' => ['files', 'library_files'],
         'grant' => ['support_access_grants'],
         'help' => ['help_requests'],
         'id' => ['course_categories', 'subjects'],
@@ -115,6 +117,7 @@ class CrossTenantWebSweepTest extends TestCase
         'membership' => ['memberships'],
         'notification' => ['notifications'],
         'order' => ['orders'],
+        'post' => ['library_posts'],
         'profile' => ['teacher_profiles'],
         'question' => ['questions', 'lesson_questions'],
         'receipt' => ['payment_receipts'],
@@ -301,7 +304,11 @@ class CrossTenantWebSweepTest extends TestCase
             'kind' => is_string($where) ? explode('|', trim($where, '()'))[0] : 'subjects',
             'locale' => 'en',
             'provider' => is_string($where) ? explode('|', trim($where, '()'))[0] : 'paymob',
-            'slug' => $route->uri() === 'go/{slug}' ? ($bIds['@go'][0] ?? 'no-such-link') : ($bIds['@slug'][0] ?? 'no-such-slug'),
+            'slug' => match ($route->uri()) {
+                'go/{slug}' => $bIds['@go'][0] ?? 'no-such-link',
+                'library/{slug}' => $bIds['@library'][0] ?? 'no-such-post',
+                default => $bIds['@slug'][0] ?? 'no-such-slug',
+            },
             'serial' => $bIds['@serial'][0] ?? Str::upper(Str::random(12)),
             'code' => $bIds['@code'][0] ?? 'nosuchcode',
             'addon' => (string) (DB::table('addons')->value('id') ?? Str::uuid()),
@@ -347,6 +354,7 @@ class CrossTenantWebSweepTest extends TestCase
             $ids['@slug'] = [...DB::table('courses')->pluck('slug')->all(), ...DB::table('bundles')->pluck('slug')->all()];
             $ids['@serial'] = DB::table('certificates')->pluck('serial')->all();
             $ids['@go'] = DB::table('marketing_links')->pluck('slug')->all();
+            $ids['@library'] = DB::table('library_posts')->pluck('slug')->all();
             $ids['@code'] = DB::table('assessments')->whereNotNull('public_code')->pluck('public_code')->all();
 
             return $ids;
@@ -424,6 +432,9 @@ class CrossTenantWebSweepTest extends TestCase
             LessonAnswer::query()->create(['question_id' => $asked->id, 'author_membership_id' => $ownerId, 'body' => 'Because.', 'by_staff' => true]);
             $help = HelpRequest::query()->create(['reference' => 'H-'.strtoupper(substr($tenant->slug, 0, 6)), 'membership_id' => $member, 'name' => 'S', 'email' => 's@example.com', 'category' => 'other', 'subject' => 'Help', 'token_hashes' => hash('sha256', $tenant->id), 'last_message_at' => now()]);
             HelpRequestMessage::query()->create(['help_request_id' => $help->id, 'author_membership_id' => $member, 'body' => 'Please help']);
+            $post = LibraryPost::query()->create(['kind' => 'resource', 'slug' => 'guide-'.$tenant->slug, 'title' => 'Guide', 'status' => 'published', 'published_at' => now(), 'files_for' => 'members']);
+            $postFile = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/library_file/x.pdf", 'purpose' => 'library_file', 'mime' => 'application/pdf', 'size_bytes' => 1]);
+            LibraryFile::query()->create(['post_id' => $post->id, 'file_id' => $postFile->id, 'title' => 'Guide PDF']);
 
             $receiptFile = StoredFile::query()->create(['disk' => 'local', 'storage_key' => "tenants/{$tenant->id}/payment_receipt/x.png", 'purpose' => 'payment_receipt', 'mime' => 'image/png', 'size_bytes' => 1]);
             PaymentReceipt::query()->create(['order_id' => $paid->id, 'file_id' => $receiptFile->id, 'method' => 'wallet', 'status' => PaymentReceipt::REJECTED, 'rejection_reason' => 'Unreadable']);

@@ -65,6 +65,7 @@ declare module '@inertiajs/core' {
                     courses_count: number;
                 }[];
                 pages: string[];
+                library: boolean;
             } | null;
             unreadNotifications: number;
             [key: string]: unknown;

@@ -10,6 +10,7 @@ import {
     Activity,
     HardDrive,
     Inbox,
+    Library,
     KeyRound,
     LifeBuoy,
     Network,
@@ -85,6 +86,7 @@ import { edit as integrations } from '@/routes/manage/integrations';
 import { index as manageLive } from '@/routes/manage/live';
 import { index as manageCourses } from '@/routes/manage/courses';
 import { index as helpDesk } from '@/routes/manage/help-desk';
+import { index as manageLibrary } from '@/routes/manage/library';
 import { index as manageQuestions } from '@/routes/manage/lesson-questions';
 import { index as manageReviews } from '@/routes/manage/reviews';
 import { show as billing } from '@/routes/manage/billing';
@@ -184,6 +186,14 @@ export function useMainNav(): NavItem[] {
 
     if (tenant && everywhere.includes('students.manage')) {
         items.push({ title: 'Help desk', href: helpDesk(), icon: Inbox });
+    }
+
+    if (
+        tenant &&
+        (everywhere.includes('settings.manage') ||
+            everywhere.includes('marketing.manage'))
+    ) {
+        items.push({ title: 'Library', href: manageLibrary(), icon: Library });
     }
 
     if (
