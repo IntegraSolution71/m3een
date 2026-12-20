@@ -40,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $site_template
  * @property int|null $device_limit
  * @property array<int, mixed> $grade_levels
+ * @property bool $reviews_enabled
  */
 class AcademySettings extends Model
 {
@@ -53,7 +54,7 @@ class AcademySettings extends Model
         'tagline', 'description', 'primary_color', 'accent_color', 'heading_font', 'body_font',
         'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
         'email_from_name', 'email_reply_to', 'show_m3een_footer', 'ga_measurement_id', 'meta_pixel_id',
-        'secondary_color', 'footer_about', 'show_in_showcase', 'site_template', 'device_limit', 'grade_levels',
+        'secondary_color', 'footer_about', 'show_in_showcase', 'site_template', 'device_limit', 'grade_levels', 'reviews_enabled',
     ];
 
     protected $attributes = [
@@ -70,6 +71,7 @@ class AcademySettings extends Model
             'show_in_showcase' => 'boolean',
             'device_limit' => 'integer',
             'grade_levels' => 'array',
+            'reviews_enabled' => 'boolean',
         ];
     }
 

@@ -13,7 +13,9 @@ use App\Modules\Courses\Models\CourseCategory;
 use App\Modules\Courses\Models\CourseInstructor;
 use App\Modules\Courses\Models\Subject;
 use App\Modules\Courses\Services\CourseAccess;
+use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Services\MembershipService;
+use App\Modules\Learning\Models\CourseReview;
 use App\Modules\Learning\Services\CourseCards;
 use App\Modules\Learning\Services\EnrollmentService;
 use App\Modules\Learning\Services\Progression;
@@ -115,6 +117,40 @@ class CatalogController extends Controller
         return $test === null ? null : ['title' => $test->title, 'url' => route('placement.show', $test->public_code)];
     }
 
+    /**
+     * The course's visible reviews (newest 20), and the student's own.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function reviews(Course $course, ?Membership $me, bool $enrolled): ?array
+    {
+        if (! AcademySettings::current()->reviews_enabled) {
+            return null;
+        }
+
+        $mine = $me === null ? null : CourseReview::query()->where('course_id', $course->id)->where('student_membership_id', $me->id)->first();
+
+        return [
+            'items' => CourseReview::query()->visible()->where('course_id', $course->id)->latest()->limit(20)->with('student.user:id,name')->get()
+                ->map(fn (CourseReview $r) => [
+                    'id' => $r->id,
+                    'rating' => $r->rating,
+                    'body' => $r->body,
+                    'name' => $r->student->user->name,
+                    'created_at' => $r->created_at->toIso8601String(),
+                ])->values(),
+            'breakdown' => collect(range(5, 1))->mapWithKeys(fn (int $n) => [$n => 0])
+                ->replace(CourseReview::query()->visible()->where('course_id', $course->id)->selectRaw('rating, count(*) as n')->groupBy('rating')->pluck('n', 'rating')->map(fn ($n) => (int) $n))
+                ->all(),
+            'canReview' => $enrolled,
+            'mine' => $mine === null ? null : [
+                'rating' => $mine->rating,
+                'body' => $mine->body,
+                'hidden' => $mine->hidden_at !== null,
+            ],
+        ];
+    }
+
     public function saveGrade(Request $request): RedirectResponse
     {
         $data = $request->validate(['grade' => ['required', 'string', Rule::in(AcademySettings::grades())]]);
@@ -188,6 +224,7 @@ class CatalogController extends Controller
             'missingPrerequisites' => $me === null ? [] : $enrollments->missingPrerequisites($course, $me),
             'prerequisites' => $course->prerequisites()->orderBy('title')->get(['courses.title', 'courses.slug'])->map->only(['title', 'slug']),
             'isStaff' => $staff,
+            'reviews' => $this->reviews($course, $me, $enrollment !== null),
             // Other courses in the same category, newest first.
             'related' => $course->category_id === null ? [] : CourseCards::cards(
                 CourseCards::withCardData(Course::query()->listed())

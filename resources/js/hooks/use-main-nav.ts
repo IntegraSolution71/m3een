@@ -15,6 +15,7 @@ import {
     Settings2,
     ShieldAlert,
     ShieldCheck,
+    Star,
     UserCog,
     Wallet,
     CreditCard,
@@ -80,6 +81,7 @@ import { index as announcements } from '@/routes/manage/announcements';
 import { edit as integrations } from '@/routes/manage/integrations';
 import { index as manageLive } from '@/routes/manage/live';
 import { index as manageCourses } from '@/routes/manage/courses';
+import { index as manageReviews } from '@/routes/manage/reviews';
 import { show as billing } from '@/routes/manage/billing';
 import { edit as branding } from '@/routes/manage/branding';
 import { index as bundles } from '@/routes/manage/bundles';
@@ -153,6 +155,7 @@ export function useMainNav(): NavItem[] {
 
     if (tenant && permissions.includes('courses.edit')) {
         items.push({ title: 'Courses', href: manageCourses(), icon: BookOpen });
+        items.push({ title: 'Reviews', href: manageReviews(), icon: Star });
     }
 
     if (tenant && everywhere.includes('courses.publish')) {
