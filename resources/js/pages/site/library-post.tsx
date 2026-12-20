@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Download, Lock } from 'lucide-react';
 import { Paragraphs } from '@/components/academy/site/section-link';
+import { ShareButtons } from '@/components/academy/site/share-buttons';
 import { SiteMeta } from '@/components/academy/site/site-meta';
 import type { LibraryCard } from '@/components/library/post-card';
 import { LibraryPostCard } from '@/components/library/post-card';
@@ -94,6 +95,7 @@ export default function SiteLibraryPost({
                 <div className="grid gap-4 leading-8">
                     <Paragraphs text={post.body} />
                 </div>
+                <ShareButtons title={post.title} />
                 {files.length > 0 && (
                     <section className="grid gap-3 rounded-2xl border bg-card p-4">
                         <h2 className="font-semibold">{t('Downloads')}</h2>

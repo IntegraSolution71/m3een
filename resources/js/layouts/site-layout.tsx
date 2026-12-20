@@ -1,3 +1,4 @@
+import { AnnouncementBar } from '@/components/academy/site/announcement-bar';
 import { AcademyFooter } from '@/components/academy/site/footer';
 import { AcademyHeader } from '@/components/academy/site/header';
 import { BrandStyle } from '@/components/academy/brand-style';
@@ -31,6 +32,7 @@ export default function SiteLayout({
             >
                 {t('Skip to content')}
             </a>
+            <AnnouncementBar />
             <AcademyHeader />
             <main id="main" className="flex-1 pb-8">
                 {children}

@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $owner_membership_id
  * @property string $level
  * @property string|null $grade
+ * @property string|null $promo_video_url
  * @property string $language
  * @property string $status
  * @property string $visibility
@@ -68,7 +69,7 @@ class Course extends Model
         'branch_id', 'department_id', 'owner_membership_id', 'level', 'language', 'status',
         'visibility', 'price_minor', 'currency', 'sequential', 'access_days', 'published_at',
         'certificate_enabled', 'certificate_template_id', 'compare_price_minor', 'outcomes',
-        'requirements', 'audience', 'grade',
+        'requirements', 'audience', 'grade', 'promo_video_url',
     ];
 
     protected $attributes = [

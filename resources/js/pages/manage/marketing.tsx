@@ -13,6 +13,8 @@ import { index } from '@/routes/manage/marketing';
 import * as couponRoutes from '@/routes/manage/marketing/coupons';
 import * as linkRoutes from '@/routes/manage/marketing/links';
 import * as trackingRoutes from '@/routes/manage/marketing/tracking';
+import * as announcementRoutes from '@/routes/manage/marketing/announcement';
+import { fromLocalInput, toLocalInput } from '@/lib/datetime';
 
 type Item = { id: string; title: string; currency: string };
 
@@ -60,6 +62,11 @@ type Props = {
         ga_measurement_id: string | null;
         meta_pixel_id: string | null;
     };
+    announcement: {
+        text: string | null;
+        url: string | null;
+        until: string | null;
+    };
 };
 
 const flash = {
@@ -72,6 +79,8 @@ const flash = {
     'link-updated': 'The link was updated.',
     'link-deleted': 'The link was deleted.',
     'tracking-saved': 'Tracking settings saved.',
+    'announcement-saved': 'The announcement bar is on your site.',
+    'announcement-removed': 'The announcement bar was removed.',
 };
 
 /** Coupons, tracking links and the academy's own analytics ids. */
@@ -82,6 +91,7 @@ export default function Marketing({
     courses,
     bundles,
     trackingIds,
+    announcement,
 }: Props) {
     const { t, locale } = useTrans();
     const [kind, setKind] = useState<'percent' | 'fixed'>('percent');
@@ -686,6 +696,79 @@ export default function Marketing({
                             )}
                         </Form>
                     )}
+                </Section>
+
+                <Section
+                    title={t('Announcement bar')}
+                    description={t(
+                        'One line along the top of every public page of your site, for an offer or news. Leave the text empty to remove it. Included in every plan.',
+                    )}
+                >
+                    <Form
+                        {...announcementRoutes.update.form()}
+                        options={opts}
+                        transform={(data) => ({
+                            ...data,
+                            until: fromLocalInput(data.until),
+                        })}
+                        className="grid max-w-xl gap-3"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <Field
+                                    id="announcement_text"
+                                    label={t('Text')}
+                                    error={errors.text}
+                                >
+                                    <Input
+                                        id="announcement_text"
+                                        name="text"
+                                        maxLength={200}
+                                        defaultValue={announcement.text ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    id="announcement_url"
+                                    label={t('Link (optional)')}
+                                    hint={t(
+                                        'A page of your site such as /courses, or a full https:// address.',
+                                    )}
+                                    error={errors.url}
+                                >
+                                    <Input
+                                        id="announcement_url"
+                                        name="url"
+                                        dir="ltr"
+                                        maxLength={500}
+                                        defaultValue={announcement.url ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    id="announcement_until"
+                                    label={t('Ends (optional)')}
+                                    error={errors.until}
+                                >
+                                    <Input
+                                        id="announcement_until"
+                                        name="until"
+                                        type="datetime-local"
+                                        defaultValue={toLocalInput(
+                                            announcement.until,
+                                        )}
+                                    />
+                                </Field>
+                                <div>
+                                    <Button
+                                        type="submit"
+                                        disabled={processing}
+                                        data-test="announcement-save"
+                                    >
+                                        {t('Save')}
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
                 </Section>
 
                 <Section

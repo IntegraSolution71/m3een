@@ -18,6 +18,7 @@ use App\Modules\Learning\Models\Enrollment;
 use App\Modules\Learning\Services\Progression;
 use App\Modules\Organization\Models\Branch;
 use App\Modules\Tenancy\TenantContext;
+use App\Support\Video\VideoEmbed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -100,7 +101,7 @@ class CourseController extends Controller
                     'id', 'slug', 'title', 'subtitle', 'description', 'category_id', 'subject_id', 'branch_id',
                     'level', 'language', 'status', 'visibility', 'price_minor', 'currency', 'sequential', 'access_days',
                     'certificate_enabled', 'certificate_template_id', 'compare_price_minor', 'outcomes',
-                    'requirements', 'audience', 'grade',
+                    'requirements', 'audience', 'grade', 'promo_video_url',
                 ]),
                 'cover_url' => $course->coverUrl(),
                 'public_url' => route('site.courses.show', $course->slug, false),
@@ -165,12 +166,18 @@ class CourseController extends Controller
             'requirements.*' => ['nullable', 'string', 'max:200'],
             'audience' => ['array', 'max:12'],
             'audience.*' => ['nullable', 'string', 'max:200'],
+            // A YouTube or Vimeo address, shown as a player on the course page.
+            'promo_video_url' => ['nullable', 'string', 'max:300', function (string $attribute, mixed $value, \Closure $fail) {
+                if (VideoEmbed::from(is_string($value) ? $value : null) === null) {
+                    $fail(__('Paste a YouTube or Vimeo video address.'));
+                }
+            }],
         ]);
 
         DB::transaction(function () use ($course, $data, $canPublish) {
             $course->fill(Arr::only($data, [
                 'title', 'slug', 'subtitle', 'description', 'category_id', 'subject_id', 'branch_id',
-                'level', 'language', 'access_days',
+                'level', 'language', 'access_days', 'promo_video_url',
             ]));
             if (array_key_exists('grade', $data)) {
                 $course->grade = $data['grade'];

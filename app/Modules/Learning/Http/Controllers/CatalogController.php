@@ -24,6 +24,7 @@ use App\Modules\People\Http\Controllers\TeacherSiteController;
 use App\Modules\People\Models\StudentProfile;
 use App\Modules\People\Models\TeacherProfile;
 use App\Modules\People\Services\Guardians;
+use App\Support\Video\VideoEmbed;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -185,6 +186,7 @@ class CatalogController extends Controller
                 'outcomes' => $course->outcomes ?? [],
                 'requirements' => $course->requirements ?? [],
                 'audience' => $course->audience ?? [],
+                'promo_video' => VideoEmbed::from($course->promo_video_url),
                 'certificate_enabled' => (bool) $course->certificate_enabled,
                 'subject' => $course->subject?->only(['name', 'slug']),
                 'updated_at' => $course->updated_at?->toIso8601String(),
