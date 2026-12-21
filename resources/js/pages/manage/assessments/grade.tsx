@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { textareaClass } from '@/components/academy/field';
 import InputError from '@/components/input-error';
+import { AiFeedbackButton } from '@/components/exams/ai-feedback-button';
 import { AnswerReview } from '@/components/exams/answer-review';
 import type { AttemptQuestion, AttemptSummary } from '@/components/exams/types';
 import { attemptTone } from '@/components/exams/types';
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { formatDateTime } from '@/lib/datetime';
 import { useTrans } from '@/lib/i18n';
 import { attempts as attemptsRoute } from '@/routes/manage/assessments';
+import { aiFeedback as aiFeedbackRoute } from '@/routes/manage/assessments/answers';
 import { grade } from '@/routes/manage/assessments/attempts';
 import { index as courses } from '@/routes/manage/courses';
 
@@ -20,6 +22,7 @@ type Props = {
     canGrade: boolean;
     attempt: AttemptSummary & { name: string | null };
     questions: AttemptQuestion[];
+    aiFeedback: boolean;
 };
 
 type Mark = { score: string; feedback: string };
@@ -34,6 +37,7 @@ export default function Grade({
     canGrade,
     attempt,
     questions,
+    aiFeedback,
 }: Props) {
     const { t, locale } = useTrans();
     const [marks, setMarks] = useState<Record<string, Mark>>(() =>
@@ -156,6 +160,29 @@ export default function Grade({
                                                 })
                                             }
                                         />
+                                        {aiFeedback &&
+                                            q.type === 'essay' &&
+                                            (q.answer.text ?? '').trim() !==
+                                                '' && (
+                                                <AiFeedbackButton
+                                                    url={aiFeedbackRoute.url({
+                                                        course: course.id,
+                                                        assessment:
+                                                            assessment.id,
+                                                        attempt: attempt.id,
+                                                        answer: q.answer_id,
+                                                    })}
+                                                    onSuggest={(s) =>
+                                                        set(q.answer_id, {
+                                                            score: String(
+                                                                s.score,
+                                                            ),
+                                                            feedback:
+                                                                s.feedback,
+                                                        })
+                                                    }
+                                                />
+                                            )}
                                     </div>
                                 </div>
                             )}

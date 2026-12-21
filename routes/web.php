@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Modules\Ai\Http\Controllers\AiGradingController;
 use App\Modules\Ai\Http\Controllers\AiQuestionsController;
 use App\Modules\Ai\Http\Controllers\AiSettingsController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
@@ -629,6 +630,7 @@ Route::middleware('zone:tenant')->group(function () {
                         Route::get('courses/{course}/assessments/{assessment}/attempts', [GradingController::class, 'index'])->name('assessments.attempts');
                         Route::get('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'show'])->name('assessments.attempts.show');
                         Route::put('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'grade'])->name('assessments.attempts.grade');
+                        Route::post('courses/{course}/assessments/{assessment}/attempts/{attempt}/answers/{answer}/ai-feedback', [AiGradingController::class, 'suggest'])->whereUuid('answer')->middleware('throttle:30,1')->name('assessments.answers.ai-feedback');
                         Route::get('courses/{course}/topics', [TopicsController::class, 'show'])->name('courses.topics');
                         Route::get('courses/{course}/assessments/{assessment}/analysis', [ExamReviewController::class, 'analysis'])->name('assessments.analysis');
                         Route::get('courses/{course}/assessments/{assessment}/attempts.csv', [ExamReviewController::class, 'csv'])->name('assessments.csv');

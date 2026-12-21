@@ -3,6 +3,7 @@
 namespace App\Modules\Assessments\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ai\Services\AiGateway;
 use App\Modules\Assessments\Models\Assessment;
 use App\Modules\Assessments\Models\Attempt;
 use App\Modules\Assessments\Services\AssessmentAccess;
@@ -78,6 +79,8 @@ class GradingController extends Controller
                 'name' => $attempt->student?->user->name,
             ],
             'questions' => AttemptPresenter::questions($attempt, withKey: true),
+            // Show "Suggest with AI" on essay answers when AI can run.
+            'aiFeedback' => $this->access->canGrade($me, $course) && app(AiGateway::class)->status()['available'],
         ]);
     }
 
