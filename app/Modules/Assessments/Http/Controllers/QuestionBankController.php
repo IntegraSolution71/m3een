@@ -3,6 +3,7 @@
 namespace App\Modules\Assessments\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ai\Http\Controllers\AiQuestionsController;
 use App\Modules\Assessments\Models\Question;
 use App\Modules\Assessments\Models\QuestionBank;
 use App\Modules\Assessments\Models\QuestionOption;
@@ -54,6 +55,7 @@ class QuestionBankController extends Controller
             ])->values(),
             'types' => Question::TYPES,
             'topics' => Question::query()->where('course_id', $course->id)->whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic')->values(),
+            'ai' => AiQuestionsController::pageProps($request, $course, $bank),
         ]);
     }
 

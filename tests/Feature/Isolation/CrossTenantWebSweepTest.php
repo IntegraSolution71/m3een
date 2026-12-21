@@ -144,6 +144,7 @@ class CrossTenantWebSweepTest extends TestCase
         'slug' => null,      // B's course and bundle slugs
         'code' => null,      // B's placement test code
         'addon' => null,     // M3een's add-on catalogue (not academy data)
+        'draft' => null,     // index of an AI question draft in the session
     ];
 
     private Tenant $a;
@@ -312,6 +313,7 @@ class CrossTenantWebSweepTest extends TestCase
             'serial' => $bIds['@serial'][0] ?? Str::upper(Str::random(12)),
             'code' => $bIds['@code'][0] ?? 'nosuchcode',
             'addon' => (string) (DB::table('addons')->value('id') ?? Str::uuid()),
+            'draft' => '0',
             default => Str::random(48),
         };
     }
