@@ -12,6 +12,7 @@ type Draft = {
     type: QuestionType;
     body: string;
     explanation: string;
+    topic: string;
     points: string;
     options: { text: string; is_correct: boolean }[];
     correct: 'true' | 'false' | '';
@@ -22,6 +23,7 @@ const blank = (type: QuestionType = 'single'): Draft => ({
     type,
     body: '',
     explanation: '',
+    topic: '',
     points: '1',
     options: [
         { text: '', is_correct: false },
@@ -35,6 +37,7 @@ const fromQuestion = (q: BankQuestion): Draft => ({
     type: q.type,
     body: q.body,
     explanation: q.explanation ?? '',
+    topic: q.topic ?? '',
     points: String(q.points),
     options:
         q.type === 'single' || q.type === 'multiple'
@@ -57,6 +60,7 @@ export function QuestionForm({
     url,
     method,
     types,
+    topics = [],
     question,
     locked = false,
     onDone,
@@ -64,6 +68,7 @@ export function QuestionForm({
     url: string;
     method: 'post' | 'put';
     types: QuestionType[];
+    topics?: string[];
     question?: BankQuestion;
     locked?: boolean;
     onDone?: () => void;
@@ -355,6 +360,28 @@ export function QuestionForm({
                     maxLength={5000}
                     onChange={(e) => set({ explanation: e.target.value })}
                 />
+            </Field>
+
+            <Field
+                id={`${id}-topic`}
+                label={t('Topic (optional)')}
+                hint={t(
+                    'Questions with the same topic are added up in the weak-topics report.',
+                )}
+                error={errors.topic}
+            >
+                <Input
+                    id={`${id}-topic`}
+                    list={`${id}-topics`}
+                    value={draft.topic}
+                    maxLength={80}
+                    onChange={(e) => set({ topic: e.target.value })}
+                />
+                <datalist id={`${id}-topics`}>
+                    {topics.map((topic) => (
+                        <option key={topic} value={topic} />
+                    ))}
+                </datalist>
             </Field>
 
             <div>

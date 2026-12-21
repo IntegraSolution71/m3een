@@ -1,5 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { ClipboardCheck, Library, Plus } from 'lucide-react';
+import { ClipboardCheck, Library, Plus, Target } from 'lucide-react';
 import { Field, selectClass } from '@/components/academy/field';
 import type { AssessmentType } from '@/components/exams/types';
 import { StatusNote } from '@/components/people/status-note';
@@ -17,7 +17,11 @@ import { formatDateTime } from '@/lib/datetime';
 import { useTrans } from '@/lib/i18n';
 import { attempts, edit, store } from '@/routes/manage/assessments';
 import { show as showBank, store as storeBank } from '@/routes/manage/banks';
-import { edit as editCourse, index as courses } from '@/routes/manage/courses';
+import {
+    edit as editCourse,
+    index as courses,
+    topics,
+} from '@/routes/manage/courses';
 
 type Props = {
     course: { id: string; title: string };
@@ -67,6 +71,17 @@ export default function AssessmentsIndex({
                             'Write questions once in a bank, then build quizzes, exams and assignments from them.',
                         )}
                     </p>
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="mt-2"
+                    >
+                        <Link href={topics(course.id)}>
+                            <Target className="size-4" />
+                            {t('Weak topics')}
+                        </Link>
+                    </Button>
                 </div>
                 <StatusNote
                     messages={{

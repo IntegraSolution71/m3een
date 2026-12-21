@@ -19,10 +19,17 @@ type Props = {
     bank: { id: string; title: string; description: string | null };
     questions: BankQuestion[];
     types: QuestionType[];
+    topics: string[];
 };
 
 /** A question bank: its questions, and adding or editing one. */
-export default function Bank({ course, bank, questions, types }: Props) {
+export default function Bank({
+    course,
+    bank,
+    questions,
+    types,
+    topics,
+}: Props) {
     const { t } = useTrans();
     const [editing, setEditing] = useState<string | null>(null);
 
@@ -91,6 +98,9 @@ export default function Bank({ course, bank, questions, types }: Props) {
                                     <Badge variant="outline">
                                         {t(':points pts', { points: q.points })}
                                     </Badge>
+                                    {q.topic && (
+                                        <Badge variant="brand">{q.topic}</Badge>
+                                    )}
                                     {q.answered && (
                                         <Lock
                                             className="size-4 text-muted-foreground"
@@ -134,6 +144,7 @@ export default function Bank({ course, bank, questions, types }: Props) {
                                         })}
                                         method="put"
                                         types={types}
+                                        topics={topics}
                                         question={q}
                                         locked={q.answered}
                                         onDone={() => setEditing(null)}
@@ -193,6 +204,7 @@ export default function Bank({ course, bank, questions, types }: Props) {
                             })}
                             method="post"
                             types={types}
+                            topics={topics}
                         />
                     </CardContent>
                 </Card>

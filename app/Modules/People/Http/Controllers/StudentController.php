@@ -13,6 +13,7 @@ use App\Modules\Identity\Authorization\Authorizer;
 use App\Modules\Identity\Models\GuardianLink;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\Identity\Services\MembershipService;
+use App\Modules\Insights\Services\TopicMastery;
 use App\Modules\Learning\Models\Enrollment;
 use App\Modules\Learning\Services\DeviceGuard;
 use App\Modules\People\Models\StudentProfile;
@@ -274,6 +275,8 @@ class StudentController extends Controller
                     'graded_at' => $a->graded_at?->toIso8601String(),
                     'url' => route('attempts.show', $a->id, false),
                 ])->values(),
+            // Topics under 60% over at least 3 answers (see TopicMastery).
+            'weak_topics' => app(TopicMastery::class)->weakFor($student->id, releasedOnly: ! $staff),
             'certificates' => Certificate::query()
                 ->where('student_membership_id', $student->id)
                 ->orderByDesc('issued_at')

@@ -40,6 +40,7 @@ use App\Modules\Identity\Http\Controllers\DashboardController;
 use App\Modules\Identity\Http\Controllers\GoogleSignInController;
 use App\Modules\Identity\Http\Controllers\JoinAcademyController;
 use App\Modules\Insights\Http\Controllers\AtRiskController;
+use App\Modules\Insights\Http\Controllers\TopicsController;
 use App\Modules\Integrations\Http\Controllers\WebhookController;
 use App\Modules\Learning\Http\Controllers\BundleSiteController;
 use App\Modules\Learning\Http\Controllers\CatalogController;
@@ -626,6 +627,7 @@ Route::middleware('zone:tenant')->group(function () {
                         Route::get('courses/{course}/assessments/{assessment}/attempts', [GradingController::class, 'index'])->name('assessments.attempts');
                         Route::get('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'show'])->name('assessments.attempts.show');
                         Route::put('courses/{course}/assessments/{assessment}/attempts/{attempt}', [GradingController::class, 'grade'])->name('assessments.attempts.grade');
+                        Route::get('courses/{course}/topics', [TopicsController::class, 'show'])->name('courses.topics');
                         Route::get('courses/{course}/assessments/{assessment}/analysis', [ExamReviewController::class, 'analysis'])->name('assessments.analysis');
                         Route::get('courses/{course}/assessments/{assessment}/attempts.csv', [ExamReviewController::class, 'csv'])->name('assessments.csv');
                         Route::put('courses/{course}/assessments/{assessment}/questions/{question}/regrade', [ExamReviewController::class, 'regrade'])->name('assessments.regrade');

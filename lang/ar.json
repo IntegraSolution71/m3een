@@ -2391,5 +2391,17 @@
     "At-risk settings": "إعدادات الطلاب المعرّضين للتعثّر",
     "Days without activity before a student is listed": "عدد أيام عدم النشاط قبل ظهور الطالب في القائمة",
     "Also tell linked parents in the weekly summary when their child is at risk": "أبلِغ أولياء الأمور المرتبطين أيضًا في الملخص الأسبوعي عندما يكون ابنهم معرّضًا للتعثّر",
-    "Every Sunday the owner and each teacher get a notification with the number of students at risk.": "كل يوم أحد يصل إلى المالك وإلى كل معلم إشعار بعدد الطلاب المعرّضين للتعثّر."
+    "Every Sunday the owner and each teacher get a notification with the number of students at risk.": "كل يوم أحد يصل إلى المالك وإلى كل معلم إشعار بعدد الطلاب المعرّضين للتعثّر.",
+    "Questions with the same topic are added up in the weak-topics report.": "تُجمع الأسئلة التي لها الموضوع نفسه في تقرير المواضيع الضعيفة.",
+    "Weak topics": "المواضيع الضعيفة",
+    "Mastery is the marks earned on a topic out of the marks available, over all graded exams of the course. A topic is weak below :percent% once it has :answers answers or more. Give questions a topic in the question bank.": "الإتقان هو الدرجات التي حصل عليها الطلاب في موضوع من أصل الدرجات المتاحة، في كل الاختبارات المصححة للدورة. يكون الموضوع ضعيفًا إذا قلّ عن :percent% بعد :answers إجابات أو أكثر. حدّد موضوع كل سؤال في بنك الأسئلة.",
+    "No graded answers to questions with a topic yet.": "لا توجد بعد إجابات مصححة لأسئلة لها موضوع.",
+    "Class mastery": "إتقان الفصل",
+    "Mastery": "الإتقان",
+    "Answers": "الإجابات",
+    "Weak students": "الطلاب الضعفاء",
+    ":weak of :count": ":weak من :count",
+    "Students with weak topics": "طلاب لديهم مواضيع ضعيفة",
+    "No student has a weak topic.": "لا يوجد طالب لديه موضوع ضعيف.",
+    "Topics where fewer than 60% of the marks were earned, over 3 answers or more.": "مواضيع حصل فيها الطالب على أقل من 60% من الدرجات، في 3 إجابات أو أكثر."
 }

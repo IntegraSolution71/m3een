@@ -319,5 +319,18 @@
     "notification.weekly_at_risk.kind": "Weekly at-risk students summary",
     "notification.child_at_risk.title": ":child may be falling behind",
     "notification.child_at_risk.body": "Open your child's page to see their progress, and contact the academy if you need help.",
-    "notification.child_at_risk.kind": "Alerts when my child falls behind"
+    "notification.child_at_risk.kind": "Alerts when my child falls behind",
+    "Questions with the same topic are added up in the weak-topics report.": "Questions with the same topic are added up in the weak-topics report.",
+    "Weak topics": "Weak topics",
+    "Mastery is the marks earned on a topic out of the marks available, over all graded exams of the course. A topic is weak below :percent% once it has :answers answers or more. Give questions a topic in the question bank.": "Mastery is the marks earned on a topic out of the marks available, over all graded exams of the course. A topic is weak below :percent% once it has :answers answers or more. Give questions a topic in the question bank.",
+    "No graded answers to questions with a topic yet.": "No graded answers to questions with a topic yet.",
+    "Class mastery": "Class mastery",
+    "Topic": "Topic",
+    "Mastery": "Mastery",
+    "Answers": "Answers",
+    "Weak students": "Weak students",
+    ":weak of :count": ":weak of :count",
+    "Students with weak topics": "Students with weak topics",
+    "No student has a weak topic.": "No student has a weak topic.",
+    "Topics where fewer than 60% of the marks were earned, over 3 answers or more.": "Topics where fewer than 60% of the marks were earned, over 3 answers or more."
 }
