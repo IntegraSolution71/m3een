@@ -32,6 +32,10 @@ class BunnyStreamProvider implements VideoProvider
 
     private const array FAILED = [5, 8];
 
+    private const int CAPTIONS_GENERATED = 9;
+
+    private const int CAPTIONS_FAILED = 11;
+
     public function name(): string
     {
         return 'bunny';
@@ -122,9 +126,50 @@ class BunnyStreamProvider implements VideoProvider
             return null;
         }
 
-        $status = $this->map((int) ($payload['Status'] ?? -1));
+        $code = (int) ($payload['Status'] ?? -1);
+        if ($code === self::CAPTIONS_GENERATED || $code === self::CAPTIONS_FAILED) {
+            return ['asset_id' => $guid, 'status' => null, 'captions' => $code === self::CAPTIONS_GENERATED ? 'ready' : 'failed'];
+        }
+
+        $status = $this->map($code);
 
         return $status === null ? null : ['asset_id' => $guid, 'status' => new VideoStatus($status)];
+    }
+
+    /** https://bunny.net/docs/api-reference/stream/manage-videos/transcribe-video */
+    public function requestTranscript(MediaAsset $asset, string $language): void
+    {
+        $library = $asset->provider_library_id ?? $this->libraryId();
+        $response = $this->client()->post("/library/{$library}/videos/{$asset->provider_asset_id}/transcribe", [
+            'sourceLanguage' => $language,
+            'targetLanguages' => [$language],
+            'generateTitle' => false,
+            'generateDescription' => false,
+            'generateChapters' => false,
+            'generateMoments' => false,
+        ]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Bunny Stream did not queue the transcription (HTTP '.$response->status().').');
+        }
+    }
+
+    /**
+     * Captions are files in the library's storage, served by its pull zone:
+     * https://{pull_zone}.b-cdn.net/{video_id}/captions/{language}.vtt
+     * (https://bunny.net/docs/stream/storage-structure). Unverified with
+     * token authentication on the pull zone.
+     */
+    public function fetchCaptions(MediaAsset $asset, string $language): ?string
+    {
+        $host = (string) config('m3een.video.bunny.cdn_host');
+        if ($host === '') {
+            return null;
+        }
+
+        $response = Http::timeout(20)->get(sprintf('https://%s/%s/captions/%s.vtt', $host, rawurlencode($asset->provider_asset_id), rawurlencode($language)));
+
+        return $response->successful() && str_starts_with(ltrim($response->body(), "\u{FEFF} \n"), 'WEBVTT') ? $response->body() : null;
     }
 
     public function delete(MediaAsset $asset): void

@@ -8,6 +8,7 @@ import {
     Upload,
 } from 'lucide-react';
 import { Field, selectClass, textareaClass } from '@/components/academy/field';
+import { LessonAi, type LessonAiProps } from '@/components/courses/lesson-ai';
 import { VideoUploader } from '@/components/courses/video-uploader';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +62,7 @@ type Props = {
             url: string;
         }[];
     };
+    ai: LessonAiProps;
     learnUrl: string;
     limits: { fileKb: number; fileTypes: string[] };
 };
@@ -70,6 +72,7 @@ export default function EditLesson({
     course,
     sections,
     lesson,
+    ai,
     learnUrl,
     limits,
 }: Props) {
@@ -482,6 +485,15 @@ export default function EditLesson({
                             </Form>
                         </CardContent>
                     </Card>
+
+                    {lesson.type !== 'file' && (
+                        <LessonAi
+                            ai={ai}
+                            courseId={course.id}
+                            lessonId={lesson.id}
+                            isVideo={lesson.type === 'video'}
+                        />
+                    )}
                 </div>
 
                 <Card className="content-start">

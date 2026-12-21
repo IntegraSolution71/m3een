@@ -5,6 +5,7 @@ namespace App\Modules\Courses\Models;
 use App\Modules\Audit\Concerns\Auditable;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Tenancy\Concerns\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $drip_after_days
  * @property int|null $duration_seconds
  * @property string $status
+ * @property string|null $transcript
+ * @property string|null $transcript_status requested, ready or failed
+ * @property string|null $transcript_language
+ * @property CarbonImmutable|null $transcript_requested_at
+ * @property string|null $summary
+ * @property bool $summary_published
+ * @property CarbonImmutable|null $summary_updated_at
  */
 class Lesson extends Model
 {
@@ -55,6 +63,9 @@ class Lesson extends Model
             'is_preview' => 'boolean',
             'drip_after_days' => 'integer',
             'duration_seconds' => 'integer',
+            'transcript_requested_at' => 'immutable_datetime',
+            'summary_published' => 'boolean',
+            'summary_updated_at' => 'immutable_datetime',
         ];
     }
 

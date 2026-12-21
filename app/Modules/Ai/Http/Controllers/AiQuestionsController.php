@@ -5,6 +5,7 @@ namespace App\Modules\Ai\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Ai\Exceptions\AiFailed;
 use App\Modules\Ai\Exceptions\AiUnavailable;
+use App\Modules\Ai\Features\LessonSummarizer;
 use App\Modules\Ai\Features\QuestionGenerator;
 use App\Modules\Ai\Services\AiGateway;
 use App\Modules\Assessments\Models\QuestionBank;
@@ -51,8 +52,7 @@ class AiQuestionsController extends Controller
             'drafts' => array_values($request->session()->get(self::key($bank), [])),
             'lessons' => $status['in_plan'] ? Lesson::query()
                 ->where('course_id', $course->id)
-                ->whereNotNull('body')
-                ->where('body', '<>', '')
+                ->where(fn ($q) => $q->where('body', '<>', '')->orWhere('transcript', '<>', ''))
                 ->orderBy('position')
                 ->get(['id', 'title'])
                 ->map(fn (Lesson $l) => ['id' => $l->id, 'title' => $l->title])
@@ -77,8 +77,9 @@ class AiQuestionsController extends Controller
         $material = (string) ($data['text'] ?? '');
         if (! empty($data['lesson_id'])) {
             $lesson = Lesson::query()->where('course_id', $course->id)->whereKey((string) $data['lesson_id'])->firstOrFail();
-            $material = (string) $lesson->body;
-            if (mb_strlen(QuestionGenerator::plain($material)) < 200) {
+            // The lesson's text and, when there is one, its video transcript.
+            $material = LessonSummarizer::material($lesson);
+            if (mb_strlen($material) < 200) {
                 throw ValidationException::withMessages(['lesson_id' => __('This lesson has too little text to write questions from.')]);
             }
         }

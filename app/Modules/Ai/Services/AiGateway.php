@@ -106,6 +106,26 @@ class AiGateway
         return $reply;
     }
 
+    /**
+     * Logs a paid service that is not a model call (video transcription),
+     * after checking the academy may use AI. The caller runs the service
+     * between ensureAvailable() and this.
+     */
+    public function charge(string $feature, float $credits, string $service, ?Membership $by = null): void
+    {
+        if (! in_array($feature, AiRequest::FEATURES, true)) {
+            throw new InvalidArgumentException("Unknown AI feature {$feature}");
+        }
+
+        AiRequest::query()->create([
+            'membership_id' => $by?->id,
+            'feature' => $feature,
+            'model' => mb_substr($service, 0, 64),
+            'status' => 'ok',
+            'credits' => max(0.0, $credits),
+        ]);
+    }
+
     /** Study-assistant questions this student asked today (failed calls not counted). */
     public function questionsToday(Membership $student): int
     {

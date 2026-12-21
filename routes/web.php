@@ -4,6 +4,7 @@ use App\Http\Controllers\LocaleController;
 use App\Modules\Ai\Http\Controllers\AiGradingController;
 use App\Modules\Ai\Http\Controllers\AiQuestionsController;
 use App\Modules\Ai\Http\Controllers\AiSettingsController;
+use App\Modules\Ai\Http\Controllers\LessonAiController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Assessments\Http\Controllers\AssessmentController;
 use App\Modules\Assessments\Http\Controllers\ExamController;
@@ -609,6 +610,11 @@ Route::middleware('zone:tenant')->group(function () {
                     Route::post('courses/{course}/lessons/{lesson}/video/refresh', [LessonController::class, 'refreshVideo'])
                         ->middleware('throttle:60,1')
                         ->name('lessons.video.refresh');
+                    Route::post('courses/{course}/lessons/{lesson}/transcript/request', [LessonAiController::class, 'requestTranscript'])->middleware('throttle:10,10')->name('lessons.transcript.request');
+                    Route::post('courses/{course}/lessons/{lesson}/transcript/refresh', [LessonAiController::class, 'refreshTranscript'])->middleware('throttle:30,1')->name('lessons.transcript.refresh');
+                    Route::put('courses/{course}/lessons/{lesson}/transcript', [LessonAiController::class, 'updateTranscript'])->name('lessons.transcript.update');
+                    Route::post('courses/{course}/lessons/{lesson}/summary', [LessonAiController::class, 'summarise'])->middleware('throttle:10,10')->name('lessons.summary.generate');
+                    Route::put('courses/{course}/lessons/{lesson}/summary', [LessonAiController::class, 'updateSummary'])->name('lessons.summary.update');
 
                     Route::get('courses/{course}/students', [CourseStudentController::class, 'index'])->name('courses.students.index');
                     Route::post('courses/{course}/students', [CourseStudentController::class, 'store'])->name('courses.students.store');

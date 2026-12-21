@@ -3,6 +3,7 @@
 namespace App\Modules\Courses\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ai\Features\LessonTranscripts;
 use App\Modules\Courses\Models\MediaAsset;
 use App\Modules\Courses\Services\MediaService;
 use App\Modules\Tenancy\DatabaseScope;
@@ -54,7 +55,11 @@ class VideoWebhookController extends Controller
         $scope->run($tenant, function () use ($tenant, $owner, $event, $media) {
             $tenant->refresh();
             $asset = MediaAsset::query()->whereKey($owner->media_asset_id)->firstOrFail();
-            $media->apply($asset, $event['status']);
+            if (isset($event['captions'])) {
+                app(LessonTranscripts::class)->captionsFinished($asset, $event['captions'] === 'ready');
+            } elseif ($event['status'] !== null) {
+                $media->apply($asset, $event['status']);
+            }
         });
 
         return response('', 204);

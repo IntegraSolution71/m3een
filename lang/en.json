@@ -388,5 +388,9 @@
     "Asking AI…": "Asking AI…",
     "AI suggestion filled in. Check it before saving.": "AI suggestion filled in. Check it before saving.",
     "The answer is blank.": "The answer is blank.",
-    "AI suggestions are for written answers only.": "AI suggestions are for written answers only."
+    "AI suggestions are for written answers only.": "AI suggestions are for written answers only.",
+    "ai_feature.transcription": "Video transcription",
+    "transcript_status.failed": "Failed",
+    "transcript_status.ready": "Ready",
+    "transcript_status.requested": "Transcribing"
 }
