@@ -54,6 +54,22 @@ class AnthropicProviderTest extends TestCase
         $this->assertSame([['role' => 'user', 'content' => 'Hello']], $body['messages']);
     }
 
+    public function test_a_schema_asks_for_structured_output(): void
+    {
+        $provider = $this->provider(new Response(200, ['Content-Type' => 'application/json'], (string) json_encode([
+            'id' => 'msg_3', 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-sonnet-5-5',
+            'content' => [['type' => 'text', 'text' => '{"ok":true}']], 'stop_reason' => 'end_turn', 'stop_sequence' => null,
+            'usage' => ['input_tokens' => 5, 'output_tokens' => 3],
+        ])));
+        $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['ok'], 'properties' => ['ok' => ['type' => 'boolean']]];
+
+        $reply = $provider->complete(new AiPrompt('System', [['role' => 'user', 'content' => 'Hi']], schema: $schema));
+
+        $this->assertSame('{"ok":true}', $reply->text);
+        $body = json_decode((string) $this->history[0]['request']->getBody(), true);
+        $this->assertSame(['effort' => 'medium', 'format' => ['type' => 'json_schema', 'schema' => $schema]], $body['output_config']);
+    }
+
     public function test_refusals_and_errors(): void
     {
         $refused = $this->provider(new Response(200, ['Content-Type' => 'application/json'], (string) json_encode([

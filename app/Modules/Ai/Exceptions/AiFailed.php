@@ -7,7 +7,8 @@ use Throwable;
 
 /**
  * The provider could not answer. Reasons: connection, rate_limited,
- * overloaded, auth (bad API key), invalid_request, server.
+ * overloaded, auth (bad API key), invalid_request, server; and from
+ * features: refused (the model declined), truncated, invalid_reply.
  */
 class AiFailed extends RuntimeException
 {

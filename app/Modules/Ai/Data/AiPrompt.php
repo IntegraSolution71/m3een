@@ -14,6 +14,7 @@ final readonly class AiPrompt
      * @param  list<array{role: 'user'|'assistant', content: string}>  $messages
      * @param  'default'|'fast'  $tier  which configured model to use
      * @param  'low'|'medium'|'high'  $effort
+     * @param  array<string, mixed>|null  $schema  a JSON schema the reply must follow (structured outputs)
      */
     public function __construct(
         public string $system,
@@ -21,6 +22,7 @@ final readonly class AiPrompt
         public string $tier = 'default',
         public int $maxTokens = 4096,
         public string $effort = 'medium',
+        public ?array $schema = null,
     ) {}
 
     /** @param  'default'|'fast'  $tier */

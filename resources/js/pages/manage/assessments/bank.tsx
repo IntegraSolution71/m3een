@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Lock, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { AiQuestions } from '@/components/exams/ai-questions';
+import type { AiQuestionsProps } from '@/components/exams/ai-questions';
 import { OptionText } from '@/components/exams/option-text';
 import { QuestionForm } from '@/components/exams/question-form';
 import type { BankQuestion, QuestionType } from '@/components/exams/types';
@@ -20,6 +22,7 @@ type Props = {
     questions: BankQuestion[];
     types: QuestionType[];
     topics: string[];
+    ai: AiQuestionsProps;
 };
 
 /** A question bank: its questions, and adding or editing one. */
@@ -29,6 +32,7 @@ export default function Bank({
     questions,
     types,
     topics,
+    ai,
 }: Props) {
     const { t } = useTrans();
     const [editing, setEditing] = useState<string | null>(null);
@@ -75,6 +79,16 @@ export default function Bank({
                         'question-added': 'Question added.',
                         'question-saved': 'Question saved.',
                         'question-deleted': 'Question removed.',
+                        'ai-drafts-ready':
+                            'Drafts are ready below. Check each one before adding it.',
+                        'ai-generate-empty':
+                            'AI could not write usable questions from this material. Try more text or other question types.',
+                        'ai-generate-failed':
+                            'AI did not answer. Try again in a few minutes.',
+                        'ai-unavailable-no_credits':
+                            "This month's AI credits are used up.",
+                        'ai-unavailable-turned_off':
+                            'AI features are turned off for your academy.',
                     }}
                 />
 
@@ -191,6 +205,13 @@ export default function Bank({
                         ))}
                     </ol>
                 )}
+
+                <AiQuestions
+                    ai={ai}
+                    courseId={course.id}
+                    bankId={bank.id}
+                    topics={topics}
+                />
 
                 <Card>
                     <CardHeader>

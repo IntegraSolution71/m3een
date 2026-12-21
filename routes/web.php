@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Modules\Ai\Http\Controllers\AiQuestionsController;
 use App\Modules\Ai\Http\Controllers\AiSettingsController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Assessments\Http\Controllers\AssessmentController;
@@ -639,6 +640,9 @@ Route::middleware('zone:tenant')->group(function () {
                         Route::put('courses/{course}/banks/{bank}', [QuestionBankController::class, 'update'])->name('banks.update');
                         Route::delete('courses/{course}/banks/{bank}', [QuestionBankController::class, 'destroy'])->name('banks.destroy');
                         Route::post('courses/{course}/banks/{bank}/questions', [QuestionBankController::class, 'storeQuestion'])->name('questions.store');
+                        Route::post('courses/{course}/banks/{bank}/ai', [AiQuestionsController::class, 'generate'])->middleware('throttle:10,10')->name('banks.ai.generate');
+                        Route::post('courses/{course}/banks/{bank}/ai/{draft}', [AiQuestionsController::class, 'accept'])->whereNumber('draft')->name('banks.ai.accept');
+                        Route::delete('courses/{course}/banks/{bank}/ai/{draft?}', [AiQuestionsController::class, 'discard'])->whereNumber('draft')->name('banks.ai.discard');
                         Route::put('courses/{course}/questions/{question}', [QuestionBankController::class, 'updateQuestion'])->name('questions.update');
                         Route::delete('courses/{course}/questions/{question}', [QuestionBankController::class, 'destroyQuestion'])->name('questions.destroy');
                     });

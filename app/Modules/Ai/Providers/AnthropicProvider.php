@@ -54,7 +54,9 @@ class AnthropicProvider implements AiProvider
                 messages: $prompt->messages,
                 model: $prompt->model(),
                 system: [['type' => 'text', 'text' => $prompt->system, 'cacheControl' => ['type' => 'ephemeral']]],
-                outputConfig: ['effort' => $prompt->effort],
+                outputConfig: $prompt->schema === null
+                    ? ['effort' => $prompt->effort]
+                    : ['effort' => $prompt->effort, 'format' => ['type' => 'json_schema', 'schema' => $prompt->schema]],
                 fallbacks: 'default',
                 betas: [self::FALLBACK_BETA],
             );
