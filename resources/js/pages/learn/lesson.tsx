@@ -30,6 +30,7 @@ type Props = {
         type: 'video' | 'text' | 'file' | 'live' | 'quiz' | 'embed';
         embed?: string | null;
         body: string | null;
+        summary?: string | null;
         duration_seconds: number | null;
         is_preview: boolean;
         status: string;
@@ -166,6 +167,17 @@ export default function LessonPlayer({
                         <div className="leading-relaxed whitespace-pre-line">
                             {lesson.body}
                         </div>
+                    )}
+
+                    {lesson.summary && (
+                        <section className="rounded-xl border bg-muted/40 p-4">
+                            <h2 className="mb-2 text-sm font-semibold">
+                                {t('Lesson summary')}
+                            </h2>
+                            <div className="text-sm leading-relaxed whitespace-pre-line">
+                                {lesson.summary}
+                            </div>
+                        </section>
                     )}
 
                     {lesson.file && (

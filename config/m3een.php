@@ -170,6 +170,8 @@ return [
             'webhook_key' => env('BUNNY_STREAM_READ_ONLY_KEY'),
             'api_url' => env('BUNNY_STREAM_API_URL', 'https://video.bunnycdn.com'),
             'embed_url' => env('BUNNY_STREAM_EMBED_URL', 'https://player.mediadelivery.net/embed'),
+            // The library's pull zone host (vz-xxxx.b-cdn.net), for caption files.
+            'cdn_host' => env('BUNNY_STREAM_CDN_HOST'),
         ],
     ],
 
@@ -323,5 +325,8 @@ return [
             'claude-opus-5-5' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20, 'cache_write' => 5.00],
         ],
         'credit_usd' => 0.01,
+        // Video transcription (Bunny Transcribe AI), charged per started
+        // minute of video. Draft: Bunny's price is not verified yet.
+        'transcribe_credits_per_minute' => (float) env('M3EEN_AI_TRANSCRIBE_CREDITS_PER_MINUTE', 10),
     ],
 ];

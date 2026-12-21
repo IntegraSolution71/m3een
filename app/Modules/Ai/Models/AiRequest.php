@@ -33,7 +33,7 @@ class AiRequest extends Model
     public const ?string UPDATED_AT = null;
 
     /** Features that may call the model; each step of phase 3 adds its own. */
-    public const array FEATURES = ['test', 'question_generation', 'essay_feedback', 'lesson_summary', 'study_assistant', 'parent_summary', 'course_suggestions'];
+    public const array FEATURES = ['test', 'question_generation', 'essay_feedback', 'lesson_summary', 'transcription', 'study_assistant', 'parent_summary', 'course_suggestions'];
 
     protected $fillable = [
         'membership_id', 'feature', 'model', 'status', 'error', 'input_tokens', 'output_tokens',

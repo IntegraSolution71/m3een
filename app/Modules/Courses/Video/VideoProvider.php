@@ -45,9 +45,18 @@ interface VideoProvider
      * Reads a verified webhook body.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{asset_id: string, status: VideoStatus}|null null when the event is not about video processing
+     * @return array{asset_id: string, status: VideoStatus|null, captions?: 'ready'|'failed'}|null null when the event is not about the video or its captions
      */
     public function parseWebhook(array $payload): ?array;
+
+    /**
+     * Asks the provider to transcribe the video into captions in its spoken
+     * language (ISO 639-1). The result arrives later by webhook.
+     */
+    public function requestTranscript(MediaAsset $asset, string $language): void;
+
+    /** The captions in that language as WebVTT, or null when not ready. */
+    public function fetchCaptions(MediaAsset $asset, string $language): ?string;
 
     public function delete(MediaAsset $asset): void;
 }

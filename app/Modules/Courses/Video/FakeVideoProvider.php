@@ -60,10 +60,22 @@ class FakeVideoProvider implements VideoProvider
 
     public function parseWebhook(array $payload): ?array
     {
+        if (isset($payload['VideoGuid']) && is_string($payload['VideoGuid']) && in_array($payload['Status'] ?? null, [9, 11], true)) {
+            return ['asset_id' => $payload['VideoGuid'], 'status' => null, 'captions' => $payload['Status'] === 9 ? 'ready' : 'failed'];
+        }
+
         return isset($payload['VideoGuid']) && is_string($payload['VideoGuid'])
             ? ['asset_id' => $payload['VideoGuid'], 'status' => new VideoStatus(($payload['Status'] ?? 0) === 3 ? MediaAsset::STATUS_READY : MediaAsset::STATUS_PROCESSING)]
             : null;
     }
 
     public function delete(MediaAsset $asset): void {}
+
+    public function requestTranscript(MediaAsset $asset, string $language): void {}
+
+    /** Fixed captions, so transcripts can be tried offline. */
+    public function fetchCaptions(MediaAsset $asset, string $language): ?string
+    {
+        return "WEBVTT\n\n00:00:00.000 --> 00:00:04.000\nFake transcript line one.\n\n00:00:04.000 --> 00:00:08.000\nFake transcript line two.\n";
+    }
 }

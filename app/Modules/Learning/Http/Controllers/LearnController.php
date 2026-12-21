@@ -105,6 +105,7 @@ class LearnController extends Controller
             'lesson' => [
                 ...$lessonModel->only(['id', 'title', 'type', 'body', 'duration_seconds', 'is_preview', 'status']),
                 'embed' => $lessonModel->type === 'embed' ? LessonEmbed::from($lessonModel->embed_url) : null,
+                'summary' => $lessonModel->summary_published ? $lessonModel->summary : null,
                 'state' => $flat[$index]['state'] ?? 'available',
                 'video' => $lessonModel->media === null ? null : [
                     'status' => $lessonModel->media->status,

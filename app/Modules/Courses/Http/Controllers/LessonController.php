@@ -3,6 +3,7 @@
 namespace App\Modules\Courses\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ai\Http\Controllers\LessonAiController;
 use App\Modules\Courses\Models\Course;
 use App\Modules\Courses\Models\Lesson;
 use App\Modules\Courses\Models\LessonResource;
@@ -60,6 +61,7 @@ class LessonController extends Controller
                     'url' => route('learn.files.show', $r->file_id, false),
                 ]),
             ],
+            'ai' => LessonAiController::pageProps($lesson),
             'learnUrl' => route('learn.lesson', ['course' => $course->slug, 'lesson' => $lesson->id], false),
             'limits' => [
                 'fileKb' => config('m3een.courses.file_max_kb'),
