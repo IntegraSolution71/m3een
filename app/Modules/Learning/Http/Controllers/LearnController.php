@@ -3,6 +3,7 @@
 namespace App\Modules\Learning\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ai\Http\Controllers\StudyAssistantController;
 use App\Modules\Assessments\Models\Assessment;
 use App\Modules\Branding\Models\AcademySettings;
 use App\Modules\Certificates\Models\Certificate;
@@ -139,6 +140,10 @@ class LearnController extends Controller
             // Questions and answers: for staff and students with access.
             'questions' => $staff || ($enrollment !== null && $enrollment->grantsAccess())
                 ? LessonQuestionController::forLesson($lessonModel, $this->access->membership($request->user()?->id), $staff)
+                : null,
+            // The study assistant (Phase 3): students with access, and staff to try it.
+            'assistant' => $staff || ($enrollment !== null && $enrollment->grantsAccess())
+                ? StudyAssistantController::pageProps($this->access->membership($request->user()?->id))
                 : null,
             // A quiz lesson opens its exam; passing it completes the lesson.
             'assessment' => $lessonModel->type !== 'quiz' ? null : Assessment::query()
