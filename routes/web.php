@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Modules\Ai\Http\Controllers\AiSettingsController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Assessments\Http\Controllers\AssessmentController;
 use App\Modules\Assessments\Http\Controllers\ExamController;
@@ -761,6 +762,10 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::delete('marketing/links/{link}', [MarketingController::class, 'destroyLink'])->name('marketing.links.destroy');
                 Route::put('marketing/tracking', [MarketingController::class, 'updateTracking'])->name('marketing.tracking.update');
                 Route::put('marketing/announcement', [MarketingController::class, 'updateAnnouncement'])->name('marketing.announcement.update');
+
+                Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
+                Route::put('ai', [AiSettingsController::class, 'update'])->name('ai.update');
+                Route::post('ai/test', [AiSettingsController::class, 'test'])->middleware('throttle:5,10')->name('ai.test');
 
                 Route::get('messaging', [MessagingController::class, 'index'])->name('messaging.index');
                 Route::whereIn('provider', ['twilio', 'cequens', 'smsmisr', 'whatsapp'])->group(function () {

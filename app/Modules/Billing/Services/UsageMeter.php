@@ -38,6 +38,10 @@ class UsageMeter
                 ->where('starts_at', '<', $this->month()->addMonth())
                 ->count(),
             'custom_domains' => (int) DB::table('tenant_domains')->where('kind', 'custom')->count(),
+            'ai_credits_per_month' => (int) ceil((float) DB::table('ai_requests')
+                ->where('created_at', '>=', $this->month())
+                ->where('created_at', '<', $this->month()->addMonth())
+                ->sum('credits')),
             default => 0,
         };
     }

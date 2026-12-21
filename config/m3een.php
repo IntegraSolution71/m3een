@@ -297,4 +297,31 @@ return [
         'disable_after_failures' => 20,
         'max_endpoints' => 5,
     ],
+    /*
+    | AI features (phase 3). One M3een-wide Anthropic API key; academies pay
+    | in credits from their plan (1 credit = US$0.01 of model cost). The
+    | provider is "anthropic", "fake" (local work and tests) or "none".
+    |
+    | Prices are US$ per million tokens, from Anthropic's price list as of
+    | 2026-11 (unverified since; check before launch). cache_write is the
+    | 5-minute cache: 1.25 x input. Haiku 5.5 prices are for prompts up to
+    | 100K tokens. A model missing here is priced as the default model.
+    */
+    'ai' => [
+        'provider' => env('M3EEN_AI_PROVIDER', 'none'),
+        'anthropic' => [
+            'api_key' => env('M3EEN_ANTHROPIC_API_KEY'),
+            'timeout_seconds' => (int) env('M3EEN_AI_TIMEOUT', 90),
+        ],
+        'models' => [
+            'default' => env('M3EEN_AI_MODEL', 'claude-sonnet-5-5'),
+            'fast' => env('M3EEN_AI_FAST_MODEL', 'claude-haiku-5-5'),
+        ],
+        'prices' => [
+            'claude-sonnet-5-5' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
+            'claude-haiku-5-5' => ['input' => 0.10, 'output' => 0.50, 'cache_read' => 0.01, 'cache_write' => 0.125],
+            'claude-opus-5-5' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20, 'cache_write' => 5.00],
+        ],
+        'credit_usd' => 0.01,
+    ],
 ];
