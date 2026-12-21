@@ -2486,5 +2486,12 @@
     "Write a summary with AI": "كتابة ملخص بالذكاء الاصطناعي",
     "transcript_status.failed": "تعذّر التفريغ",
     "transcript_status.ready": "جاهز",
-    "transcript_status.requested": "جارٍ التفريغ"
+    "transcript_status.requested": "جارٍ التفريغ",
+    "Study assistant": "المساعد الدراسي",
+    "Ask about this course. The assistant answers from the course lessons only and can make mistakes; for anything important, ask your teacher.": "اسأل عن هذا الكورس. يجيب المساعد من دروس الكورس فقط وقد يخطئ؛ في الأمور المهمة اسأل معلمك.",
+    ":count questions left today": "متبقٍ لك اليوم :count سؤالًا",
+    "You have used all your study assistant questions for today. Try again tomorrow.": "استخدمت كل أسئلة المساعد الدراسي لليوم. حاول غدًا.",
+    "The study assistant is resting until next month. Ask your teacher in the lesson questions instead.": "المساعد الدراسي متوقف حتى الشهر القادم. اسأل معلمك في أسئلة الدرس بدلًا من ذلك.",
+    "The study assistant is not available now.": "المساعد الدراسي غير متاح الآن.",
+    "The assistant did not answer. Try again in a minute.": "لم يُجب المساعد. حاول بعد دقيقة."
 }

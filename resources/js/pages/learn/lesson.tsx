@@ -10,6 +10,10 @@ import {
 import { CourseOutline } from '@/components/courses/course-outline';
 import type { LessonQuestionData } from '@/components/courses/lesson-questions';
 import { LessonQuestions } from '@/components/courses/lesson-questions';
+import {
+    StudyAssistant,
+    type StudyAssistantProps,
+} from '@/components/learning/study-assistant';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { OutlineLesson, OutlineSection } from '@/lib/course';
@@ -64,6 +68,8 @@ type Props = {
     } | null;
     /** Null for visitors on a preview lesson. */
     questions: LessonQuestionData[] | null;
+    /** Null when the academy has no AI or the person has no access. */
+    assistant?: StudyAssistantProps | null;
 };
 
 /** The lesson player with the course outline beside it. */
@@ -77,6 +83,7 @@ export default function LessonPlayer({
     isStaff,
     assessment,
     questions,
+    assistant,
 }: Props) {
     const { t, isRtl } = useTrans();
     const { flash } = usePage().props;
@@ -274,6 +281,13 @@ export default function LessonPlayer({
                             )}
                         </div>
                     </div>
+                    {assistant && (
+                        <StudyAssistant
+                            assistant={assistant}
+                            courseSlug={course.slug}
+                            lessonId={lesson.id}
+                        />
+                    )}
                     {questions && (
                         <LessonQuestions
                             courseSlug={course.slug}

@@ -5,6 +5,7 @@ use App\Modules\Ai\Http\Controllers\AiGradingController;
 use App\Modules\Ai\Http\Controllers\AiQuestionsController;
 use App\Modules\Ai\Http\Controllers\AiSettingsController;
 use App\Modules\Ai\Http\Controllers\LessonAiController;
+use App\Modules\Ai\Http\Controllers\StudyAssistantController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
 use App\Modules\Assessments\Http\Controllers\AssessmentController;
 use App\Modules\Assessments\Http\Controllers\ExamController;
@@ -361,6 +362,7 @@ Route::middleware('zone:tenant')->group(function () {
 
             Route::get('learn', [LearnController::class, 'index'])->name('learn.index');
             Route::post('learn/{course}/lessons/{lesson}/questions', [LessonQuestionController::class, 'store'])->whereUuid('lesson')->middleware('throttle:10,1')->name('lesson-questions.store');
+            Route::post('learn/{course}/lessons/{lesson}/assistant', [StudyAssistantController::class, 'ask'])->whereUuid('lesson')->middleware('throttle:10,1')->name('learn.assistant');
             Route::post('lesson-questions/{question}/answers', [LessonQuestionController::class, 'answer'])->whereUuid('question')->middleware('throttle:20,1')->name('lesson-questions.answers.store');
             Route::delete('lesson-questions/{question}', [LessonQuestionController::class, 'destroy'])->whereUuid('question')->name('lesson-questions.destroy');
             Route::put('courses/{slug}/review', [ReviewController::class, 'save'])->middleware('throttle:10,1')->name('site.courses.review');
