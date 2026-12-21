@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Award, BookOpen, GraduationCap } from 'lucide-react';
 import { Flash } from '@/components/admin/ui';
+import { CourseSuggestions } from '@/components/learning/course-suggestions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/course';
@@ -152,6 +153,8 @@ export default function MyCourses({ enrollments, certificates }: Props) {
                         ))}
                     </div>
                 )}
+
+                {enrollments.length > 0 && <CourseSuggestions />}
 
                 {certificates.length > 0 && (
                     <section className="grid gap-3">
