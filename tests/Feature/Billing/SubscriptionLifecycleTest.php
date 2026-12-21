@@ -69,7 +69,7 @@ class SubscriptionLifecycleTest extends TestCase
 
         $s = $this->subscriptionOf($a);
         $this->assertSame([Subscription::ACTIVE, 'basic', 'month'], [$s->status, $s->plan->code, $s->interval]);
-        $this->assertTrue($s->current_period_end->equalTo(now()->addMonth()));
+        $this->assertTrue($s->current_period_end->equalTo(now()->addMonthNoOverflow()));
         $this->assertSame('paid', $this->latestInvoice($a)->status);
         $this->inTenant($a, function () {
             $this->assertContains('activated', SubscriptionEvent::query()->pluck('type')->all());
@@ -166,7 +166,7 @@ class SubscriptionLifecycleTest extends TestCase
         $this->assertSame(Subscription::ACTIVE, $s->status);
         // Continues from the old end, not from the payment date.
         $this->assertTrue($s->current_period_start->equalTo($end));
-        $this->assertTrue($s->current_period_end->equalTo($end->addMonth()));
+        $this->assertTrue($s->current_period_end->equalTo($end->addMonthNoOverflow()));
     }
 
     public function test_an_unpaid_renewal_gives_a_grace_period_then_read_only_and_paying_late_restores_it(): void
@@ -192,7 +192,7 @@ class SubscriptionLifecycleTest extends TestCase
         $this->payByTransfer($a, $renewal);
         $s = $this->subscriptionOf($a);
         $this->assertSame(Subscription::ACTIVE, $s->status);
-        $this->assertTrue($s->current_period_end->equalTo(now()->addMonth()));
+        $this->assertTrue($s->current_period_end->equalTo(now()->addMonthNoOverflow()));
     }
 
     public function test_cancelling_keeps_the_paid_period_then_closes_without_deleting(): void

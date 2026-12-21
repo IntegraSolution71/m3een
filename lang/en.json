@@ -313,5 +313,11 @@
     "notification.help_reply.title": "The academy replied to “:subject”",
     "notification.help_reply.body": "Open the conversation to read the reply (:reference).",
     "notification.help_reply.kind": "Replies to my messages",
-    "lesson_type.embed": "Embed"
+    "lesson_type.embed": "Embed",
+    "notification.weekly_at_risk.title": "Students at risk this week: :count",
+    "notification.weekly_at_risk.body": "Open the list to see who may be falling behind and why.",
+    "notification.weekly_at_risk.kind": "Weekly at-risk students summary",
+    "notification.child_at_risk.title": ":child may be falling behind",
+    "notification.child_at_risk.body": "Open your child's page to see their progress, and contact the academy if you need help.",
+    "notification.child_at_risk.kind": "Alerts when my child falls behind"
 }

@@ -41,6 +41,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $site_template
  * @property int|null $device_limit
  * @property bool $video_watermark
+ * @property int $at_risk_inactive_days
+ * @property bool $at_risk_parent_alerts
  * @property array<int, mixed> $grade_levels
  * @property bool $reviews_enabled
  * @property string|null $announcement_text
@@ -60,7 +62,7 @@ class AcademySettings extends Model
         'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address', 'social_links',
         'email_from_name', 'email_reply_to', 'show_m3een_footer', 'ga_measurement_id', 'meta_pixel_id',
         'secondary_color', 'footer_about', 'show_in_showcase', 'site_template', 'device_limit', 'video_watermark', 'grade_levels', 'reviews_enabled',
-        'announcement_text', 'announcement_url', 'announcement_until',
+        'announcement_text', 'announcement_url', 'announcement_until', 'at_risk_inactive_days', 'at_risk_parent_alerts',
     ];
 
     protected $attributes = [
@@ -80,6 +82,8 @@ class AcademySettings extends Model
             'grade_levels' => 'array',
             'reviews_enabled' => 'boolean',
             'announcement_until' => 'datetime',
+            'at_risk_inactive_days' => 'integer',
+            'at_risk_parent_alerts' => 'boolean',
         ];
     }
 

@@ -72,7 +72,7 @@ class Audience
      * @param  array<int, mixed>  $ids
      * @return list<string>
      */
-    private function active(array $ids): array
+    public function active(array $ids): array
     {
         $ids = array_values(array_unique(array_map('strval', $ids)));
 

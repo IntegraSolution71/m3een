@@ -39,6 +39,7 @@ use App\Modules\Identity\Http\Controllers\ApiTokenController;
 use App\Modules\Identity\Http\Controllers\DashboardController;
 use App\Modules\Identity\Http\Controllers\GoogleSignInController;
 use App\Modules\Identity\Http\Controllers\JoinAcademyController;
+use App\Modules\Insights\Http\Controllers\AtRiskController;
 use App\Modules\Integrations\Http\Controllers\WebhookController;
 use App\Modules\Learning\Http\Controllers\BundleSiteController;
 use App\Modules\Learning\Http\Controllers\CatalogController;
@@ -647,6 +648,8 @@ Route::middleware('zone:tenant')->group(function () {
                 Route::put('students/device-limit', [StudentDeviceController::class, 'updateLimit'])->name('students.device-limit.update');
                 Route::put('students/video-watermark', [StudentDeviceController::class, 'updateWatermark'])->name('students.video-watermark.update');
                 Route::put('students/grades', [GradeLevelController::class, 'update'])->name('students.grades.update');
+                Route::get('at-risk', [AtRiskController::class, 'index'])->name('at-risk.index');
+                Route::put('at-risk/settings', [AtRiskController::class, 'updateSettings'])->name('at-risk.settings.update');
                 Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
                 Route::get('teacher-profile', [TeacherController::class, 'edit'])->name('teacher-profile.edit');
                 Route::put('teacher-profile', [TeacherController::class, 'update'])->name('teacher-profile.update');
