@@ -383,5 +383,10 @@
     "False": "False",
     "Drafts are ready below. Check each one before adding it.": "Drafts are ready below. Check each one before adding it.",
     "AI could not write usable questions from this material. Try more text or other question types.": "AI could not write usable questions from this material. Try more text or other question types.",
-    "This lesson has too little text to write questions from.": "This lesson has too little text to write questions from."
+    "This lesson has too little text to write questions from.": "This lesson has too little text to write questions from.",
+    "Suggest with AI": "Suggest with AI",
+    "Asking AI…": "Asking AI…",
+    "AI suggestion filled in. Check it before saving.": "AI suggestion filled in. Check it before saving.",
+    "The answer is blank.": "The answer is blank.",
+    "AI suggestions are for written answers only.": "AI suggestions are for written answers only."
 }

@@ -2450,5 +2450,10 @@
     "False": "خطأ",
     "Drafts are ready below. Check each one before adding it.": "المسودات جاهزة بالأسفل. راجع كل واحدة قبل إضافتها.",
     "AI could not write usable questions from this material. Try more text or other question types.": "لم يتمكن الذكاء الاصطناعي من كتابة أسئلة صالحة من هذه المادة. جرّب نصًا أطول أو أنواع أسئلة أخرى.",
-    "This lesson has too little text to write questions from.": "نص هذا الدرس قصير جدًا لكتابة أسئلة منه."
+    "This lesson has too little text to write questions from.": "نص هذا الدرس قصير جدًا لكتابة أسئلة منه.",
+    "Suggest with AI": "اقتراح بالذكاء الاصطناعي",
+    "Asking AI…": "جارٍ سؤال الذكاء الاصطناعي…",
+    "AI suggestion filled in. Check it before saving.": "تمت تعبئة اقتراح الذكاء الاصطناعي. راجعه قبل الحفظ.",
+    "The answer is blank.": "الإجابة فارغة.",
+    "AI suggestions are for written answers only.": "اقتراحات الذكاء الاصطناعي للإجابات المكتوبة فقط."
 }
