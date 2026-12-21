@@ -13,6 +13,7 @@ export type BankQuestion = {
     type: QuestionType;
     body: string;
     explanation: string | null;
+    topic: string | null;
     points: number;
     accepted_answers: string[];
     options: { id: string; text: string; is_correct: boolean }[];

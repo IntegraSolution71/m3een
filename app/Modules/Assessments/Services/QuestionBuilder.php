@@ -32,6 +32,7 @@ class QuestionBuilder
             'type' => [$existing === null ? 'required' : 'sometimes', Rule::in(Question::TYPES)],
             'body' => ['required', 'string', 'max:10000'],
             'explanation' => ['nullable', 'string', 'max:5000'],
+            'topic' => ['nullable', 'string', 'max:80'],
             'points' => ['required', 'numeric', 'min:0.25', 'max:1000'],
             'options' => ['nullable', 'array', 'max:10'],
             'options.*.text' => ['required', 'string', 'max:2000'],
@@ -84,6 +85,7 @@ class QuestionBuilder
                 'type' => $data['type'],
                 'body' => $data['body'],
                 'explanation' => $data['explanation'] ?? null,
+                'topic' => self::topic($data['topic'] ?? null),
                 'points' => $data['points'],
                 'accepted_answers' => $this->accepted($data),
                 'position' => (int) Question::query()->where('bank_id', $bank->id)->max('position') + 1,
@@ -101,8 +103,10 @@ class QuestionBuilder
             $data = Validator::make($input, [
                 'body' => ['required', 'string', 'max:10000'],
                 'explanation' => ['nullable', 'string', 'max:5000'],
+                'topic' => ['nullable', 'string', 'max:80'],
             ])->validate();
-            $question->update(['body' => $data['body'], 'explanation' => $data['explanation'] ?? null]);
+            // The topic is a label for reports, so it may change after answers too.
+            $question->update(['body' => $data['body'], 'explanation' => $data['explanation'] ?? null, 'topic' => self::topic($data['topic'] ?? null)]);
 
             return $question;
         }
@@ -114,6 +118,7 @@ class QuestionBuilder
                 'type' => $data['type'],
                 'body' => $data['body'],
                 'explanation' => $data['explanation'] ?? null,
+                'topic' => self::topic($data['topic'] ?? null),
                 'points' => $data['points'],
                 'accepted_answers' => $this->accepted($data),
             ]);
@@ -141,6 +146,14 @@ class QuestionBuilder
             AssessmentQuestion::query()->where('question_id', $question->id)->delete();
             $question->forceDelete();
         });
+    }
+
+    /** Topics are compared as typed, after trimming and collapsing spaces. */
+    public static function topic(mixed $value): ?string
+    {
+        $topic = trim((string) preg_replace('/\s+/u', ' ', (string) $value));
+
+        return $topic === '' ? null : $topic;
     }
 
     public function isAnswered(Question $question): bool

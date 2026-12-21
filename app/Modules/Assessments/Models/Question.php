@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $tenant_id
  * @property string $course_id
  * @property string $bank_id
+ * @property string|null $topic
  * @property string $type
  * @property string $body
  * @property string|null $explanation
@@ -41,7 +42,7 @@ class Question extends Model
     /** Types that staff grade by hand. */
     public const array MANUAL_TYPES = ['essay', 'file'];
 
-    protected $fillable = ['course_id', 'bank_id', 'type', 'body', 'explanation', 'points', 'accepted_answers', 'position'];
+    protected $fillable = ['course_id', 'bank_id', 'type', 'body', 'explanation', 'points', 'accepted_answers', 'position', 'topic'];
 
     protected $attributes = ['points' => 1, 'position' => 0];
 

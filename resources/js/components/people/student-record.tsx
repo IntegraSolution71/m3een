@@ -4,6 +4,7 @@ import {
     CalendarCheck,
     ClipboardCheck,
     GraduationCap,
+    Target,
     Users,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +49,13 @@ export type StudentRecordData = {
         passed: boolean | null;
         graded_at: string | null;
         url: string;
+    }[];
+    weak_topics: {
+        course_id: string;
+        course: string;
+        topic: string;
+        percent: number;
+        answers: number;
     }[];
     certificates: {
         serial: string;
@@ -248,6 +256,36 @@ export function StudentRecord({ record }: { record: StudentRecordData }) {
                                 </li>
                             ))}
                         </ul>
+                    )}
+                    {record.weak_topics.length > 0 && (
+                        <div
+                            className="mt-4 grid gap-2"
+                            data-test="weak-topics"
+                        >
+                            <h3 className="flex items-center gap-2 text-sm font-medium">
+                                <Target className="size-4" />
+                                {t('Weak topics')}
+                            </h3>
+                            <p className="text-xs text-muted-foreground">
+                                {t(
+                                    'Topics where fewer than 60% of the marks were earned, over 3 answers or more.',
+                                )}
+                            </p>
+                            <ul className="flex flex-wrap gap-2">
+                                {record.weak_topics.map((w) => (
+                                    <li key={`${w.course_id}-${w.topic}`}>
+                                        <Badge variant="outline">
+                                            {w.topic}
+                                            <span className="text-muted-foreground">
+                                                {' · '}
+                                                {w.course}
+                                            </span>
+                                            <span dir="ltr">{w.percent}%</span>
+                                        </Badge>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     )}
                 </CardContent>
             </Card>

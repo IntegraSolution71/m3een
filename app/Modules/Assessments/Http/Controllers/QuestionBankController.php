@@ -53,6 +53,7 @@ class QuestionBankController extends Controller
                 'answered' => $answered->has($q->id),
             ])->values(),
             'types' => Question::TYPES,
+            'topics' => Question::query()->where('course_id', $course->id)->whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic')->values(),
         ]);
     }
 
@@ -110,6 +111,7 @@ class QuestionBankController extends Controller
             'type' => $q->type,
             'body' => $q->body,
             'explanation' => $q->explanation,
+            'topic' => $q->topic,
             'points' => $q->points,
             'accepted_answers' => $q->accepted_answers ?? [],
             'options' => $q->options->map(fn (QuestionOption $o) => $o->only(['id', 'text', 'is_correct']))->values(),
