@@ -15,6 +15,9 @@ Schedule::command('m3een:domains-check')->everyFiveMinutes()->withoutOverlapping
 // Monthly memberships ending within three days.
 Schedule::command('m3een:membership-reminders')->dailyAt('09:00')->withoutOverlapping();
 
+// Weekly at-risk students digest (owners, teachers, parents if enabled).
+Schedule::command('m3een:at-risk-digest')->weeklyOn(0, '08:00')->withoutOverlapping();
+
 // Live sessions starting within the hour.
 Schedule::command('m3een:live-reminders')->everyFiveMinutes()->withoutOverlapping();
 

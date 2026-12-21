@@ -45,6 +45,7 @@ import {
     UsersRound,
     Video,
     Users,
+    TriangleAlert,
 } from 'lucide-react';
 import { dashboard, myEarnings, schedule } from '@/routes';
 import {
@@ -99,6 +100,7 @@ import { index as classes } from '@/routes/manage/classes';
 import { index as domains } from '@/routes/manage/domains';
 import { edit as email } from '@/routes/manage/email';
 import { index as pages } from '@/routes/manage/pages';
+import { index as atRisk } from '@/routes/manage/at-risk';
 import { index as students } from '@/routes/manage/students';
 import { edit as teacherProfile } from '@/routes/manage/teacher-profile';
 import { index as teachers } from '@/routes/manage/teachers';
@@ -192,6 +194,11 @@ export function useMainNav(): NavItem[] {
         !roles.every((r) => r === 'student' || r === 'parent')
     ) {
         items.push({ title: 'Students', href: students(), icon: Users });
+        items.push({
+            title: 'Students at risk',
+            href: atRisk(),
+            icon: TriangleAlert,
+        });
     }
 
     if (tenant && everywhere.includes('students.manage')) {
