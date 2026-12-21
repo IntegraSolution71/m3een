@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Ai\Providers\AiProvider;
+use App\Modules\Ai\Providers\AnthropicProvider;
+use App\Modules\Ai\Providers\FakeAiProvider;
+use App\Modules\Ai\Providers\NoAiProvider;
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Audit\Listeners\AuthEventSubscriber;
 use App\Modules\Courses\Video\BunnyStreamProvider;
@@ -53,6 +57,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(VideoProvider::class, fn () => match (config('m3een.video.provider')) {
             'bunny' => new BunnyStreamProvider,
             default => new FakeVideoProvider,
+        });
+
+        // One instance per request, so tests can queue replies on the fake.
+        $this->app->scoped(AiProvider::class, fn () => match (config('m3een.ai.provider')) {
+            'anthropic' => new AnthropicProvider,
+            'fake' => new FakeAiProvider,
+            default => new NoAiProvider,
         });
 
         // No commission on student payments unless an agreement binds a policy.

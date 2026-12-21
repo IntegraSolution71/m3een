@@ -34,6 +34,7 @@ import {
     MessageSquare,
     TicketPercent,
     TrendingUp,
+    Sparkles,
     Webhook,
     Package,
     Palette,
@@ -63,6 +64,7 @@ import { index as finance } from '@/routes/manage/finance';
 import { index as marketing } from '@/routes/manage/marketing';
 import { index as messaging } from '@/routes/manage/messaging';
 import { index as webhooks } from '@/routes/manage/webhooks';
+import { index as aiSettings } from '@/routes/manage/ai';
 import { index as organization } from '@/routes/manage/organization';
 import { index as institutionReports } from '@/routes/manage/reports';
 import { index as rolesPage } from '@/routes/manage/roles';
@@ -329,6 +331,11 @@ export function useMainNav(): NavItem[] {
             icon: MessageSquare,
         });
         items.push({ title: 'Webhooks', href: webhooks(), icon: Webhook });
+        items.push({
+            title: 'AI features',
+            href: aiSettings(),
+            icon: Sparkles,
+        });
     }
 
     if (

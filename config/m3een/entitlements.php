@@ -22,5 +22,8 @@ return [
     'advanced_reports' => ['type' => 'feature', 'en' => 'Advanced reports and exports', 'ar' => 'التقارير المتقدمة والتصدير'],
     'marketing_tools' => ['type' => 'feature', 'en' => 'Marketing tools', 'ar' => 'أدوات التسويق'],
     'api_access' => ['type' => 'feature', 'en' => 'API access', 'ar' => 'الوصول عبر واجهة البرمجة'],
+    'ai_features' => ['type' => 'feature', 'en' => 'AI features', 'ar' => 'ميزات الذكاء الاصطناعي'],
+    // 1 credit = US$0.01 of AI model cost.
+    'ai_credits_per_month' => ['type' => 'limit', 'unit' => 'count', 'period' => 'month', 'en' => 'AI credits per month', 'ar' => 'رصيد الذكاء الاصطناعي شهريًا'],
     'hide_powered_by' => ['type' => 'feature', 'en' => 'Hide "Powered by M3een"', 'ar' => 'إخفاء "بدعم من مَعين"'],
 ];
