@@ -3,6 +3,7 @@
 namespace App\Modules\People\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ai\Models\WeeklySummary;
 use App\Modules\Identity\Models\Membership;
 use App\Modules\People\Services\Guardians;
 use App\Modules\Tenancy\TenantContext;
@@ -43,6 +44,8 @@ class ChildrenController extends Controller
 
         return Inertia::render('children/show', [
             'child' => ['id' => $child->id, 'name' => $child->user->name],
+            // The latest weekly AI summary (Phase 3), if the academy sends them.
+            'weeklySummary' => WeeklySummary::query()->where('student_membership_id', $child->id)->latest('week_start')->first(['summary', 'week_start'])?->only(['summary', 'week_start']),
             ...StudentController::record($child, staff: false),
         ]);
     }

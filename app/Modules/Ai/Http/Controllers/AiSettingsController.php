@@ -47,6 +47,7 @@ class AiSettingsController extends Controller
         return Inertia::render('manage/ai', [
             'status' => $this->ai->status(),
             'usage' => $usage,
+            'parentSummaries' => AcademySettings::current()->ai_parent_summaries,
         ]);
     }
 
@@ -56,17 +57,20 @@ class AiSettingsController extends Controller
         $data = $request->validate([
             'enabled' => ['required', 'boolean'],
             'student_daily_cap' => ['required', 'integer', 'min:0', 'max:200'],
+            'parent_summaries' => ['boolean'],
         ]);
 
         $settings = AcademySettings::current();
-        $before = ['ai_enabled' => $settings->ai_enabled, 'ai_student_daily_cap' => $settings->ai_student_daily_cap];
+        $before = ['ai_enabled' => $settings->ai_enabled, 'ai_student_daily_cap' => $settings->ai_student_daily_cap, 'ai_parent_summaries' => $settings->ai_parent_summaries];
         $settings->forceFill([
             'ai_enabled' => (bool) $data['enabled'],
             'ai_student_daily_cap' => (int) $data['student_daily_cap'],
+            'ai_parent_summaries' => (bool) ($data['parent_summaries'] ?? false),
         ])->save();
         $this->audit->record('ai.settings_changed', $settings, before: $before, after: [
             'ai_enabled' => $settings->ai_enabled,
             'ai_student_daily_cap' => $settings->ai_student_daily_cap,
+            'ai_parent_summaries' => $settings->ai_parent_summaries,
         ]);
 
         return back()->with('status', 'ai-settings-saved');
