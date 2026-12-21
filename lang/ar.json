@@ -2499,5 +2499,6 @@
     "notification.child_weekly_summary.kind": "ملخص أسبوعي لتعلّم ابني أو ابنتي",
     "Send parents a weekly AI summary of their child's learning (every Thursday evening; uses credits for each student with a linked parent)": "إرسال ملخص أسبوعي بالذكاء الاصطناعي لأولياء الأمور عن تعلّم أبنائهم (كل خميس مساءً؛ يستهلك أرصدة لكل طالب له وليّ أمر مرتبط)",
     "This week's summary": "ملخص هذا الأسبوع",
-    "Written by AI from the academy's records. Ask the academy if something looks wrong.": "كتبه الذكاء الاصطناعي من سجلات الأكاديمية. اسأل الأكاديمية إذا بدا شيء غير صحيح."
+    "Written by AI from the academy's records. Ask the academy if something looks wrong.": "كتبه الذكاء الاصطناعي من سجلات الأكاديمية. اسأل الأكاديمية إذا بدا شيء غير صحيح.",
+    "Suggested for you": "مقترحة لك"
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\LocaleController;
 use App\Modules\Ai\Http\Controllers\AiGradingController;
 use App\Modules\Ai\Http\Controllers\AiQuestionsController;
 use App\Modules\Ai\Http\Controllers\AiSettingsController;
+use App\Modules\Ai\Http\Controllers\CourseSuggestionsController;
 use App\Modules\Ai\Http\Controllers\LessonAiController;
 use App\Modules\Ai\Http\Controllers\StudyAssistantController;
 use App\Modules\Analytics\Http\Controllers\AnalyticsController;
@@ -361,6 +362,7 @@ Route::middleware('zone:tenant')->group(function () {
                 ->name('api-tokens.store');
 
             Route::get('learn', [LearnController::class, 'index'])->name('learn.index');
+            Route::get('learn/suggestions', CourseSuggestionsController::class)->middleware('throttle:20,1')->name('learn.suggestions');
             Route::post('learn/{course}/lessons/{lesson}/questions', [LessonQuestionController::class, 'store'])->whereUuid('lesson')->middleware('throttle:10,1')->name('lesson-questions.store');
             Route::post('learn/{course}/lessons/{lesson}/assistant', [StudyAssistantController::class, 'ask'])->whereUuid('lesson')->middleware('throttle:10,1')->name('learn.assistant');
             Route::post('lesson-questions/{question}/answers', [LessonQuestionController::class, 'answer'])->whereUuid('question')->middleware('throttle:20,1')->name('lesson-questions.answers.store');
