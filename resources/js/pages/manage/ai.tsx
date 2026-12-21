@@ -29,6 +29,7 @@ type Status = {
 type Props = {
     status: Status;
     usage: { feature: string; calls: number; credits: number }[];
+    parentSummaries: boolean;
 };
 
 const reasons: Record<NonNullable<Status['reason']>, string> = {
@@ -39,11 +40,12 @@ const reasons: Record<NonNullable<Status['reason']>, string> = {
 };
 
 /** The academy's AI switch, the students' daily cap and this month's credits. */
-export default function AiSettings({ status, usage }: Props) {
+export default function AiSettings({ status, usage, parentSummaries }: Props) {
     const { t } = useTrans();
     const form = useForm({
         enabled: status.enabled,
         student_daily_cap: status.student_daily_cap,
+        parent_summaries: parentSummaries,
     });
 
     return (
@@ -184,6 +186,23 @@ export default function AiSettings({ status, usage }: Props) {
                                         )
                                     }
                                 />
+                            </label>
+                            <label className="flex items-start gap-2 text-sm">
+                                <Checkbox
+                                    className="mt-0.5"
+                                    checked={form.data.parent_summaries}
+                                    onCheckedChange={(v) =>
+                                        form.setData(
+                                            'parent_summaries',
+                                            v === true,
+                                        )
+                                    }
+                                />
+                                <span>
+                                    {t(
+                                        "Send parents a weekly AI summary of their child's learning (every Thursday evening; uses credits for each student with a linked parent)",
+                                    )}
+                                </span>
                             </label>
                             {form.errors.student_daily_cap && (
                                 <p className="text-sm text-destructive">

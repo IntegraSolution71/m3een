@@ -18,6 +18,9 @@ Schedule::command('m3een:membership-reminders')->dailyAt('09:00')->withoutOverla
 // Weekly at-risk students digest (owners, teachers, parents if enabled).
 Schedule::command('m3een:at-risk-digest')->weeklyOn(0, '08:00')->withoutOverlapping();
 
+// Weekly AI summary for parents (academies that turned it on), Thursday evening.
+Schedule::command('m3een:parent-summaries')->weeklyOn(4, '18:00')->withoutOverlapping();
+
 // Live sessions starting within the hour.
 Schedule::command('m3een:live-reminders')->everyFiveMinutes()->withoutOverlapping();
 

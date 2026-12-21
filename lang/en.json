@@ -392,5 +392,8 @@
     "ai_feature.transcription": "Video transcription",
     "transcript_status.failed": "Failed",
     "transcript_status.ready": "Ready",
-    "transcript_status.requested": "Transcribing"
+    "transcript_status.requested": "Transcribing",
+    "notification.child_weekly_summary.title": "Weekly summary for :child",
+    "notification.child_weekly_summary.body": "This week's learning summary is ready on your child's page.",
+    "notification.child_weekly_summary.kind": "Weekly summary of my child's learning"
 }

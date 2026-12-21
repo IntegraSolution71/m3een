@@ -2493,5 +2493,11 @@
     "You have used all your study assistant questions for today. Try again tomorrow.": "استخدمت كل أسئلة المساعد الدراسي لليوم. حاول غدًا.",
     "The study assistant is resting until next month. Ask your teacher in the lesson questions instead.": "المساعد الدراسي متوقف حتى الشهر القادم. اسأل معلمك في أسئلة الدرس بدلًا من ذلك.",
     "The study assistant is not available now.": "المساعد الدراسي غير متاح الآن.",
-    "The assistant did not answer. Try again in a minute.": "لم يُجب المساعد. حاول بعد دقيقة."
+    "The assistant did not answer. Try again in a minute.": "لم يُجب المساعد. حاول بعد دقيقة.",
+    "notification.child_weekly_summary.title": "الملخص الأسبوعي لـ :child",
+    "notification.child_weekly_summary.body": "ملخص تعلّم هذا الأسبوع جاهز في صفحة ابنك أو ابنتك.",
+    "notification.child_weekly_summary.kind": "ملخص أسبوعي لتعلّم ابني أو ابنتي",
+    "Send parents a weekly AI summary of their child's learning (every Thursday evening; uses credits for each student with a linked parent)": "إرسال ملخص أسبوعي بالذكاء الاصطناعي لأولياء الأمور عن تعلّم أبنائهم (كل خميس مساءً؛ يستهلك أرصدة لكل طالب له وليّ أمر مرتبط)",
+    "This week's summary": "ملخص هذا الأسبوع",
+    "Written by AI from the academy's records. Ask the academy if something looks wrong.": "كتبه الذكاء الاصطناعي من سجلات الأكاديمية. اسأل الأكاديمية إذا بدا شيء غير صحيح."
 }
