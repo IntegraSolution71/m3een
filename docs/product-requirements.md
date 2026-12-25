@@ -151,6 +151,17 @@ Full matrix: `docs/roles-and-permissions.md`.
 | Academy analytics (visits, students, enrollments, conversion, sales) | Built                   |
 | Tracking links, Google Analytics, Meta Pixel                         | Built                   |
 | Outgoing webhooks, academy API                                       | Built (read-mostly API) |
+| Placement test, reviews, lesson Q&A, library, announcement bar       | Built                   |
+| Students at risk, weak topics (rules, no AI)                         | Built                   |
+
+### 4.9 AI features (Phase 3, opt-in per academy)
+
+| Requirement                                                      | Status                                  |
+| ---------------------------------------------------------------- | --------------------------------------- |
+| Provider, academy switch, credits per plan, daily cap, usage log | Built; off until M3een's API key is set |
+| Question drafts, essay feedback, transcripts and summaries       | Built (simulated answers only)          |
+| Study assistant, parent weekly summary, next-course suggestions  | Built (simulated answers only)          |
+| Arabic quality review of AI output with a teacher                | Not started                             |
 
 ## 5. Non-functional requirements
 
@@ -174,3 +185,4 @@ marketplace of M3een academies.
 - Which gateways launch first (Paymob and Fawry built first).
 - Production hosting (decided after sandbox runs).
 - When to offer M3een-provided SMS/WhatsApp credits.
+- AI credit allowances per plan, the credit add-on price and the transcription price per minute (drafts).

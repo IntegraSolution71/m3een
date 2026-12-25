@@ -40,30 +40,34 @@ database drivers carry sessions, cache and queues until load needs Redis.
 
 A modular monolith: `app/Modules/<Module>` with its own models, controllers, services, console commands and tests.
 
-| Module        | Responsibility                                                                            |
-| ------------- | ----------------------------------------------------------------------------------------- |
-| Tenancy       | Host resolution, tenant scope per request, provisioning, custom domains, academy hand-off |
-| Identity      | Users, memberships, roles and permissions, MFA rules, API tokens, platform staff          |
-| Organization  | Branches, departments, staff invitations, custom roles, institution reports and finance   |
-| Branding      | Academy settings, brand assets, pages, public site, e-mail identity                       |
-| Files         | `TenantFileStore`: storage keys under the tenant's prefix, size and type checks, quota    |
-| Courses       | Categories, subjects, courses, sections, lessons, resources, bundles, video assets        |
-| Learning      | Catalogue, enrollment, progression, lesson player, bundle site                            |
-| People        | Student and teacher profiles, guardian links, children pages                              |
-| Certificates  | Templates, issuing, verification page                                                     |
-| Classes       | Class groups, sessions, attendance, schedule                                              |
-| Assessments   | Question banks, exams, attempts, grading, results                                         |
-| Live          | Zoom integration, live sessions, Zoom webhook, reminders                                  |
-| Notifications | Announcements, in-app and e-mail notifications, preferences                               |
-| Messaging     | SMS (Twilio) and WhatsApp (Meta Cloud API) on the academy's own accounts                  |
-| Payments      | Gateway adapters, orders, webhooks, refunds, reconciliation, academy ledger, reports      |
-| Billing       | M3een plans, subscriptions, entitlements, invoices, Bedaya gateway, platform ledger       |
-| Marketing     | Coupons, tracking links, pixel ids                                                        |
-| Analytics     | Page views, academy analytics and export                                                  |
-| Integrations  | Outgoing signed webhooks                                                                  |
-| Support       | Tickets and support access grants (academy side)                                          |
-| Platform      | Super Admin console: directory, monitoring, oversight, ticket desk, support viewer        |
-| Audit         | Append-only audit log, monthly partitions                                                 |
+| Module        | Responsibility                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| Tenancy       | Host resolution, tenant scope per request, provisioning, custom domains, academy hand-off   |
+| Identity      | Users, memberships, roles and permissions, MFA rules, API tokens, platform staff            |
+| Organization  | Branches, departments, staff invitations, custom roles, institution reports and finance     |
+| Branding      | Academy settings, brand assets, pages, website templates, public site, e-mail identity      |
+| Files         | `TenantFileStore`: storage keys under the tenant's prefix, size and type checks, quota      |
+| Courses       | Categories, subjects, courses, sections, lessons, resources, bundles, video assets          |
+| Learning      | Catalogue, enrollment, progression, lesson player, bundle site                              |
+| People        | Student and teacher profiles, guardian links, children pages                                |
+| Certificates  | Templates, issuing, verification page                                                       |
+| Classes       | Class groups, sessions, attendance, schedule                                                |
+| Assessments   | Question banks, exams, attempts, grading, results                                           |
+| Live          | Zoom integration, live sessions, Zoom webhook, reminders                                    |
+| Notifications | Announcements, in-app and e-mail notifications, preferences                                 |
+| Messaging     | SMS (Twilio, CEQUENS, SMS Misr) and WhatsApp (Meta Cloud API) on the academy's own accounts |
+| Payments      | Gateway adapters, orders, webhooks, refunds, reconciliation, academy ledger, reports        |
+| Billing       | M3een plans, subscriptions, entitlements, invoices, Bedaya gateway, platform ledger         |
+| Marketing     | Coupons, tracking links, pixel ids                                                          |
+| Analytics     | Page views, academy analytics and export                                                    |
+| Integrations  | Outgoing signed webhooks                                                                    |
+| Support       | Tickets and support access grants (academy side)                                            |
+| HelpDesk      | The academy's own contact form and help desk (people writing to the academy)                |
+| Library       | Academy articles and downloadable resources                                                 |
+| Insights      | Students at risk, weak topics (rules over the academy's own data, no AI)                    |
+| Ai            | `AiGateway` (provider, opt-in, credits, daily cap, usage log) and the AI features           |
+| Platform      | Super Admin console: directory, monitoring, oversight, ticket desk, support viewer          |
+| Audit         | Append-only audit log, monthly partitions                                                   |
 
 ## Request flow (academy host)
 
@@ -100,6 +104,9 @@ Queue worker (`queue:work`, database driver) and scheduler (`schedule:work`). Te
 | `m3een:billing-run`                       | hourly           | Subscription lifecycle, renewal invoices, Bedaya gateway queries |
 | `m3een:messages-release`                  | every 5 minutes  | Release SMS held for quiet hours                                 |
 | `m3een:webhooks-retry`                    | every minute     | Retry outgoing webhooks                                          |
+| `m3een:membership-reminders`              | daily 09:00      | Remind students whose membership ends within three days          |
+| `m3een:at-risk-digest`                    | Sunday 08:00     | Weekly students-at-risk summary                                  |
+| `m3een:parent-summaries`                  | Thursday 18:00   | Weekly AI summary for parents (academies that turned it on)      |
 | `auth:clear-resets`, `queue:prune-failed` | daily            | Housekeeping                                                     |
 | heartbeat                                 | every 5 minutes  | Pings `M3EEN_HEARTBEAT_URL` when set                             |
 
@@ -135,3 +142,11 @@ Branding, pages, subdomains, custom domains and e-mail identity: `docs/white-lab
 | `report_exports`, `notification_templates` (receipts and devices built in phase 1) | Not built yet                                                                         |
 | Card-on-file renewal                                                               | Invoices paid by the owner or recorded by staff                                       |
 | Academy e-mail from its own domain                                                 | Sent from M3een's address with the academy's name and reply-to                        |
+
+## AI (Phase 3)
+
+AI features call Anthropic Claude through one service, `App\Modules\Ai\Services\AiGateway`, with M3een's own API key
+(`M3EEN_AI_PROVIDER`, `M3EEN_ANTHROPIC_API_KEY`; `none` by default and on staging). Every call checks, in order: provider
+configured, `ai_features` in the plan, the academy's own switch, monthly credits, and the student daily cap. Prompts never
+carry names or contact details (`PromptScrubber`); `ai_requests` logs tokens and credits, never text. Details:
+[ai-foundation.md](ai-foundation.md).

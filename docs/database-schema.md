@@ -9,18 +9,20 @@ composite foreign keys `(tenant_id, x_id)`. See `docs/tenant-isolation.md`.
 
 ## Summary
 
-95 tables (monthly audit log partitions not counted); 77 with forced row-level security.
+111 tables (monthly audit log partitions not counted); 93 with forced row-level security.
 
 | Table                           | Tenant table (RLS) | Columns |
 | ------------------------------- | ------------------ | ------- |
 | `academy_invitations`           | Yes                | 14      |
 | `academy_ledger_entries`        | Yes                | 13      |
-| `academy_settings`              | Yes                | 22      |
+| `academy_settings`              | Yes                | 39      |
 | `addon_prices`                  | No                 | 7       |
 | `addons`                        | No                 | 11      |
+| `ai_requests`                   | Yes                | 14      |
 | `announcements`                 | Yes                | 15      |
-| `assessment_questions`          | Yes                | 9       |
-| `assessments`                   | Yes                | 22      |
+| `assessment_extra_attempts`     | Yes                | 8       |
+| `assessment_questions`          | Yes                | 10      |
+| `assessments`                   | Yes                | 23      |
 | `attempt_answers`               | Yes                | 15      |
 | `attempts`                      | Yes                | 18      |
 | `attendance_records`            | Yes                | 10      |
@@ -28,7 +30,7 @@ composite foreign keys `(tenant_id, x_id)`. See `docs/tenant-isolation.md`.
 | `billing_settings`              | No                 | 5       |
 | `branches`                      | Yes                | 9       |
 | `bundle_items`                  | Yes                | 7       |
-| `bundles`                       | Yes                | 13      |
+| `bundles`                       | Yes                | 14      |
 | `cache`                         | No                 | 3       |
 | `cache_locks`                   | No                 | 3       |
 | `certificate_templates`         | Yes                | 12      |
@@ -39,21 +41,29 @@ composite foreign keys `(tenant_id, x_id)`. See `docs/tenant-isolation.md`.
 | `coupon_redemptions`            | Yes                | 8       |
 | `coupons`                       | Yes                | 17      |
 | `course_categories`             | Yes                | 8       |
-| `course_instructors`            | Yes                | 7       |
+| `course_instructors`            | Yes                | 8       |
 | `course_prerequisites`          | Yes                | 6       |
+| `course_reviews`                | Yes                | 11      |
 | `course_sections`               | Yes                | 7       |
-| `courses`                       | Yes                | 26      |
+| `courses`                       | Yes                | 32      |
 | `departments`                   | Yes                | 7       |
-| `enrollments`                   | Yes                | 17      |
+| `enrollments`                   | Yes                | 18      |
 | `failed_jobs`                   | No                 | 7       |
 | `files`                         | Yes                | 11      |
+| `guardian_invites`              | Yes                | 9       |
 | `guardian_links`                | Yes                | 8       |
+| `help_request_messages`         | Yes                | 9       |
+| `help_requests`                 | Yes                | 16      |
 | `integration_accounts`          | Yes                | 14      |
 | `job_batches`                   | No                 | 10      |
 | `jobs`                          | No                 | 7       |
+| `lesson_answers`                | Yes                | 8       |
 | `lesson_progress`               | Yes                | 9       |
+| `lesson_questions`              | Yes                | 11      |
 | `lesson_resources`              | Yes                | 7       |
-| `lessons`                       | Yes                | 16      |
+| `lessons`                       | Yes                | 24      |
+| `library_files`                 | Yes                | 9       |
+| `library_posts`                 | Yes                | 15      |
 | `live_session_attendees`        | Yes                | 13      |
 | `live_sessions`                 | Yes                | 24      |
 | `marketing_links`               | Yes                | 15      |
@@ -65,16 +75,20 @@ composite foreign keys `(tenant_id, x_id)`. See `docs/tenant-isolation.md`.
 | `notification_preferences`      | Yes                | 9       |
 | `notifications`                 | Yes                | 10      |
 | `order_items`                   | Yes                | 12      |
-| `orders`                        | Yes                | 29      |
+| `orders`                        | Yes                | 30      |
 | `page_views_daily`              | Yes                | 5       |
 | `pages`                         | Yes                | 10      |
 | `password_reset_tokens`         | No                 | 3       |
 | `payment_gateway_accounts`      | Yes                | 14      |
+| `payment_receipts`              | Yes                | 14      |
 | `payment_reconciliation_issues` | Yes                | 13      |
 | `payment_transactions`          | Yes                | 18      |
 | `payment_webhook_events`        | Yes                | 14      |
 | `permissions`                   | No                 | 6       |
 | `personal_access_tokens`        | Yes                | 11      |
+| `placement_band_courses`        | Yes                | 7       |
+| `placement_bands`               | Yes                | 8       |
+| `placement_results`             | Yes                | 11      |
 | `plan_entitlements`             | No                 | 6       |
 | `plan_prices`                   | No                 | 8       |
 | `plans`                         | No                 | 12      |
@@ -83,7 +97,7 @@ composite foreign keys `(tenant_id, x_id)`. See `docs/tenant-isolation.md`.
 | `platform_staff`                | No                 | 5       |
 | `question_banks`                | Yes                | 8       |
 | `question_options`              | Yes                | 8       |
-| `questions`                     | Yes                | 13      |
+| `questions`                     | Yes                | 14      |
 | `refunds`                       | Yes                | 17      |
 | `role_permissions`              | Yes                | 7       |
 | `roles`                         | Yes                | 7       |
@@ -92,6 +106,7 @@ composite foreign keys `(tenant_id, x_id)`. See `docs/tenant-isolation.md`.
 | `saas_payments`                 | Yes                | 14      |
 | `saas_webhook_events`           | Yes                | 12      |
 | `sessions`                      | No                 | 6       |
+| `student_devices`               | Yes                | 11      |
 | `student_profiles`              | Yes                | 10      |
 | `subjects`                      | Yes                | 7       |
 | `subscription_addons`           | Yes                | 8       |
@@ -105,9 +120,10 @@ composite foreign keys `(tenant_id, x_id)`. See `docs/tenant-isolation.md`.
 | `tenant_entitlement_overrides`  | Yes                | 9       |
 | `tenants`                       | Yes                | 10      |
 | `usage_counters`                | Yes                | 7       |
-| `users`                         | No                 | 14      |
+| `users`                         | No                 | 15      |
 | `webhook_deliveries`            | Yes                | 13      |
 | `webhook_endpoints`             | Yes                | 12      |
+| `weekly_summaries`              | Yes                | 6       |
 
 ## Tables
 
@@ -172,37 +188,61 @@ Constraints:
 
 ### `academy_settings`
 
-| Column              | Type                        | Null | Default                                   |
-| ------------------- | --------------------------- | ---- | ----------------------------------------- |
-| `id`                | uuid                        | no   |                                           |
-| `tenant_id`         | uuid                        | no   |                                           |
-| `tagline`           | character varying(160)      | yes  |                                           |
-| `description`       | text                        | yes  |                                           |
-| `logo_file_id`      | uuid                        | yes  |                                           |
-| `favicon_file_id`   | uuid                        | yes  |                                           |
-| `primary_color`     | character varying(7)        | no   | '#0F766E'::character varying              |
-| `accent_color`      | character varying(7)        | no   | '#F59E0B'::character varying              |
-| `heading_font`      | character varying(32)       | no   | 'ibm-plex-sans-arabic'::character varying |
-| `body_font`         | character varying(32)       | no   | 'ibm-plex-sans-arabic'::character varying |
-| `contact_email`     | character varying(255)      | yes  |                                           |
-| `contact_phone`     | character varying(32)       | yes  |                                           |
-| `contact_whatsapp`  | character varying(32)       | yes  |                                           |
-| `contact_address`   | character varying(500)      | yes  |                                           |
-| `social_links`      | jsonb                       | no   | '{}'::jsonb                               |
-| `email_from_name`   | character varying(120)      | yes  |                                           |
-| `email_reply_to`    | character varying(255)      | yes  |                                           |
-| `show_m3een_footer` | boolean                     | no   | true                                      |
-| `created_at`        | timestamp without time zone | yes  |                                           |
-| `updated_at`        | timestamp without time zone | yes  |                                           |
-| `ga_measurement_id` | character varying(20)       | yes  |                                           |
-| `meta_pixel_id`     | character varying(20)       | yes  |                                           |
+| Column                  | Type                        | Null | Default                                   |
+| ----------------------- | --------------------------- | ---- | ----------------------------------------- |
+| `id`                    | uuid                        | no   |                                           |
+| `tenant_id`             | uuid                        | no   |                                           |
+| `tagline`               | character varying(160)      | yes  |                                           |
+| `description`           | text                        | yes  |                                           |
+| `logo_file_id`          | uuid                        | yes  |                                           |
+| `favicon_file_id`       | uuid                        | yes  |                                           |
+| `primary_color`         | character varying(7)        | no   | '#0F766E'::character varying              |
+| `accent_color`          | character varying(7)        | no   | '#F59E0B'::character varying              |
+| `heading_font`          | character varying(32)       | no   | 'ibm-plex-sans-arabic'::character varying |
+| `body_font`             | character varying(32)       | no   | 'ibm-plex-sans-arabic'::character varying |
+| `contact_email`         | character varying(255)      | yes  |                                           |
+| `contact_phone`         | character varying(32)       | yes  |                                           |
+| `contact_whatsapp`      | character varying(32)       | yes  |                                           |
+| `contact_address`       | character varying(500)      | yes  |                                           |
+| `social_links`          | jsonb                       | no   | '{}'::jsonb                               |
+| `email_from_name`       | character varying(120)      | yes  |                                           |
+| `email_reply_to`        | character varying(255)      | yes  |                                           |
+| `show_m3een_footer`     | boolean                     | no   | true                                      |
+| `created_at`            | timestamp without time zone | yes  |                                           |
+| `updated_at`            | timestamp without time zone | yes  |                                           |
+| `ga_measurement_id`     | character varying(20)       | yes  |                                           |
+| `meta_pixel_id`         | character varying(20)       | yes  |                                           |
+| `secondary_color`       | character varying(7)        | no   | '#2563EB'::character varying              |
+| `hero_image_file_id`    | uuid                        | yes  |                                           |
+| `footer_about`          | character varying(500)      | yes  |                                           |
+| `show_in_showcase`      | boolean                     | no   | false                                     |
+| `site_template`         | character varying(20)       | no   | 'classic'::character varying              |
+| `device_limit`          | smallint                    | yes  |                                           |
+| `grade_levels`          | jsonb                       | no   | '[]'::jsonb                               |
+| `reviews_enabled`       | boolean                     | no   | true                                      |
+| `announcement_text`     | character varying(200)      | yes  |                                           |
+| `announcement_url`      | character varying(500)      | yes  |                                           |
+| `announcement_until`    | timestamp without time zone | yes  |                                           |
+| `video_watermark`       | boolean                     | no   | false                                     |
+| `at_risk_inactive_days` | smallint                    | no   | '7'::smallint                             |
+| `at_risk_parent_alerts` | boolean                     | no   | false                                     |
+| `ai_enabled`            | boolean                     | no   | false                                     |
+| `ai_student_daily_cap`  | smallint                    | no   | '30'::smallint                            |
+| `ai_parent_summaries`   | boolean                     | no   | false                                     |
 
 Constraints:
 
+- `academy_settings_ai_cap_check: CHECK (((ai_student_daily_cap >= 0) AND (ai_student_daily_cap <= 200)))`
+- `academy_settings_at_risk_days_check: CHECK (((at_risk_inactive_days >= 3) AND (at_risk_inactive_days <= 60)))`
 - `academy_settings_colors_check: CHECK ((((primary_color)::text ~ '^#[0-9A-F]{6}$'::text) AND ((accent_color)::text ~ '^#[0-9A-F]{6}$'::text)))`
+- `academy_settings_device_limit_check: CHECK (((device_limit IS NULL) OR ((device_limit >= 1) AND (device_limit <= 10))))`
 - `academy_settings_ga_check: CHECK (((ga_measurement_id IS NULL) OR ((ga_measurement_id)::text ~ '^G-[A-Z0-9]{4,16}$'::text)))`
+- `academy_settings_grade_levels_check: CHECK (((jsonb_typeof(grade_levels) = 'array'::text) AND (jsonb_array_length(grade_levels) <= 30)))`
 - `academy_settings_pixel_check: CHECK (((meta_pixel_id IS NULL) OR ((meta_pixel_id)::text ~ '^[0-9]{6,20}$'::text)))`
+- `academy_settings_secondary_color_check: CHECK (((secondary_color)::text ~ '^#[0-9A-F]{6}$'::text))`
+- `academy_settings_site_template_check: CHECK (((site_template)::text = ANY ((ARRAY['classic'::character varying, 'bold'::character varying, 'minimal'::character varying, 'school'::character varying, 'creator'::character varying])::text[])))`
 - `academy_settings_favicon_file_id_tenant_fk: FOREIGN KEY (tenant_id, favicon_file_id) REFERENCES files(tenant_id, id) ON DELETE SET NULL (favicon_file_id)`
+- `academy_settings_hero_image_file_id_tenant_fk: FOREIGN KEY (tenant_id, hero_image_file_id) REFERENCES files(tenant_id, id) ON DELETE SET NULL (hero_image_file_id)`
 - `academy_settings_logo_file_id_tenant_fk: FOREIGN KEY (tenant_id, logo_file_id) REFERENCES files(tenant_id, id) ON DELETE SET NULL (logo_file_id)`
 - `academy_settings_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `academy_settings_tenant_id_id_unique: UNIQUE (tenant_id, id)`
@@ -249,6 +289,33 @@ Constraints:
 - `addons_status_check: CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'archived'::character varying])::text[])))`
 - `addons_code_unique: UNIQUE (code)`
 
+### `ai_requests`
+
+| Column               | Type                        | Null | Default      |
+| -------------------- | --------------------------- | ---- | ------------ |
+| `id`                 | uuid                        | no   |              |
+| `tenant_id`          | uuid                        | no   |              |
+| `membership_id`      | uuid                        | yes  |              |
+| `feature`            | character varying(32)       | no   |              |
+| `model`              | character varying(64)       | no   |              |
+| `status`             | character varying(12)       | no   |              |
+| `error`              | character varying(64)       | yes  |              |
+| `input_tokens`       | integer                     | no   | 0            |
+| `output_tokens`      | integer                     | no   | 0            |
+| `cache_read_tokens`  | integer                     | no   | 0            |
+| `cache_write_tokens` | integer                     | no   | 0            |
+| `credits`            | numeric                     | no   | '0'::numeric |
+| `duration_ms`        | integer                     | no   | 0            |
+| `created_at`         | timestamp without time zone | no   |              |
+
+Constraints:
+
+- `ai_requests_credits_check: CHECK ((credits >= (0)::numeric))`
+- `ai_requests_status_check: CHECK (((status)::text = ANY ((ARRAY['ok'::character varying, 'refused'::character varying, 'error'::character varying])::text[])))`
+- `ai_requests_membership_id_tenant_fk: FOREIGN KEY (tenant_id, membership_id) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (membership_id)`
+- `ai_requests_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `ai_requests_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
 ### `announcements`
 
 | Column                 | Type                        | Null | Default |
@@ -279,19 +346,41 @@ Constraints:
 - `announcements_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `announcements_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 
+### `assessment_extra_attempts`
+
+| Column                  | Type                        | Null | Default |
+| ----------------------- | --------------------------- | ---- | ------- |
+| `id`                    | uuid                        | no   |         |
+| `tenant_id`             | uuid                        | no   |         |
+| `assessment_id`         | uuid                        | no   |         |
+| `student_membership_id` | uuid                        | no   |         |
+| `granted_by`            | uuid                        | yes  |         |
+| `reason`                | character varying(500)      | yes  |         |
+| `created_at`            | timestamp without time zone | yes  |         |
+| `updated_at`            | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `assessment_extra_attempts_assessment_id_tenant_fk: FOREIGN KEY (tenant_id, assessment_id) REFERENCES assessments(tenant_id, id) ON DELETE CASCADE`
+- `assessment_extra_attempts_granted_by_tenant_fk: FOREIGN KEY (tenant_id, granted_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (granted_by)`
+- `assessment_extra_attempts_student_membership_id_tenant_fk: FOREIGN KEY (tenant_id, student_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
+- `assessment_extra_attempts_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `assessment_extra_attempts_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
 ### `assessment_questions`
 
-| Column          | Type                        | Null | Default |
-| --------------- | --------------------------- | ---- | ------- |
-| `id`            | uuid                        | no   |         |
-| `tenant_id`     | uuid                        | no   |         |
-| `course_id`     | uuid                        | no   |         |
-| `assessment_id` | uuid                        | no   |         |
-| `question_id`   | uuid                        | no   |         |
-| `position`      | integer                     | no   | 0       |
-| `points`        | numeric                     | yes  |         |
-| `created_at`    | timestamp without time zone | yes  |         |
-| `updated_at`    | timestamp without time zone | yes  |         |
+| Column             | Type                        | Null | Default |
+| ------------------ | --------------------------- | ---- | ------- |
+| `id`               | uuid                        | no   |         |
+| `tenant_id`        | uuid                        | no   |         |
+| `course_id`        | uuid                        | no   |         |
+| `assessment_id`    | uuid                        | no   |         |
+| `question_id`      | uuid                        | no   |         |
+| `position`         | integer                     | no   | 0       |
+| `points`           | numeric                     | yes  |         |
+| `created_at`       | timestamp without time zone | yes  |         |
+| `updated_at`       | timestamp without time zone | yes  |         |
+| `award_full_marks` | boolean                     | no   | false   |
 
 Constraints:
 
@@ -328,15 +417,17 @@ Constraints:
 | `created_at`           | timestamp without time zone | yes  |                                |
 | `updated_at`           | timestamp without time zone | yes  |                                |
 | `deleted_at`           | timestamp without time zone | yes  |                                |
+| `public_code`          | character varying(16)       | yes  |                                |
 
 Constraints:
 
 - `assessments_attempts_check: CHECK (((attempts_allowed IS NULL) OR (attempts_allowed > 0)))`
 - `assessments_pass_check: CHECK (((pass_percent IS NULL) OR ((pass_percent >= 0) AND (pass_percent <= 100))))`
+- `assessments_placement_no_lesson_check: CHECK ((((type)::text <> 'placement'::text) OR (lesson_id IS NULL)))`
 - `assessments_release_check: CHECK (((results_release)::text = ANY ((ARRAY['immediate'::character varying, 'manual'::character varying])::text[])))`
 - `assessments_status_check: CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'published'::character varying, 'closed'::character varying])::text[])))`
 - `assessments_time_check: CHECK (((time_limit_minutes IS NULL) OR (time_limit_minutes > 0)))`
-- `assessments_type_check: CHECK (((type)::text = ANY ((ARRAY['quiz'::character varying, 'exam'::character varying, 'assignment'::character varying])::text[])))`
+- `assessments_type_check: CHECK (((type)::text = ANY ((ARRAY['quiz'::character varying, 'exam'::character varying, 'assignment'::character varying, 'placement'::character varying])::text[])))`
 - `assessments_window_check: CHECK (((opens_at IS NULL) OR (closes_at IS NULL) OR (closes_at > opens_at)))`
 - `assessments_course_id_tenant_fk: FOREIGN KEY (tenant_id, course_id) REFERENCES courses(tenant_id, id) ON DELETE CASCADE`
 - `assessments_created_by_tenant_fk: FOREIGN KEY (tenant_id, created_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (created_by)`
@@ -524,10 +615,12 @@ Constraints:
 | `created_at`   | timestamp without time zone | yes  |                            |
 | `updated_at`   | timestamp without time zone | yes  |                            |
 | `deleted_at`   | timestamp without time zone | yes  |                            |
+| `renews`       | boolean                     | no   | false                      |
 
 Constraints:
 
 - `bundles_currency_check: CHECK ((currency ~ '^[A-Z]{3}$'::text))`
+- `bundles_renews_period_check: CHECK (((NOT renews) OR (access_days IS NOT NULL)))`
 - `bundles_slug_check: CHECK (((slug)::text ~ '^[^\s/?#]+$'::text))`
 - `bundles_status_check: CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'published'::character varying, 'archived'::character varying])::text[])))`
 - `bundles_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
@@ -755,19 +848,21 @@ Constraints:
 
 ### `course_instructors`
 
-| Column          | Type                        | Null | Default                   |
-| --------------- | --------------------------- | ---- | ------------------------- |
-| `id`            | uuid                        | no   |                           |
-| `tenant_id`     | uuid                        | no   |                           |
-| `course_id`     | uuid                        | no   |                           |
-| `membership_id` | uuid                        | no   |                           |
-| `role`          | character varying(16)       | no   | 'lead'::character varying |
-| `created_at`    | timestamp without time zone | yes  |                           |
-| `updated_at`    | timestamp without time zone | yes  |                           |
+| Column                  | Type                        | Null | Default                   |
+| ----------------------- | --------------------------- | ---- | ------------------------- |
+| `id`                    | uuid                        | no   |                           |
+| `tenant_id`             | uuid                        | no   |                           |
+| `course_id`             | uuid                        | no   |                           |
+| `membership_id`         | uuid                        | no   |                           |
+| `role`                  | character varying(16)       | no   | 'lead'::character varying |
+| `created_at`            | timestamp without time zone | yes  |                           |
+| `updated_at`            | timestamp without time zone | yes  |                           |
+| `revenue_share_percent` | numeric                     | yes  |                           |
 
 Constraints:
 
 - `course_instructors_role_check: CHECK (((role)::text = ANY ((ARRAY['lead'::character varying, 'assistant'::character varying])::text[])))`
+- `course_instructors_share_check: CHECK (((revenue_share_percent IS NULL) OR ((revenue_share_percent > (0)::numeric) AND (revenue_share_percent <= (100)::numeric))))`
 - `course_instructors_course_id_tenant_fk: FOREIGN KEY (tenant_id, course_id) REFERENCES courses(tenant_id, id) ON DELETE CASCADE`
 - `course_instructors_membership_id_tenant_fk: FOREIGN KEY (tenant_id, membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
 - `course_instructors_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
@@ -793,6 +888,32 @@ Constraints:
 - `course_prerequisites_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `course_prerequisites_tenant_id_course_id_required_course_id_uni: UNIQUE (tenant_id, course_id, required_course_id)`
 - `course_prerequisites_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `course_reviews`
+
+| Column                  | Type                        | Null | Default |
+| ----------------------- | --------------------------- | ---- | ------- |
+| `id`                    | uuid                        | no   |         |
+| `tenant_id`             | uuid                        | no   |         |
+| `course_id`             | uuid                        | no   |         |
+| `student_membership_id` | uuid                        | no   |         |
+| `rating`                | smallint                    | no   |         |
+| `body`                  | text                        | yes  |         |
+| `hidden_at`             | timestamp without time zone | yes  |         |
+| `hidden_by`             | uuid                        | yes  |         |
+| `hidden_reason`         | character varying(200)      | yes  |         |
+| `created_at`            | timestamp without time zone | yes  |         |
+| `updated_at`            | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `course_reviews_rating_check: CHECK (((rating >= 1) AND (rating <= 5)))`
+- `course_reviews_course_id_tenant_fk: FOREIGN KEY (tenant_id, course_id) REFERENCES courses(tenant_id, id) ON DELETE CASCADE`
+- `course_reviews_hidden_by_tenant_fk: FOREIGN KEY (tenant_id, hidden_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (hidden_by)`
+- `course_reviews_student_membership_id_tenant_fk: FOREIGN KEY (tenant_id, student_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
+- `course_reviews_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `course_reviews_tenant_id_course_id_student_membership_id_unique: UNIQUE (tenant_id, course_id, student_membership_id)`
+- `course_reviews_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 
 ### `course_sections`
 
@@ -843,6 +964,12 @@ Constraints:
 | `deleted_at`              | timestamp without time zone | yes  |                             |
 | `certificate_enabled`     | boolean                     | no   | false                       |
 | `certificate_template_id` | uuid                        | yes  |                             |
+| `compare_price_minor`     | bigint                      | yes  |                             |
+| `outcomes`                | jsonb                       | no   | '[]'::jsonb                 |
+| `requirements`            | jsonb                       | no   | '[]'::jsonb                 |
+| `audience`                | jsonb                       | no   | '[]'::jsonb                 |
+| `grade`                   | character varying(80)       | yes  |                             |
+| `promo_video_url`         | character varying(300)      | yes  |                             |
 
 Constraints:
 
@@ -901,6 +1028,7 @@ Constraints:
 | `created_at`            | timestamp without time zone | yes  |                             |
 | `updated_at`            | timestamp without time zone | yes  |                             |
 | `bundle_id`             | uuid                        | yes  |                             |
+| `renewal_reminded_at`   | timestamp without time zone | yes  |                             |
 
 Constraints:
 
@@ -951,11 +1079,33 @@ Constraints:
 
 Constraints:
 
-- `files_purpose_check: CHECK (((purpose)::text = ANY ((ARRAY['logo'::character varying, 'favicon'::character varying, 'page_image'::character varying, 'course_cover'::character varying, 'lesson_file'::character varying, 'lesson_resource'::character varying, 'teacher_photo'::character varying, 'answer_file'::character varying])::text[])))`
+- `files_purpose_check: CHECK (((purpose)::text = ANY ((ARRAY['logo'::character varying, 'favicon'::character varying, 'page_image'::character varying, 'course_cover'::character varying, 'lesson_file'::character varying, 'lesson_resource'::character varying, 'teacher_photo'::character varying, 'answer_file'::character varying, 'payment_receipt'::character varying, 'library_cover'::character varying, 'library_file'::character varying])::text[])))`
 - `files_storage_key_no_traversal: CHECK ((((storage_key)::text !~~ '%..%'::text) AND ((storage_key)::text !~~ '%\\%'::text) AND ((storage_key)::text !~~ '%//%'::text)))`
 - `files_storage_key_prefix: CHECK (((storage_key)::text ~~ (('tenants/'::text \|\| (tenant_id)::text) \|\| '/%'::text)))`
 - `files_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `files_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `guardian_invites`
+
+| Column                  | Type                        | Null | Default |
+| ----------------------- | --------------------------- | ---- | ------- |
+| `id`                    | uuid                        | no   |         |
+| `tenant_id`             | uuid                        | no   |         |
+| `student_membership_id` | uuid                        | no   |         |
+| `code_hash`             | character(64)               | no   |         |
+| `expires_at`            | timestamp without time zone | no   |         |
+| `used_at`               | timestamp without time zone | yes  |         |
+| `used_by`               | uuid                        | yes  |         |
+| `created_at`            | timestamp without time zone | yes  |         |
+| `updated_at`            | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `guardian_invites_student_membership_id_tenant_fk: FOREIGN KEY (tenant_id, student_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
+- `guardian_invites_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `guardian_invites_used_by_tenant_fk: FOREIGN KEY (tenant_id, used_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (used_by)`
+- `guardian_invites_tenant_id_code_hash_unique: UNIQUE (tenant_id, code_hash)`
+- `guardian_invites_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 
 ### `guardian_links`
 
@@ -976,6 +1126,59 @@ Constraints:
 - `guardian_links_student_membership_id_tenant_fk: FOREIGN KEY (tenant_id, student_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
 - `guardian_links_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `guardian_links_tenant_id_parent_membership_id_student_membershi: UNIQUE (tenant_id, parent_membership_id, student_membership_id)`
+
+### `help_request_messages`
+
+| Column                 | Type                        | Null | Default |
+| ---------------------- | --------------------------- | ---- | ------- |
+| `id`                   | uuid                        | no   |         |
+| `tenant_id`            | uuid                        | no   |         |
+| `help_request_id`      | uuid                        | no   |         |
+| `author_membership_id` | uuid                        | yes  |         |
+| `by_staff`             | boolean                     | no   | false   |
+| `internal`             | boolean                     | no   | false   |
+| `body`                 | text                        | no   |         |
+| `created_at`           | timestamp without time zone | yes  |         |
+| `updated_at`           | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `help_request_messages_internal_check: CHECK (((NOT internal) OR by_staff))`
+- `help_request_messages_author_membership_id_tenant_fk: FOREIGN KEY (tenant_id, author_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (author_membership_id)`
+- `help_request_messages_help_request_id_tenant_fk: FOREIGN KEY (tenant_id, help_request_id) REFERENCES help_requests(tenant_id, id) ON DELETE CASCADE`
+- `help_request_messages_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `help_request_messages_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `help_requests`
+
+| Column            | Type                        | Null | Default                   |
+| ----------------- | --------------------------- | ---- | ------------------------- |
+| `id`              | uuid                        | no   |                           |
+| `tenant_id`       | uuid                        | no   |                           |
+| `reference`       | character varying(12)       | no   |                           |
+| `membership_id`   | uuid                        | yes  |                           |
+| `name`            | character varying(120)      | no   |                           |
+| `email`           | character varying(254)      | no   |                           |
+| `phone`           | character varying(40)       | yes  |                           |
+| `category`        | character varying(20)       | no   |                           |
+| `subject`         | character varying(200)      | no   |                           |
+| `status`          | character varying(12)       | no   | 'open'::character varying |
+| `assigned_to`     | uuid                        | yes  |                           |
+| `token_hashes`    | character varying(330)      | no   |                           |
+| `last_message_at` | timestamp without time zone | no   |                           |
+| `closed_at`       | timestamp without time zone | yes  |                           |
+| `created_at`      | timestamp without time zone | yes  |                           |
+| `updated_at`      | timestamp without time zone | yes  |                           |
+
+Constraints:
+
+- `help_requests_category_check: CHECK (((category)::text = ANY ((ARRAY['enrollment'::character varying, 'payment'::character varying, 'technical'::character varying, 'other'::character varying])::text[])))`
+- `help_requests_status_check: CHECK (((status)::text = ANY ((ARRAY['open'::character varying, 'answered'::character varying, 'closed'::character varying])::text[])))`
+- `help_requests_assigned_to_tenant_fk: FOREIGN KEY (tenant_id, assigned_to) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (assigned_to)`
+- `help_requests_membership_id_tenant_fk: FOREIGN KEY (tenant_id, membership_id) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (membership_id)`
+- `help_requests_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `help_requests_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+- `help_requests_tenant_id_reference_unique: UNIQUE (tenant_id, reference)`
 
 ### `integration_accounts`
 
@@ -998,7 +1201,7 @@ Constraints:
 
 Constraints:
 
-- `integration_accounts_provider_check: CHECK (((provider)::text = ANY ((ARRAY['zoom'::character varying, 'twilio'::character varying, 'whatsapp'::character varying])::text[])))`
+- `integration_accounts_provider_check: CHECK (((provider)::text = ANY ((ARRAY['zoom'::character varying, 'twilio'::character varying, 'whatsapp'::character varying, 'cequens'::character varying, 'smsmisr'::character varying])::text[])))`
 - `integration_accounts_status_check: CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'active'::character varying, 'failed'::character varying])::text[])))`
 - `integration_accounts_connected_by_tenant_fk: FOREIGN KEY (tenant_id, connected_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (connected_by)`
 - `integration_accounts_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
@@ -1032,6 +1235,26 @@ Constraints:
 | `available_at` | integer                | no   |                                  |
 | `created_at`   | integer                | no   |                                  |
 
+### `lesson_answers`
+
+| Column                 | Type                        | Null | Default |
+| ---------------------- | --------------------------- | ---- | ------- |
+| `id`                   | uuid                        | no   |         |
+| `tenant_id`            | uuid                        | no   |         |
+| `question_id`          | uuid                        | no   |         |
+| `author_membership_id` | uuid                        | no   |         |
+| `body`                 | text                        | no   |         |
+| `by_staff`             | boolean                     | no   | false   |
+| `created_at`           | timestamp without time zone | yes  |         |
+| `updated_at`           | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `lesson_answers_author_membership_id_tenant_fk: FOREIGN KEY (tenant_id, author_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
+- `lesson_answers_question_id_tenant_fk: FOREIGN KEY (tenant_id, question_id) REFERENCES lesson_questions(tenant_id, id) ON DELETE CASCADE`
+- `lesson_answers_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `lesson_answers_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
 ### `lesson_progress`
 
 | Column            | Type                        | Null | Default                      |
@@ -1055,6 +1278,31 @@ Constraints:
 - `lesson_progress_tenant_id_enrollment_id_lesson_id_unique: UNIQUE (tenant_id, enrollment_id, lesson_id)`
 - `lesson_progress_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 
+### `lesson_questions`
+
+| Column                 | Type                        | Null | Default |
+| ---------------------- | --------------------------- | ---- | ------- |
+| `id`                   | uuid                        | no   |         |
+| `tenant_id`            | uuid                        | no   |         |
+| `course_id`            | uuid                        | no   |         |
+| `lesson_id`            | uuid                        | no   |         |
+| `author_membership_id` | uuid                        | no   |         |
+| `body`                 | text                        | no   |         |
+| `answered_at`          | timestamp without time zone | yes  |         |
+| `hidden_at`            | timestamp without time zone | yes  |         |
+| `hidden_by`            | uuid                        | yes  |         |
+| `created_at`           | timestamp without time zone | yes  |         |
+| `updated_at`           | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `lesson_questions_author_membership_id_tenant_fk: FOREIGN KEY (tenant_id, author_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
+- `lesson_questions_course_id_tenant_fk: FOREIGN KEY (tenant_id, course_id) REFERENCES courses(tenant_id, id) ON DELETE CASCADE`
+- `lesson_questions_hidden_by_tenant_fk: FOREIGN KEY (tenant_id, hidden_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (hidden_by)`
+- `lesson_questions_lesson_id_tenant_fk: FOREIGN KEY (tenant_id, lesson_id) REFERENCES lessons(tenant_id, id) ON DELETE CASCADE`
+- `lesson_questions_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `lesson_questions_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
 ### `lesson_resources`
 
 | Column       | Type                        | Null | Default |
@@ -1076,29 +1324,38 @@ Constraints:
 
 ### `lessons`
 
-| Column             | Type                        | Null | Default                    |
-| ------------------ | --------------------------- | ---- | -------------------------- |
-| `id`               | uuid                        | no   |                            |
-| `tenant_id`        | uuid                        | no   |                            |
-| `course_id`        | uuid                        | no   |                            |
-| `section_id`       | uuid                        | no   |                            |
-| `title`            | character varying(200)      | no   |                            |
-| `type`             | character varying(16)       | no   |                            |
-| `body`             | text                        | yes  |                            |
-| `media_asset_id`   | uuid                        | yes  |                            |
-| `file_id`          | uuid                        | yes  |                            |
-| `position`         | integer                     | no   | 0                          |
-| `is_preview`       | boolean                     | no   | false                      |
-| `drip_after_days`  | smallint                    | yes  |                            |
-| `duration_seconds` | integer                     | yes  |                            |
-| `status`           | character varying(16)       | no   | 'draft'::character varying |
-| `created_at`       | timestamp without time zone | yes  |                            |
-| `updated_at`       | timestamp without time zone | yes  |                            |
+| Column                    | Type                        | Null | Default                    |
+| ------------------------- | --------------------------- | ---- | -------------------------- |
+| `id`                      | uuid                        | no   |                            |
+| `tenant_id`               | uuid                        | no   |                            |
+| `course_id`               | uuid                        | no   |                            |
+| `section_id`              | uuid                        | no   |                            |
+| `title`                   | character varying(200)      | no   |                            |
+| `type`                    | character varying(16)       | no   |                            |
+| `body`                    | text                        | yes  |                            |
+| `media_asset_id`          | uuid                        | yes  |                            |
+| `file_id`                 | uuid                        | yes  |                            |
+| `position`                | integer                     | no   | 0                          |
+| `is_preview`              | boolean                     | no   | false                      |
+| `drip_after_days`         | smallint                    | yes  |                            |
+| `duration_seconds`        | integer                     | yes  |                            |
+| `status`                  | character varying(16)       | no   | 'draft'::character varying |
+| `created_at`              | timestamp without time zone | yes  |                            |
+| `updated_at`              | timestamp without time zone | yes  |                            |
+| `embed_url`               | character varying(500)      | yes  |                            |
+| `transcript`              | text                        | yes  |                            |
+| `transcript_status`       | character varying(12)       | yes  |                            |
+| `transcript_language`     | character(2)                | yes  |                            |
+| `transcript_requested_at` | timestamp without time zone | yes  |                            |
+| `summary`                 | text                        | yes  |                            |
+| `summary_published`       | boolean                     | no   | false                      |
+| `summary_updated_at`      | timestamp without time zone | yes  |                            |
 
 Constraints:
 
 - `lessons_status_check: CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'published'::character varying])::text[])))`
-- `lessons_type_check: CHECK (((type)::text = ANY ((ARRAY['video'::character varying, 'text'::character varying, 'file'::character varying, 'live'::character varying, 'quiz'::character varying])::text[])))`
+- `lessons_transcript_status_check: CHECK (((transcript_status IS NULL) OR ((transcript_status)::text = ANY ((ARRAY['requested'::character varying, 'ready'::character varying, 'failed'::character varying])::text[]))))`
+- `lessons_type_check: CHECK (((type)::text = ANY ((ARRAY['video'::character varying, 'text'::character varying, 'file'::character varying, 'live'::character varying, 'quiz'::character varying, 'embed'::character varying])::text[])))`
 - `lessons_course_id_tenant_fk: FOREIGN KEY (tenant_id, course_id) REFERENCES courses(tenant_id, id) ON DELETE CASCADE`
 - `lessons_file_id_tenant_fk: FOREIGN KEY (tenant_id, file_id) REFERENCES files(tenant_id, id) ON DELETE SET NULL (file_id)`
 - `lessons_media_asset_id_tenant_fk: FOREIGN KEY (tenant_id, media_asset_id) REFERENCES media_assets(tenant_id, id) ON DELETE SET NULL (media_asset_id)`
@@ -1106,6 +1363,59 @@ Constraints:
 - `lessons_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `lessons_tenant_id_course_id_id_unique: UNIQUE (tenant_id, course_id, id)`
 - `lessons_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `library_files`
+
+| Column       | Type                        | Null | Default |
+| ------------ | --------------------------- | ---- | ------- |
+| `id`         | uuid                        | no   |         |
+| `tenant_id`  | uuid                        | no   |         |
+| `post_id`    | uuid                        | no   |         |
+| `file_id`    | uuid                        | no   |         |
+| `title`      | character varying(200)      | no   |         |
+| `position`   | integer                     | no   | 0       |
+| `downloads`  | integer                     | no   | 0       |
+| `created_at` | timestamp without time zone | yes  |         |
+| `updated_at` | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `library_files_file_id_tenant_fk: FOREIGN KEY (tenant_id, file_id) REFERENCES files(tenant_id, id) ON DELETE CASCADE`
+- `library_files_post_id_tenant_fk: FOREIGN KEY (tenant_id, post_id) REFERENCES library_posts(tenant_id, id) ON DELETE CASCADE`
+- `library_files_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `library_files_tenant_id_file_id_unique: UNIQUE (tenant_id, file_id)`
+- `library_files_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `library_posts`
+
+| Column                 | Type                        | Null | Default                       |
+| ---------------------- | --------------------------- | ---- | ----------------------------- |
+| `id`                   | uuid                        | no   |                               |
+| `tenant_id`            | uuid                        | no   |                               |
+| `kind`                 | character varying(10)       | no   | 'article'::character varying  |
+| `slug`                 | character varying(120)      | no   |                               |
+| `title`                | character varying(200)      | no   |                               |
+| `excerpt`              | character varying(400)      | yes  |                               |
+| `body`                 | text                        | yes  |                               |
+| `category`             | character varying(60)       | yes  |                               |
+| `cover_file_id`        | uuid                        | yes  |                               |
+| `files_for`            | character varying(10)       | no   | 'everyone'::character varying |
+| `status`               | character varying(10)       | no   | 'draft'::character varying    |
+| `published_at`         | timestamp without time zone | yes  |                               |
+| `author_membership_id` | uuid                        | yes  |                               |
+| `created_at`           | timestamp without time zone | yes  |                               |
+| `updated_at`           | timestamp without time zone | yes  |                               |
+
+Constraints:
+
+- `library_posts_files_for_check: CHECK (((files_for)::text = ANY ((ARRAY['everyone'::character varying, 'members'::character varying])::text[])))`
+- `library_posts_kind_check: CHECK (((kind)::text = ANY ((ARRAY['article'::character varying, 'resource'::character varying])::text[])))`
+- `library_posts_status_check: CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'published'::character varying])::text[])))`
+- `library_posts_author_membership_id_tenant_fk: FOREIGN KEY (tenant_id, author_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (author_membership_id)`
+- `library_posts_cover_file_id_tenant_fk: FOREIGN KEY (tenant_id, cover_file_id) REFERENCES files(tenant_id, id) ON DELETE SET NULL (cover_file_id)`
+- `library_posts_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `library_posts_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+- `library_posts_tenant_id_slug_unique: UNIQUE (tenant_id, slug)`
 
 ### `live_session_attendees`
 
@@ -1420,6 +1730,7 @@ Constraints:
 | `updated_at`            | timestamp without time zone | yes  |                              |
 | `coupon_id`             | uuid                        | yes  |                              |
 | `marketing_link_id`     | uuid                        | yes  |                              |
+| `payer_membership_id`   | uuid                        | yes  |                              |
 
 Constraints:
 
@@ -1431,6 +1742,7 @@ Constraints:
 - `orders_coupon_id_tenant_fk: FOREIGN KEY (tenant_id, coupon_id) REFERENCES coupons(tenant_id, id) ON DELETE SET NULL (coupon_id)`
 - `orders_gateway_account_id_tenant_fk: FOREIGN KEY (tenant_id, gateway_account_id) REFERENCES payment_gateway_accounts(tenant_id, id) ON DELETE SET NULL (gateway_account_id)`
 - `orders_marketing_link_id_tenant_fk: FOREIGN KEY (tenant_id, marketing_link_id) REFERENCES marketing_links(tenant_id, id) ON DELETE SET NULL (marketing_link_id)`
+- `orders_payer_membership_id_tenant_fk: FOREIGN KEY (tenant_id, payer_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (payer_membership_id)`
 - `orders_student_membership_id_tenant_fk: FOREIGN KEY (tenant_id, student_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE RESTRICT`
 - `orders_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `orders_tenant_id_id_unique: UNIQUE (tenant_id, id)`
@@ -1504,12 +1816,43 @@ Constraints:
 Constraints:
 
 - `payment_gateway_accounts_mode_check: CHECK (((mode)::text = ANY ((ARRAY['test'::character varying, 'live'::character varying])::text[])))`
-- `payment_gateway_accounts_provider_check: CHECK (((provider)::text = ANY ((ARRAY['paymob'::character varying, 'fawry'::character varying, 'stripe'::character varying, 'paypal'::character varying])::text[])))`
+- `payment_gateway_accounts_provider_check: CHECK (((provider)::text = ANY ((ARRAY['paymob'::character varying, 'fawry'::character varying, 'stripe'::character varying, 'paypal'::character varying, 'manual'::character varying])::text[])))`
 - `payment_gateway_accounts_status_check: CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'active'::character varying, 'failed'::character varying])::text[])))`
 - `payment_gateway_accounts_connected_by_tenant_fk: FOREIGN KEY (tenant_id, connected_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (connected_by)`
 - `payment_gateway_accounts_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `payment_gateway_accounts_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 - `payment_gateway_accounts_tenant_id_provider_unique: UNIQUE (tenant_id, provider)`
+
+### `payment_receipts`
+
+| Column             | Type                        | Null | Default                        |
+| ------------------ | --------------------------- | ---- | ------------------------------ |
+| `id`               | uuid                        | no   |                                |
+| `tenant_id`        | uuid                        | no   |                                |
+| `order_id`         | uuid                        | no   |                                |
+| `file_id`          | uuid                        | yes  |                                |
+| `method`           | character varying(16)       | no   |                                |
+| `sender_reference` | character varying(100)      | yes  |                                |
+| `note`             | character varying(500)      | yes  |                                |
+| `status`           | character varying(12)       | no   | 'submitted'::character varying |
+| `submitted_by`     | uuid                        | yes  |                                |
+| `reviewed_by`      | uuid                        | yes  |                                |
+| `reviewed_at`      | timestamp without time zone | yes  |                                |
+| `rejection_reason` | character varying(500)      | yes  |                                |
+| `created_at`       | timestamp without time zone | yes  |                                |
+| `updated_at`       | timestamp without time zone | yes  |                                |
+
+Constraints:
+
+- `payment_receipts_method_check: CHECK (((method)::text = ANY ((ARRAY['instapay'::character varying, 'wallet'::character varying, 'bank'::character varying, 'other'::character varying])::text[])))`
+- `payment_receipts_rejection_check: CHECK ((((status)::text <> 'rejected'::text) OR (rejection_reason IS NOT NULL)))`
+- `payment_receipts_status_check: CHECK (((status)::text = ANY ((ARRAY['submitted'::character varying, 'approved'::character varying, 'rejected'::character varying])::text[])))`
+- `payment_receipts_file_id_tenant_fk: FOREIGN KEY (tenant_id, file_id) REFERENCES files(tenant_id, id) ON DELETE SET NULL (file_id)`
+- `payment_receipts_order_id_tenant_fk: FOREIGN KEY (tenant_id, order_id) REFERENCES orders(tenant_id, id) ON DELETE RESTRICT`
+- `payment_receipts_reviewed_by_tenant_fk: FOREIGN KEY (tenant_id, reviewed_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (reviewed_by)`
+- `payment_receipts_submitted_by_tenant_fk: FOREIGN KEY (tenant_id, submitted_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (submitted_by)`
+- `payment_receipts_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `payment_receipts_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 
 ### `payment_reconciliation_issues`
 
@@ -1562,7 +1905,7 @@ Constraints:
 
 Constraints:
 
-- `payment_transactions_confirmed_check: CHECK (((confirmed_by)::text = ANY ((ARRAY['webhook'::character varying, 'query'::character varying, 'api'::character varying])::text[])))`
+- `payment_transactions_confirmed_check: CHECK (((confirmed_by)::text = ANY ((ARRAY['webhook'::character varying, 'query'::character varying, 'api'::character varying, 'staff'::character varying])::text[])))`
 - `payment_transactions_status_check: CHECK (((status)::text = ANY ((ARRAY['succeeded'::character varying, 'pending'::character varying, 'failed'::character varying])::text[])))`
 - `payment_transactions_type_check: CHECK (((type)::text = ANY ((ARRAY['charge'::character varying, 'refund'::character varying])::text[])))`
 - `payment_transactions_gateway_account_id_tenant_fk: FOREIGN KEY (tenant_id, gateway_account_id) REFERENCES payment_gateway_accounts(tenant_id, id) ON DELETE SET NULL (gateway_account_id)`
@@ -1635,6 +1978,72 @@ Constraints:
 
 - `personal_access_tokens_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `personal_access_tokens_token_unique: UNIQUE (token)`
+
+### `placement_band_courses`
+
+| Column       | Type                        | Null | Default       |
+| ------------ | --------------------------- | ---- | ------------- |
+| `id`         | uuid                        | no   |               |
+| `tenant_id`  | uuid                        | no   |               |
+| `band_id`    | uuid                        | no   |               |
+| `course_id`  | uuid                        | no   |               |
+| `position`   | smallint                    | no   | '0'::smallint |
+| `created_at` | timestamp without time zone | yes  |               |
+| `updated_at` | timestamp without time zone | yes  |               |
+
+Constraints:
+
+- `placement_band_courses_band_id_tenant_fk: FOREIGN KEY (tenant_id, band_id) REFERENCES placement_bands(tenant_id, id) ON DELETE CASCADE`
+- `placement_band_courses_course_id_tenant_fk: FOREIGN KEY (tenant_id, course_id) REFERENCES courses(tenant_id, id) ON DELETE CASCADE`
+- `placement_band_courses_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `placement_band_courses_tenant_id_band_id_course_id_unique: UNIQUE (tenant_id, band_id, course_id)`
+- `placement_band_courses_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `placement_bands`
+
+| Column          | Type                        | Null | Default |
+| --------------- | --------------------------- | ---- | ------- |
+| `id`            | uuid                        | no   |         |
+| `tenant_id`     | uuid                        | no   |         |
+| `assessment_id` | uuid                        | no   |         |
+| `min_percent`   | smallint                    | no   |         |
+| `label`         | character varying(120)      | no   |         |
+| `message`       | text                        | yes  |         |
+| `created_at`    | timestamp without time zone | yes  |         |
+| `updated_at`    | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `placement_bands_percent_check: CHECK (((min_percent >= 0) AND (min_percent <= 100)))`
+- `placement_bands_assessment_id_tenant_fk: FOREIGN KEY (tenant_id, assessment_id) REFERENCES assessments(tenant_id, id) ON DELETE CASCADE`
+- `placement_bands_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `placement_bands_tenant_id_assessment_id_min_percent_unique: UNIQUE (tenant_id, assessment_id, min_percent)`
+- `placement_bands_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `placement_results`
+
+| Column          | Type                        | Null | Default |
+| --------------- | --------------------------- | ---- | ------- |
+| `id`            | uuid                        | no   |         |
+| `tenant_id`     | uuid                        | no   |         |
+| `assessment_id` | uuid                        | no   |         |
+| `membership_id` | uuid                        | yes  |         |
+| `band_id`       | uuid                        | yes  |         |
+| `score`         | numeric                     | no   |         |
+| `max_score`     | numeric                     | no   |         |
+| `percent`       | smallint                    | no   |         |
+| `answers`       | jsonb                       | no   |         |
+| `created_at`    | timestamp without time zone | yes  |         |
+| `updated_at`    | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `placement_results_percent_check: CHECK (((percent >= 0) AND (percent <= 100)))`
+- `placement_results_assessment_id_tenant_fk: FOREIGN KEY (tenant_id, assessment_id) REFERENCES assessments(tenant_id, id) ON DELETE CASCADE`
+- `placement_results_band_id_tenant_fk: FOREIGN KEY (tenant_id, band_id) REFERENCES placement_bands(tenant_id, id) ON DELETE SET NULL (band_id)`
+- `placement_results_membership_id_tenant_fk: FOREIGN KEY (tenant_id, membership_id) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (membership_id)`
+- `placement_results_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `placement_results_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 
 ### `plan_entitlements`
 
@@ -1807,6 +2216,7 @@ Constraints:
 | `created_at`       | timestamp without time zone | yes  |              |
 | `updated_at`       | timestamp without time zone | yes  |              |
 | `deleted_at`       | timestamp without time zone | yes  |              |
+| `topic`            | character varying(80)       | yes  |              |
 
 Constraints:
 
@@ -2024,6 +2434,29 @@ Constraints:
 | `user_agent`    | text                   | yes  |         |
 | `payload`       | text                   | no   |         |
 | `last_activity` | integer                | no   |         |
+
+### `student_devices`
+
+| Column          | Type                        | Null | Default |
+| --------------- | --------------------------- | ---- | ------- |
+| `id`            | uuid                        | no   |         |
+| `tenant_id`     | uuid                        | no   |         |
+| `membership_id` | uuid                        | no   |         |
+| `token_hash`    | character(64)               | no   |         |
+| `label`         | character varying(120)      | no   |         |
+| `first_seen_at` | timestamp without time zone | no   |         |
+| `last_seen_at`  | timestamp without time zone | no   |         |
+| `removed_at`    | timestamp without time zone | yes  |         |
+| `removed_by`    | uuid                        | yes  |         |
+| `created_at`    | timestamp without time zone | yes  |         |
+| `updated_at`    | timestamp without time zone | yes  |         |
+
+Constraints:
+
+- `student_devices_membership_id_tenant_fk: FOREIGN KEY (tenant_id, membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
+- `student_devices_removed_by_tenant_fk: FOREIGN KEY (tenant_id, removed_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (removed_by)`
+- `student_devices_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `student_devices_tenant_id_id_unique: UNIQUE (tenant_id, id)`
 
 ### `student_profiles`
 
@@ -2371,11 +2804,13 @@ Constraints:
 | `two_factor_secret`         | text                        | yes  |                             |
 | `two_factor_recovery_codes` | text                        | yes  |                             |
 | `two_factor_confirmed_at`   | timestamp without time zone | yes  |                             |
+| `google_sub`                | character varying(255)      | yes  |                             |
 
 Constraints:
 
 - `users_status_check: CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'suspended'::character varying])::text[])))`
 - `users_email_unique: UNIQUE (email)`
+- `users_google_sub_unique: UNIQUE (google_sub)`
 
 ### `webhook_deliveries`
 
@@ -2425,3 +2860,21 @@ Constraints:
 - `webhook_endpoints_created_by_tenant_fk: FOREIGN KEY (tenant_id, created_by) REFERENCES memberships(tenant_id, id) ON DELETE SET NULL (created_by)`
 - `webhook_endpoints_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
 - `webhook_endpoints_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+
+### `weekly_summaries`
+
+| Column                  | Type                        | Null | Default |
+| ----------------------- | --------------------------- | ---- | ------- |
+| `id`                    | uuid                        | no   |         |
+| `tenant_id`             | uuid                        | no   |         |
+| `student_membership_id` | uuid                        | no   |         |
+| `week_start`            | date                        | no   |         |
+| `summary`               | text                        | no   |         |
+| `created_at`            | timestamp without time zone | no   |         |
+
+Constraints:
+
+- `weekly_summaries_student_membership_id_tenant_fk: FOREIGN KEY (tenant_id, student_membership_id) REFERENCES memberships(tenant_id, id) ON DELETE CASCADE`
+- `weekly_summaries_tenant_id_foreign: FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE`
+- `weekly_summaries_tenant_id_id_unique: UNIQUE (tenant_id, id)`
+- `weekly_summaries_tenant_id_student_membership_id_week_start_uni: UNIQUE (tenant_id, student_membership_id, week_start)`

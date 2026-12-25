@@ -4,6 +4,13 @@ Cross-academy security review of M3een before commercial launch. Covers phases 2
 2026-12-14 (merge `2dfbb0e`), and phase 8 (analytics, marketing, SMS/WhatsApp, outgoing webhooks; merge `73980c1`)
 in a second pass the same day (see "Phase 8 review").
 
+> **Scope note (25 December 2026).** Pull requests 19 to 50 (new design and website templates, the post-launch Phase 1
+> and Phase 2 features, and Phase 3 insights and AI), merged between 14 and 21 December 2026, have **not** had a separate
+> review like the one below. Each added its own tests, and new academy addresses were added to the cross-academy sweep
+> (`CrossTenantWebSweepTest`); CI passed 663 tests on `main` at `41fdfb9`. A review of these changes (file uploads for
+> transfer receipts and the library, the public placement and help desk links, Google sign-in, lesson embeds, and the AI
+> prompts) is still to do before launch.
+
 Method: code review of every tenant boundary listed below, an automated sweep of every academy address with another
 academy's records, targeted tests for each finding, and the full suite. No server, domain or third-party account was
 touched; nothing was deployed.
