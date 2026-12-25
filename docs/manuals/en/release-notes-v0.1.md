@@ -1,6 +1,7 @@
 # M3een release notes: v0.1 (staging)
 
-Date: 14 December 2026. Arabic version: [../ar/release-notes-v0.1.md](../ar/release-notes-v0.1.md).
+Date: 14 December 2026. Arabic version: [../ar/release-notes-v0.1.md](../ar/release-notes-v0.1.md). Next version:
+[v0.2](release-notes-v0.2.md).
 
 v0.1 is the first version of M3een running on a real server, at **app.m3een.io** (sign up and "My academies"),
 **admin.m3een.io** (M3een staff) and **name.m3een.io** (each academy). It is a **staging** release for testing with

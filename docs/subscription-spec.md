@@ -31,6 +31,8 @@ agreement; a year costs 10 months. A change applies to the next invoice; issued 
 | `marketing_tools`           | Creating coupons and links; loading pixels                                |
 | `api_access`                | Creating API tokens; outgoing webhooks                                    |
 | `hide_powered_by`           | Branding footer checkbox                                                  |
+| `ai_features`               | AI features (academy must also turn them on)                              |
+| `ai_credits_per_month`      | AI credits a month (1 credit = US$0.01); add-on `ai_credits_1000`         |
 
 Effective value = plan + add-ons + overrides in force (`Entitlements`, cached per request). A limit blocks only the next
 addition; nothing existing is removed. Web answers with a toast; JSON answers 403 with `entitlement` and `limit`.

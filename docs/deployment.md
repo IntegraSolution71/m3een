@@ -224,8 +224,15 @@ The `scheduler` container runs `schedule:work`, which runs `routes/console.php`:
 | `m3een:billing-run`                                 | hourly           |
 | `m3een:messages-release` (SMS held for quiet hours) | every 5 minutes  |
 | `m3een:webhooks-retry` (academy webhooks)           | every minute     |
+| `m3een:membership-reminders`                        | daily 09:00      |
+| `m3een:at-risk-digest`                              | Sunday 08:00     |
+| `m3een:parent-summaries` (AI, opt-in)               | Thursday 18:00   |
 | `auth:clear-resets`, `queue:prune-failed`           | daily            |
 | heartbeat ping (when `M3EEN_HEARTBEAT_URL` is set)  | every 5 minutes  |
+
+Optional services read from `.env` (empty or `none` turns them off): `M3EEN_AI_PROVIDER` and `M3EEN_ANTHROPIC_API_KEY`
+(AI features), `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Continue with Google), `BUNNY_STREAM_CDN_HOST` (lesson
+captions for transcripts). Secret values are pasted on the server by the operator.
 
 Times are in the app's time zone (`config/app.php`, UTC unless changed). `m3een:audit-partitions` needs the migrator
 role, so `deploy.sh` runs it on every deployment (12 months ahead) instead of the scheduler.

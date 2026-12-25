@@ -1,6 +1,6 @@
 # M3een Administrator Manual (Super Admin console)
 
-Version 0.1 (staging), December 2026. Arabic version: [../ar/admin-manual.md](../ar/admin-manual.md).
+Version 0.2 (staging), December 2026. Arabic version: [../ar/admin-manual.md](../ar/admin-manual.md).
 
 This manual is for Bedaya staff who run M3een from **admin.m3een.io**. It covers what the console does today. Features
 that are planned but not built are listed at the end so nobody promises them to a customer.
@@ -131,10 +131,13 @@ account; M3een never holds that money.
 
 > The prices and limits in staging are **drafts** (Trial 14 days; Basic 699 EGP/month; Professional 1,799 EGP;
 > Business 4,999 EGP; Enterprise by agreement; a year costs 10 months). They are not approved for launch.
+>
+> AI credits per month are drafts too: Trial 50, Basic 200, Professional 1,000, Business 3,000, Enterprise 10,000, and
+> an add-on of 1,000 credits a month (draft price EGP 750 a month). One credit is US$0.01 of AI model cost.
 
 Super Admin can change, per plan: names (Arabic and English), public or hidden, prices per currency and interval, and
 each limit (students, courses, teachers, staff, storage, bandwidth, live sessions, custom domains, advanced reports,
-marketing tools, API access, hiding "Powered by M3een"). An empty limit means unlimited. Add-ons (extra units of one
+marketing tools, API access, hiding "Powered by M3een", AI features, AI credits per month). An empty limit means unlimited. Add-ons (extra units of one
 limit) and the billing rules (trial days, grace days, read-only days, renewal notice days, invoice due days, warning
 percent, currency) are on the same page. A change applies to the next invoice; an invoice already issued never changes.
 
@@ -188,10 +191,34 @@ revenue and cannot be edited or deleted.
 - The support e-mail shown to academies.
 - A notice shown at the top of every page, in Arabic and English (for example planned maintenance).
 - The longest support access grant.
+- **Show plan prices on the M3een website**: the plans section on app.m3een.io shows prices only when this is ticked.
+  Leave it off until prices are approved.
 
 Every change is written to the platform audit log.
 
-## 11. Not available yet
+## 11. The M3een website
+
+app.m3een.io is M3een's own public website: features, plans (prices only when shown, see section 10), a showcase of
+academies that chose to appear in it, and FAQ.
+
+![The M3een website](../images/central-home.png)
+
+## 12. Switches on the server
+
+Some platform features are turned on in the server's settings file, not in the console. A server operator pastes the
+secret values on the server; nobody types them into a chat or a ticket.
+
+| Feature              | Setting                                                   | State on staging                   |
+| -------------------- | --------------------------------------------------------- | ---------------------------------- |
+| AI features          | `M3EEN_AI_PROVIDER=anthropic` + `M3EEN_ANTHROPIC_API_KEY` | Off (no key yet)                   |
+| Continue with Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                | Off (no Google sign-in client yet) |
+| Lesson video         | Bunny Stream keys                                         | Test video service                 |
+| Customer domains SSL | Cloudflare for SaaS                                       | Not connected                      |
+
+While AI is off, academies see "AI is not set up on M3een yet" on their AI page, and no AI feature appears to
+students. Usage per academy appears on each academy's AI page; prompts and answers are never stored.
+
+## 13. Not available yet
 
 - Logging in as a customer (impersonation): not planned; use support access.
 - Ticket attachments and e-mail tickets.
@@ -199,4 +226,5 @@ Every change is written to the platform audit log.
 - Bandwidth metering from the video provider.
 - Finance proposing plan overrides for approval.
 - Alerts and IP blocking in security monitoring.
+- An AI usage page across all academies in the console.
 - On staging: online payment of M3een invoices is not configured, so record bank or cash payments by hand.

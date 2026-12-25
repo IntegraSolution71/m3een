@@ -13,51 +13,58 @@ account, see `docs/sandbox-runs.md`), **Not started**.
 
 ## Scenarios
 
-| #   | Scenario (project instructions §13)  | Covered by                                                                                                                                                                                            | Status                                                                                                                                       |
-| --- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Tenant registration                  | `Tenancy/AcademyProvisioningTest`, `Tenancy/AcademyHandoffTest`, `Auth/RegistrationTest`, `Identity/AcademyMembershipTest`                                                                            | Automated                                                                                                                                    |
-| 2   | Tenant isolation                     | All 16 files in `tests/Feature/Isolation` (row-level security on every tenant table, composite keys, 404 for another academy's ids on every route, API tokens, jobs, webhooks)                        | Automated                                                                                                                                    |
-| 3   | User permissions                     | `Identity/RolesAndPermissionsTest`, `Identity/MfaRequirementTest`, `Organization/StaffAndRolesTest` (no-escalation rules)                                                                             | Automated                                                                                                                                    |
-| 4   | Institutional access                 | `Organization/InstitutionStructureTest`, `Organization/InstitutionReportsTest`, branch scopes in `People/StudentsAndParentsTest`                                                                      | Automated                                                                                                                                    |
-| 5   | Custom domains                       | `Academy/CustomDomainTest` (DNS checks, pending claims, squatting, SSL provider faked)                                                                                                                | Automated; **Sandbox** for Cloudflare for SaaS                                                                                               |
-| 6   | Academy branding                     | `Academy/BrandingTest`, `Academy/AcademySiteTest`                                                                                                                                                     | Automated; **Manual** visual review                                                                                                          |
-| 7   | Course creation                      | `Courses/CourseManagementTest`, `Courses/BundleTest`, `Courses/VideoTest`, `Courses/CourseApiTest`                                                                                                    | Automated; **Sandbox** for Bunny Stream                                                                                                      |
-| 8   | Student enrollment                   | `Learning/EnrollmentTest`, `Learning/ProgressionTest`, `Courses/BundleTest`, `Marketing/CouponTest` (100% coupons)                                                                                    | Automated                                                                                                                                    |
-| 9   | Payment processing                   | `Payments/CheckoutTest`, `Payments/GatewayAccountTest`, `Payments/OtherGatewaysTest`                                                                                                                  | Automated with fakes; **Sandbox** per gateway                                                                                                |
-| 10  | Webhook security                     | Signature, stale timestamp and unknown-id cases in `Payments/*`, `Billing/BillingPaymentsTest`, `Live/LiveSessionTest`, `Messaging/MessagingTest`, `Integrations/WebhookTest`, `Security/SafeUrlTest` | Automated                                                                                                                                    |
-| 11  | Duplicate payment prevention         | Idempotent webhooks and `duplicate_payment` issues in `Payments/CheckoutTest`, `Payments/ReconcileAndReportTest`; double-pay flags in `Billing/BillingPaymentsTest`                                   | Automated                                                                                                                                    |
-| 12  | Refunds                              | `Payments/RefundTest`, refunds in `Billing/AdminBillingTest`                                                                                                                                          | Automated; **Sandbox** per gateway                                                                                                           |
-| 13  | Subscription renewals                | `Billing/SubscriptionLifecycleTest`, `Billing/PlanChangeTest`, `Billing/BillingPaymentsTest`                                                                                                          | Automated; **Sandbox** for Bedaya's Paymob                                                                                                   |
-| 14  | Subscription expiration              | `Billing/SubscriptionLifecycleTest` (trial → read-only → suspended, data kept), `Billing/ReadOnlyStudentWorkTest`, `Billing/PlanLimitsTest`                                                           | Automated                                                                                                                                    |
-| 15  | Data recovery                        | Restore drill in `docs/deployment.md`                                                                                                                                                                 | **Not started** (needs off-site backups first)                                                                                               |
-| 16  | Performance                          | None                                                                                                                                                                                                  | **Not started** (load test on staging before launch)                                                                                         |
-| 17  | Mobile responsiveness                | None automated                                                                                                                                                                                        | **Manual**: phone-width pass on the main student and owner screens                                                                           |
-| 18  | Arabic and RTL                       | `LocalizationTest` (Arabic and right to left by default, language switch, Arabic validation messages)                                                                                                 | Automated; a static check on 2026-12-14 found all 1,113 `t()` keys in `resources/js` present in `lang/ar.json`; **Manual** visual RTL review |
-| 19  | Security hardening                   | `Security/HardeningTest`, `Security/AccountLinkHostTest`, `Operations/ProductionReadinessTest`, `Audit/AuditLogTest`                                                                                  | Automated; see `docs/security-test-report.md`                                                                                                |
-| 20  | Cross-tenant security before release | Isolation suite above plus an external scan                                                                                                                                                           | Automated; external scan **Not started**                                                                                                     |
+| #   | Scenario (project instructions §13)                | Covered by                                                                                                                                                                                                                                   | Status                                                                                                                |
+| --- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tenant registration                                | `Tenancy/AcademyProvisioningTest`, `Tenancy/AcademyHandoffTest`, `Auth/RegistrationTest`, `Identity/AcademyMembershipTest`, `Auth/GoogleSignInTest`                                                                                          | Automated                                                                                                             |
+| 2   | Tenant isolation                                   | All 16 files in `tests/Feature/Isolation` (row-level security on every tenant table, composite keys, 404 for another academy's ids on every route, API tokens, jobs, webhooks)                                                               | Automated                                                                                                             |
+| 3   | User permissions                                   | `Identity/RolesAndPermissionsTest`, `Identity/MfaRequirementTest`, `Organization/StaffAndRolesTest` (no-escalation rules)                                                                                                                    | Automated                                                                                                             |
+| 4   | Institutional access                               | `Organization/InstitutionStructureTest`, `Organization/InstitutionReportsTest`, branch scopes in `People/StudentsAndParentsTest`                                                                                                             | Automated                                                                                                             |
+| 5   | Custom domains                                     | `Academy/CustomDomainTest` (DNS checks, pending claims, squatting, SSL provider faked)                                                                                                                                                       | Automated; **Sandbox** for Cloudflare for SaaS                                                                        |
+| 6   | Academy branding                                   | `Academy/BrandingTest`, `Academy/AcademySiteTest`, `Academy/SiteTemplatesTest`, `Academy/AcademyTemplateTest`                                                                                                                                | Automated; **Manual** visual review                                                                                   |
+| 7   | Course creation                                    | `Courses/CourseManagementTest`, `Courses/BundleTest`, `Courses/VideoTest`, `Courses/CourseApiTest`, `Courses/EmbedLessonTest`, `Courses/VideoWatermarkTest`                                                                                  | Automated; **Sandbox** for Bunny Stream                                                                               |
+| 8   | Student enrollment                                 | `Learning/EnrollmentTest`, `Learning/ProgressionTest`, `Learning/DeviceLimitTest`, `Courses/BundleTest`, `Payments/MembershipTest`, `People/GradeLevelsTest`, `Marketing/CouponTest` (100% coupons)                                          | Automated                                                                                                             |
+| 9   | Payment processing                                 | `Payments/CheckoutTest`, `Payments/GatewayAccountTest`, `Payments/OtherGatewaysTest`, `Payments/ManualTransferTest` (receipt review), `People/ParentLinkingTest` (parent pays), `Payments/OrderReceiptTest`                                  | Automated with fakes; **Sandbox** per gateway                                                                         |
+| 10  | Webhook security                                   | Signature, stale timestamp and unknown-id cases in `Payments/*`, `Billing/BillingPaymentsTest`, `Live/LiveSessionTest`, `Messaging/MessagingTest`, `Integrations/WebhookTest`, `Security/SafeUrlTest`                                        | Automated                                                                                                             |
+| 11  | Duplicate payment prevention                       | Idempotent webhooks and `duplicate_payment` issues in `Payments/CheckoutTest`, `Payments/ReconcileAndReportTest`; double-pay flags in `Billing/BillingPaymentsTest`                                                                          | Automated                                                                                                             |
+| 12  | Refunds                                            | `Payments/RefundTest`, refunds in `Billing/AdminBillingTest`                                                                                                                                                                                 | Automated; **Sandbox** per gateway                                                                                    |
+| 13  | Subscription renewals                              | `Billing/SubscriptionLifecycleTest`, `Billing/PlanChangeTest`, `Billing/BillingPaymentsTest`                                                                                                                                                 | Automated; **Sandbox** for Bedaya's Paymob                                                                            |
+| 14  | Subscription expiration                            | `Billing/SubscriptionLifecycleTest` (trial → read-only → suspended, data kept), `Billing/ReadOnlyStudentWorkTest`, `Billing/PlanLimitsTest`                                                                                                  | Automated                                                                                                             |
+| 15  | Data recovery                                      | Restore drill in `docs/deployment.md`                                                                                                                                                                                                        | **Not started** (needs off-site backups first)                                                                        |
+| 16  | Performance                                        | None                                                                                                                                                                                                                                         | **Not started** (load test on staging before launch)                                                                  |
+| 17  | Mobile responsiveness                              | Phone-width review of the main screens (`docs/phone-rtl-review.md`, PR #26)                                                                                                                                                                  | **Manual**: done on 15 Dec 2026 for the screens of that time; repeat for later features                               |
+| 18  | Arabic and RTL                                     | `LocalizationTest` (Arabic and right to left by default, language switch, Arabic validation messages), `TranslationCoverageTest` (every `t()` string in `resources/js` has an Arabic translation)                                            | Automated; **Manual** visual RTL review of features added after PR #26                                                |
+| 19  | Security hardening                                 | `Security/HardeningTest`, `Security/AccountLinkHostTest`, `Operations/ProductionReadinessTest`, `Audit/AuditLogTest`                                                                                                                         | Automated; see `docs/security-test-report.md`                                                                         |
+| 20  | Cross-tenant security before release               | Isolation suite above plus an external scan                                                                                                                                                                                                  | Automated; external scan **Not started**; review of PRs 19 to 50 **Not started** (see `docs/security-test-report.md`) |
+| 21  | Learning and growth features (post-launch Phase 2) | `Assessments/PlacementTestTest`, `Learning/CourseReviewTest`, `Learning/LessonQuestionTest`, `Assessments/ExamReviewTest`, `HelpDesk/HelpDeskTest`, `Library/LibraryTest`, `Payments/TeacherEarningsTest`, `Messaging/LocalSmsProvidersTest` | Automated; **Sandbox** for CEQUENS, SMS Misr, Google                                                                  |
+| 22  | Insights (students at risk, weak topics)           | `Insights/AtRiskStudentsTest`, `Insights/WeakTopicsTest`                                                                                                                                                                                     | Automated                                                                                                             |
+| 23  | AI features                                        | All 8 files in `tests/Feature/Ai` (fake provider; recorded HTTP for the Anthropic adapter; opt-in, credits, daily cap, no names in prompts)                                                                                                  | Automated with fakes; **Sandbox** with M3een's API key; **Manual** Arabic review                                      |
 
-## Manual test script for staging (v0.1)
+## Manual test script for staging (v0.1, extended for v0.2)
 
 Run with test data only. Use two academies (A and B) and separate browsers or private windows per person.
 
-| #   | Steps                                                                                     | Expected                                                                               |
-| --- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| M1  | Sign up on app.m3een.io, verify e-mail, create academy A (individual) and B (institution) | Each opens on its own `name.m3een.io` with default branding                            |
-| M2  | In A, change logo, colours and fonts; open the public home page                           | The home, catalogue, login and dashboard all show A's brand; B is unchanged            |
-| M3  | Create a course in A with a free lesson, a text lesson and a quiz; publish                | Course appears in A's catalogue only                                                   |
-| M4  | As a new person, sign up on A's site and enrol in the free course                         | Becomes a student of A only; "My courses" shows the course                             |
-| M5  | Copy a course URL from A and open it on B's address                                       | 404                                                                                    |
-| M6  | Take the quiz with a timer; let the time run out                                          | Attempt is handed in by itself with the saved answers                                  |
-| M7  | Link a parent by e-mail; sign in as the parent                                            | "My children" shows the child's progress and released results only                     |
-| M8  | Connect a gateway in test mode (after sandbox accounts exist); buy a paid course          | Course opens only after the gateway confirms; refund ends access                       |
-| M9  | Schedule a link live session for a class                                                  | Student sees the join button from 15 minutes before                                    |
-| M10 | On admin.m3een.io, request support access to A; approve as A's owner for 1 hour           | Staff see the read-only view; A's audit log lists each page; access stops after revoke |
-| M11 | Suspend B from the console                                                                | B's visitors see a notice; B's owner can still open billing and support                |
-| M12 | Switch language on each screen above, on a phone-width window                             | Arabic is right to left and nothing overlaps                                           |
+| #   | Steps                                                                                                             | Expected                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| M1  | Sign up on app.m3een.io, verify e-mail, create academy A (individual) and B (institution)                         | Each opens on its own `name.m3een.io` with default branding                            |
+| M2  | In A, change logo, colours and fonts; open the public home page                                                   | The home, catalogue, login and dashboard all show A's brand; B is unchanged            |
+| M3  | Create a course in A with a free lesson, a text lesson and a quiz; publish                                        | Course appears in A's catalogue only                                                   |
+| M4  | As a new person, sign up on A's site and enrol in the free course                                                 | Becomes a student of A only; "My courses" shows the course                             |
+| M5  | Copy a course URL from A and open it on B's address                                                               | 404                                                                                    |
+| M6  | Take the quiz with a timer; let the time run out                                                                  | Attempt is handed in by itself with the saved answers                                  |
+| M7  | Link a parent by e-mail; sign in as the parent                                                                    | "My children" shows the child's progress and released results only                     |
+| M8  | Connect a gateway in test mode (after sandbox accounts exist); buy a paid course                                  | Course opens only after the gateway confirms; refund ends access                       |
+| M9  | Schedule a link live session for a class                                                                          | Student sees the join button from 15 minutes before                                    |
+| M10 | On admin.m3een.io, request support access to A; approve as A's owner for 1 hour                                   | Staff see the read-only view; A's audit log lists each page; access stops after revoke |
+| M11 | Suspend B from the console                                                                                        | B's visitors see a notice; B's owner can still open billing and support                |
+| M12 | Switch language on each screen above, on a phone-width window                                                     | Arabic is right to left and nothing overlaps                                           |
+| M13 | In A, add a transfer account; as a student, pay by transfer and upload a receipt; approve it as the owner         | Course opens after approval; rejecting shows the reason to the student                 |
+| M14 | Set devices per student to 1; open a lesson in a second browser                                                   | "Device limit reached"; freeing the device lets the second browser in                  |
+| M15 | As a student, make a code on Family; as a parent, enter it; buy a course for the child                            | Parent sees the child; the course is the child's; both get the payment notice          |
+| M16 | Publish a placement test with two bands; take it as a visitor, then sign up                                       | Band and courses shown; the result is on the new account                               |
+| M17 | Ask a question under a lesson; answer it as the teacher; send a contact form message and reply from the help desk | Notifications and e-mails arrive; the visitor's private link shows the reply           |
+| M18 | With AI off (staging default), open the AI page and a lesson                                                      | AI page says AI is not set up; no assistant on the lesson                              |
 
-## Automated test catalogue
-
-462 test methods in 78 files.
+618 test methods in 112 files.
 
 ### Academy
 
@@ -74,6 +81,23 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - academy mail carries the academy name and reply to
 - the sender name cannot inject mail headers
 - the email settings are visible to admins and changeable only by the owner
+
+**`tests/Feature/Academy/AcademyTemplateTest.php`** (14)
+
+- a new academy gets the full homepage template
+- two academies show their own brand sections and courses
+- data sections never show another academys courses teachers or categories
+- unknown sections and too many sections are refused
+- hidden sections and promos outside their dates are not shown
+- the course page shows outcomes and an earlier price above the price
+- only public active teachers have a profile page
+- the catalogue filters by price and sorts
+- the homepage cover image is kept in the academys files
+- the dashboard shows a students own learning and no staff overview
+- the owner sees the academy overview and setup checklist
+- a teacher without academy wide rights gets no overview
+- the page title is the academys name not m3een
+- each academy has its own sitemap and robots file
 
 **`tests/Feature/Academy/BrandingTest.php`** (11)
 
@@ -105,6 +129,76 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - cloudflare for saas issues the certificate before the domain goes live
 - a blocked cloudflare hostname is reported as failed
 
+**`tests/Feature/Academy/SiteTemplatesTest.php`** (9)
+
+- a new academy uses the classic template and pages receive it
+- the owner switches template and every public page and sign in follow it
+- templates not made for the academy type are refused
+- switching keeps colours and fonts unless the owner takes the templates style
+- arranging the homepage reorders every language without losing a section
+- arrange keeps unknown types and repeats in their order at the end
+- only settings managers of this academy can change the template
+- the creator hero shows the lead teacher and the school hero shows figures
+- the database refuses an unknown template
+
+### Ai
+
+**`tests/Feature/Ai/AiEssayFeedbackTest.php`** (3)
+
+- a grader gets a clamped suggestion and nothing is saved
+- only essay answers of graders with ai on
+- an unreadable reply is an error
+
+**`tests/Feature/Ai/AiFoundationTest.php`** (8)
+
+- ai is off until the academy turns it on
+- only settings managers see the page
+- a call is logged with credits but never the text
+- monthly credits and plan entitlement are enforced
+- students have a daily cap and failures cost nothing
+- no provider means not configured
+- one academys usage does not count for another
+- credit maths and scrubbing
+
+**`tests/Feature/Ai/AiLessonTranscriptsTest.php`** (4)
+
+- transcription charges credits and the webhook fills the transcript
+- bunny is asked to transcribe and captions are read from the pull zone
+- staff can type a transcript and publish an edited ai summary
+- the question generator offers lessons that only have a transcript
+
+**`tests/Feature/Ai/AiQuestionGenerationTest.php`** (4)
+
+- the bank hides ai until the academy turns it on
+- drafts come from the lesson and bad ones are dropped
+- input is checked and other people are refused
+- an empty or refused reply saves nothing
+
+**`tests/Feature/Ai/AnthropicProviderTest.php`** (3)
+
+- it sends a cached system prompt and reads the reply
+- a schema asks for structured output
+- refusals and errors
+
+**`tests/Feature/Ai/CourseSuggestionsTest.php`** (2)
+
+- no ai means no suggestions
+- suggestions come from listed courses and are kept for a week
+
+**`tests/Feature/Ai/ParentWeeklySummaryTest.php`** (3)
+
+- nothing is written until the academy turns it on
+- the summary is written once a week and shown to the parent
+- owners turn it on from the ai page
+
+**`tests/Feature/Ai/StudyAssistantTest.php`** (5)
+
+- the lesson page hides the assistant until ai is on
+- answers come from open lessons and no text is stored
+- the daily cap stops questions
+- people without access cannot ask
+- a long course keeps the current lesson and the best matches
+
 ### Analytics
 
 **`tests/Feature/Analytics/AnalyticsTest.php`** (3)
@@ -127,6 +221,24 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - only graders grade and only after hand in
 - passing the exam of a quiz lesson completes the lesson
 - an exam with attempts keeps its questions
+
+**`tests/Feature/Assessments/ExamReviewTest.php`** (5)
+
+- staff give one student an extra attempt
+- changing the key remarks every handed in attempt
+- full marks for everyone and new accepted answers
+- analysis and csv show how each question went
+- another academy cannot reach the tools
+
+**`tests/Feature/Assessments/PlacementTestTest.php`** (7)
+
+- a teacher builds a placement test with bands
+- a placement test cannot hold hand graded questions
+- a visitor takes the test and gets suggested courses
+- a low score gets the lower band
+- a visitors result becomes theirs when they sign up
+- someone else cannot open a result
+- drafts other academies and the exam list do not show it
 
 **`tests/Feature/Assessments/QuestionBankTest.php`** (5)
 
@@ -168,6 +280,17 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - email is not verified with invalid user id
 - verified user is redirected to dashboard from verification prompt
 - already verified user visiting verification link is redirected without firing event again
+
+**`tests/Feature/Auth/GoogleSignInTest.php`** (8)
+
+- a new person signs up on app with google
+- an academy sign in returns to the same academy once and only in the same browser
+- a new person from an academy becomes its student
+- a forged return note is refused
+- an unverified google email is refused
+- an unverified local account loses its password when google claims it
+- two factor still applies
+- the button shows only where google is set up
 
 **`tests/Feature/Auth/PasswordConfirmationTest.php`** (2)
 
@@ -313,6 +436,10 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - a course with students is archived not deleted
 - categories and subjects are managed by the owner
 
+**`tests/Feature/Courses/EmbedLessonTest.php`** (1)
+
+- a teacher adds an embed lesson and students see the frame
+
 **`tests/Feature/Courses/VideoTest.php`** (6)
 
 - starting an upload creates the video at bunny and signs a tus ticket
@@ -321,6 +448,10 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - only people who may open the lesson get a playback link
 - the webhook with a valid signature marks the video ready in its own academy
 - the webhook refuses a bad signature
+
+**`tests/Feature/Courses/VideoWatermarkTest.php`** (1)
+
+- the owner turns it on and students get their name and email staff do not
 
 ### General
 
@@ -341,6 +472,20 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - an academy can default to english
 - validation messages are in arabic
 - unsupported languages are refused
+
+**`tests/Feature/TranslationCoverageTest.php`** (2)
+
+- every interface string has an arabic translation
+- payment method names are translated
+
+### HelpDesk
+
+**`tests/Feature/HelpDesk/HelpDeskTest.php`** (4)
+
+- a visitor writes and follows the conversation from the private link
+- staff work the inbox and others cannot
+- a member sees their own messages and gets replies in the app
+- the form is validated and bots filling the hidden field are ignored
 
 ### Identity
 
@@ -373,6 +518,23 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - people without staff rights cannot manage members
 - only an owner can make an owner and the last owner stays
 - the api reports the callers roles and permissions
+
+### Insights
+
+**`tests/Feature/Insights/AtRiskStudentsTest.php`** (5)
+
+- the owner sees every student at risk with reasons
+- a teacher sees only their own courses and students see nothing
+- the inactive days setting changes the list
+- the weekly digest reaches owner teacher and opted in parents
+- engagement score
+
+**`tests/Feature/Insights/WeakTopicsTest.php`** (4)
+
+- the course page shows class mastery and weak students
+- only course staff see the topics page
+- staff see every weak topic and parents only released ones
+- the question bank saves a tidy topic
 
 ### Integrations
 
@@ -524,6 +686,26 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 
 ### Learning
 
+**`tests/Feature/Learning/CourseReviewTest.php`** (5)
+
+- an enrolled student rates a course once and can change it
+- only students of the course can review it
+- staff hide a review and it leaves the average
+- the academy can turn reviews off
+- another academys staff cannot see or hide reviews
+
+**`tests/Feature/Learning/DeviceLimitTest.php`** (9)
+
+- without a limit any number of devices work and none are recorded
+- the limit admits the first devices and refuses the next
+- a browser without the cookie gets one and counts as a device
+- lesson files are refused on an extra device
+- staff and visitors are never limited
+- the owner sets the limit and others cannot
+- staff free a device and the student can use a new one
+- devices of another academy cannot be seen or removed
+- device labels are short and readable
+
 **`tests/Feature/Learning/EnrollmentTest.php`** (9)
 
 - a signed in visitor enrolls in a free course and joins the academy as a student
@@ -536,6 +718,14 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - a teacher sees students of their own course but cannot enroll
 - access ends when the enrollment expires
 
+**`tests/Feature/Learning/LessonQuestionTest.php`** (5)
+
+- a student asks staff answer and each side is notified
+- people who cannot open the lesson cannot ask or reply
+- sequential courses keep questions on locked lessons closed
+- the asker deletes an unanswered question and staff hide one
+- another academys staff cannot see or hide questions
+
 **`tests/Feature/Learning/ProgressionTest.php`** (7)
 
 - visitors open preview lessons only
@@ -545,6 +735,14 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - completing every lesson completes the course
 - watched seconds are recorded and capped
 - people who are not enrolled cannot record progress
+
+### Library
+
+**`tests/Feature/Library/LibraryTest.php`** (3)
+
+- an editor writes publishes and visitors read and download
+- members only files need a member of the academy
+- only editors change the library and files are removed with posts
 
 ### Live
 
@@ -573,6 +771,11 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - coupons are refused when wrong for the item expired or unknown
 - a used coupon is paused not deleted and keeps its terms
 
+**`tests/Feature/Marketing/PromoAndAnnouncementTest.php`** (2)
+
+- a course shows its promo video as a player
+- marketers run the announcement bar until it ends
+
 **`tests/Feature/Marketing/TrackingTest.php`** (4)
 
 - a tracking link counts the click and is kept on the order
@@ -581,6 +784,15 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - pixel ids reach public pages only and only on a plan with marketing tools
 
 ### Messaging
+
+**`tests/Feature/Messaging/LocalSmsProvidersTest.php`** (6)
+
+- cequens sends arabic as unicode with the bearer token
+- a refused cequens token shows the providers reason
+- sms misr checks the balance and sends
+- a wrong sms misr password fails the check and a permanent send error is not retried
+- only one sms provider at a time
+- gsm detection
 
 **`tests/Feature/Messaging/MessagingTest.php`** (12)
 
@@ -667,6 +879,30 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - only gateways manage may change them and the accountant may look
 - an account with orders is switched off not deleted
 
+**`tests/Feature/Payments/ManualTransferTest.php`** (10)
+
+- the owner sets up transfer details which need at least one way to pay
+- buying by transfer keeps the student on the order page with the academys details
+- a receipt waits for review and staff who manage orders are told
+- approval records one payment enrolls the student and writes the ledger
+- a rejected receipt tells the student why and they can send another
+- students cannot review or see other students receipts and webhooks cannot pay
+- the upload accepts only images and pdf for an open transfer order
+- a refund of a transfer is recorded as returned by the academy
+- receipts of one academy are invisible to another
+- the queue lists waiting receipts with the order and student
+
+**`tests/Feature/Payments/MembershipTest.php`** (4)
+
+- each payment adds a period from where access ends
+- a refund takes back only the period it paid for
+- students are reminded once three days before the end
+- a membership needs a period and a price
+
+**`tests/Feature/Payments/OrderReceiptTest.php`** (1)
+
+- the student and staff print a paid order and nobody else can
+
 **`tests/Feature/Payments/OtherGatewaysTest.php`** (4)
 
 - fawry checkout and its signed notification
@@ -696,7 +932,30 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - a refund made in the gateway dashboard is flagged for staff
 - an unpaid order cannot be refunded
 
+**`tests/Feature/Payments/TeacherEarningsTest.php`** (2)
+
+- shares and the earnings report
+- shares on one course cannot pass 100 percent
+
 ### People
+
+**`tests/Feature/People/GradeLevelsTest.php`** (5)
+
+- the owner lists grades and others cannot
+- sign up asks for the grade only when the academy has grades
+- staff set a course grade from the academy list
+- the catalogue opens on the students grade
+- an academy without grades shows no grade filter
+
+**`tests/Feature/People/ParentLinkingTest.php`** (7)
+
+- a student makes a code that is shown once and stored as a hash
+- a parent links with the code and becomes a parent of the child
+- bad expired replaced and own codes are refused
+- the student removes a parent who then loses access
+- a code from one academy does not work in another
+- a parent pays by transfer for a child who is then enrolled
+- nobody buys for a student who is not their linked child
 
 **`tests/Feature/People/StudentsAndParentsTest.php`** (6)
 
@@ -742,6 +1001,12 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 - the academy cannot write internal notes
 - staff with scope own see only their tickets
 - support stays open while the academy is suspended
+
+**`tests/Feature/Platform/WelcomePageTest.php`** (3)
+
+- plans are listed without draft prices until staff publish them
+- only academies that opted in and are usable are showcased
+- an academy host still serves the academy homepage
 
 ### Security
 
@@ -808,3 +1073,11 @@ Run with test data only. Use two academies (A and B) and separate browsers or pr
 **`tests/Unit/ExampleTest.php`** (1)
 
 - that true is true
+
+**`tests/Unit/LessonEmbedTest.php`** (1)
+
+- only allowed services become embeds
+
+**`tests/Unit/VideoEmbedTest.php`** (1)
+
+- it builds the player address

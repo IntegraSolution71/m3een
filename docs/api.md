@@ -49,15 +49,16 @@ curl -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" https://nil
 
 ## 2. Incoming webhooks (on `app.m3een.io`, no session, no CSRF)
 
-| Path                                                                        | From                      | Verification                                                                                          |
-| --------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `POST /webhooks/payments/{paymob,fawry,stripe,paypal}/{gateway account id}` | The academy's own gateway | Provider signature with that account's secret; same 401 for unknown id or bad signature               |
-| `POST /webhooks/billing/{provider}`                                         | Bedaya's own gateway      | Bedaya's webhook secret                                                                               |
-| `POST /webhooks/zoom/{connection id}`                                       | The academy's Zoom app    | `x-zm-signature` HMAC with the app's secret token, 5-minute window; answers `endpoint.url_validation` |
-| `POST /webhooks/video`                                                      | Bunny Stream              | `X-BunnyStream-Signature` HMAC-SHA256 of the body with the library's read-only key                    |
-| `GET/POST /webhooks/messaging/{twilio,whatsapp}/{account id}`               | Twilio, Meta              | `X-Twilio-Signature`; `X-Hub-Signature-256` and Meta's verify-token handshake                         |
+| Path                                                                        | From                      | Verification                                                                                                                 |
+| --------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `POST /webhooks/payments/{paymob,fawry,stripe,paypal}/{gateway account id}` | The academy's own gateway | Provider signature with that account's secret; same 401 for unknown id or bad signature                                      |
+| `POST /webhooks/billing/{provider}`                                         | Bedaya's own gateway      | Bedaya's webhook secret                                                                                                      |
+| `POST /webhooks/zoom/{connection id}`                                       | The academy's Zoom app    | `x-zm-signature` HMAC with the app's secret token, 5-minute window; answers `endpoint.url_validation`                        |
+| `POST /webhooks/video`                                                      | Bunny Stream              | `X-BunnyStream-Signature` HMAC-SHA256 of the body with the library's read-only key; also caption status 9/11 for transcripts |
+| `GET/POST /webhooks/messaging/{twilio,whatsapp}/{account id}`               | Twilio, Meta              | `X-Twilio-Signature`; `X-Hub-Signature-256` and Meta's verify-token handshake                                                |
 
-Each event is stored once per provider event id; repeats change nothing. Details: `docs/payment-gateway-spec.md`,
+There is no webhook for transfer payments (provider `manual`): `/webhooks/payments/manual/...` returns 404; staff approve
+receipts in the app. Each event is stored once per provider event id; repeats change nothing. Details: `docs/payment-gateway-spec.md`,
 `docs/phase-4-live-notifications.md`, `docs/phase-4-courses.md`, `docs/phase-8-growth.md`.
 
 ## 3. Outgoing webhooks (to the academy's systems)
